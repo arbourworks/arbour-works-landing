@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Address } from "@/components/Address";
 import { EnquiryFunnel } from "@/components/enquiry/EnquiryFunnel";
 import { Plate } from "@/components/Plate";
-import { INVITATION, SITE } from "@/content/site";
+import { INVITATION } from "@/content/site";
 
 export const metadata: Metadata = {
   title: INVITATION,
@@ -11,8 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function Contact() {
-  const { street, suburb, state, postcode } = SITE.address;
-
   return (
     <section className="page-grid pt-12 pb-24 md:pt-16 md:pb-40">
       <div className="col-span-full md:col-span-6">
@@ -28,11 +27,7 @@ export default function Contact() {
       <aside className="col-span-full mt-16 md:sticky md:top-[calc(var(--aw-header)+24px)] md:col-span-5 md:col-start-8 md:mt-0 md:self-start">
         <Plate scene="enquiry" surface="plate" />
         <h2 className="mt-8 text-label text-muted">The studio</h2>
-        <address className="mt-2 not-italic">
-          {street}
-          <br />
-          {suburb} {state} {postcode}
-        </address>
+        <Address className="mt-2" />
       </aside>
     </section>
   );

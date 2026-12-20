@@ -1,12 +1,12 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { type Group, MathUtils, type PerspectiveCamera, Vector3 } from "three";
+import type { Group, PerspectiveCamera } from "three";
 import { type Service, SERVICES } from "@/content/services";
 import { readProgress } from "@/lib/progress";
 import { benchPosition, morphOf, snapToStep } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Bench } from "../Bench";
-import { cameraBasis, fitDistance } from "../camera";
+import { fittedPosition } from "../camera";
 import { Diorama } from "../Diorama";
 import { BENCH_SHOT, SERVICE_MODELS } from "../dioramas";
 import { useFrameAspect } from "../host";
@@ -15,7 +15,6 @@ import { useFollow } from "../useFollow";
 
 /** Distance between models on the bench. The next one enters as the last one leaves. */
 const SPACING = 7;
-const TOWARDS_CAMERA = cameraBasis(BENCH_SHOT).back;
 
 const blockProgress = () => SERVICES.map((service) => readProgress(service.id));
 
@@ -27,14 +26,7 @@ const blockProgress = () => SERVICES.map((service) => readProgress(service.id));
 export function WorkScene() {
   const reduced = usePrefersReducedMotion();
   const aspect = useFrameAspect();
-  const fits = useMemo(
-    () =>
-      SERVICES.map(({ id }) => {
-        const { envelope } = SERVICE_MODELS[id];
-        return { centre: envelope.getCenter(new Vector3()), distance: fitDistance(envelope, BENCH_SHOT, aspect) };
-      }),
-    [aspect],
-  );
+  const fits = useMemo(() => SERVICES.map(({ id }) => fittedPosition(SERVICE_MODELS[id], aspect)), [aspect]);
 
   const camera = useRef<PerspectiveCamera>(null);
   const bench = useRef<Group>(null);
@@ -46,12 +38,8 @@ export function WorkScene() {
 
   useFrame(() => {
     const at = position();
-    const from = fits[Math.floor(at)];
-    const to = fits[Math.ceil(at)];
-    const between = at % 1;
-    camera.current?.position
-      .lerpVectors(from.centre, to.centre, between)
-      .addScaledVector(TOWARDS_CAMERA, MathUtils.lerp(from.distance, to.distance, between));
+    // The camera's place is linear in the model's centre and distance, so moving between two fits is a straight line.
+    camera.current?.position.lerpVectors(fits[Math.floor(at)], fits[Math.ceil(at)], at % 1);
 
     if (bench.current) bench.current.position.x = -at * SPACING;
     models.current.forEach((model, index) => {

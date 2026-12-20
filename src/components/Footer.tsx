@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ELSEWHERE, PAGES, SITE } from "@/content/site";
+import { Address } from "./Address";
 import { Logo } from "./Logo";
 
 function Column({ title, wide = false, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
@@ -12,8 +13,6 @@ function Column({ title, wide = false, children }: { title: string; wide?: boole
 }
 
 export function Footer() {
-  const { street, suburb, state, postcode } = SITE.address;
-
   return (
     <footer className="on-ink">
       <div className="page-grid gap-y-12 py-16 md:py-20">
@@ -23,11 +22,7 @@ export function Footer() {
         </div>
 
         <Column title="Studio" wide>
-          <address className="not-italic">
-            {street}
-            <br />
-            {suburb} {state} {postcode}
-          </address>
+          <Address />
         </Column>
 
         <Column title="Pages">

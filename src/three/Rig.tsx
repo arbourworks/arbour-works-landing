@@ -1,8 +1,8 @@
 import { PerspectiveCamera } from "@react-three/drei";
 import { type ComponentProps, useMemo } from "react";
-import { type Box3, Vector3 } from "three";
-import { cameraPosition, cameraRotation, FAR, fitDistance, NEAR, type Shot } from "./camera";
+import { cameraRotation, FAR, fittedPosition, NEAR, type Shot } from "./camera";
 import { useFrameAspect } from "./host";
+import type { Model } from "./model";
 
 type ShotCameraProps = { shot: Shot } & Pick<ComponentProps<typeof PerspectiveCamera>, "position" | "ref">;
 
@@ -12,13 +12,10 @@ export function ShotCamera({ shot, ...placement }: ShotCameraProps) {
   return <PerspectiveCamera makeDefault fov={shot.fov} near={NEAR} far={FAR} rotation={rotation} {...placement} />;
 }
 
-/** A camera fitted so `envelope` is always inside the frame. */
-export function Rig({ envelope, shot }: { envelope: Box3; shot: Shot }) {
+/** A camera fitted so the whole of a model is always inside the frame. */
+export function Rig({ model }: { model: Model }) {
   const aspect = useFrameAspect();
-  const position = useMemo(
-    () => cameraPosition(shot, envelope.getCenter(new Vector3()), fitDistance(envelope, shot, aspect)),
-    [envelope, shot, aspect],
-  );
+  const position = useMemo(() => fittedPosition(model, aspect), [model, aspect]);
 
-  return <ShotCamera shot={shot} position={position} />;
+  return <ShotCamera shot={model.shot} position={position} />;
 }

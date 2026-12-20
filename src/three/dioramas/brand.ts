@@ -72,7 +72,7 @@ function retire(i: number, { cell, old }: Piece): Part[] {
     {
       size: [old.mark.size[0], DETAIL[1], old.mark.size[1]],
       face: old.mark.face,
-      keys: riding(piece, old.mark.at, old.size[1] / 2 + resting(DETAIL[1])),
+      keys: riding(piece, old.mark.at, old.size[1], DETAIL[1]),
     },
   ];
 }

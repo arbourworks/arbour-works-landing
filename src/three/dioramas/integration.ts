@@ -43,7 +43,7 @@ const tools: Part[] = TOOLS.flatMap(({ size, x, today }, i) => {
   ]);
   return [
     { size, face: "stone", keys: tool },
-    { size: LABEL, face: "ivory", keys: riding(tool, [0, size[2] / 2 - 0.09], size[1] / 2 + resting(LABEL[1])) },
+    { size: LABEL, face: "ivory", keys: riding(tool, [0, size[2] / 2 - 0.09], size[1], LABEL[1]) },
     {
       size: CHIP,
       face: "lemon",

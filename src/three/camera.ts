@@ -66,3 +66,8 @@ export function fitDistance(envelope: Box3, shot: Shot, aspect: number) {
   }
   return distance;
 }
+
+/** Where a camera sits so that the whole of a model, shot its own way, is inside a frame of this aspect. */
+export function fittedPosition({ envelope, shot }: { envelope: Box3; shot: Shot }, aspect: number) {
+  return cameraPosition(shot, envelope.getCenter(new Vector3()), fitDistance(envelope, shot, aspect));
+}

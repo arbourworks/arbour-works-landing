@@ -31,6 +31,9 @@ const QUOTE_PITCH = topOf(ROW[1], topOf(SHEET));
 const DRAFT = [-0.2, 0.3] as const;
 const SENT = [1.6, 0.3] as const;
 const HOP = 0.24;
+/** Drafts and sent quotes each lie on an ink desk pad. */
+const PAD = [0.66, 0.016, 0.8] as const;
+const padTop = topOf(PAD[1]);
 
 /** The top request leaves first, so it lands at the bottom of the drafts. */
 const draftedAt = (i: number) => 0.26 + (last - i) * 0.07;
@@ -39,8 +42,8 @@ const sentAt = (i: number) => 0.8 + i * 0.045;
 const allSent = sentAt(last);
 
 const quotes: Part[] = REQUESTS.flatMap(({ size, at, yaw }, i) => {
-  const drafted = (last - i) * QUOTE_PITCH;
-  const sent = i * QUOTE_PITCH;
+  const drafted = padTop + (last - i) * QUOTE_PITCH;
+  const sent = padTop + i * QUOTE_PITCH;
   const toDraft = [draftedAt(i) - 0.18, draftedAt(i)] as const;
   const toSent = [sentAt(i) - 0.14, sentAt(i)] as const;
 
@@ -81,7 +84,7 @@ const priceList: Part[] = [
 ];
 
 const LEAD_FROM = PRICE_LIST_Z + PRICE_LIST[2] / 2 + GAP;
-const LEAD_TO = DRAFT[1] - QUOTE[1] / 2 - 0.03;
+const LEAD_TO = DRAFT[1] - PAD[2] / 2 - GAP;
 const LEAD = [0.12, 0.02, LEAD_TO - LEAD_FROM] as const;
 const lead: Part = {
   size: LEAD,
@@ -92,6 +95,12 @@ const lead: Part = {
     { p: [DRAFT[0], resting(LEAD[1]), (LEAD_FROM + LEAD_TO) / 2] },
   ]),
 };
+
+const pads: Part[] = [DRAFT, SENT].map((at) => ({
+  size: PAD,
+  face: "ink",
+  keys: journey({ p: [at[0], resting(PAD[1]), at[1]] }),
+}));
 
 /** The approval bar slides between its posts: down is shut, up is open. */
 const GATE_X = 0.72;
@@ -116,7 +125,7 @@ const TICK = [0.22, 0.02, 0.22] as const;
 const tick: Part = {
   size: TICK,
   face: "lemon",
-  keys: appear({ p: [SENT[0], resting(TICK[1], REQUESTS.length * QUOTE_PITCH), SENT[1] - 0.05] }, allSent, 1),
+  keys: appear({ p: [SENT[0], resting(TICK[1], padTop + REQUESTS.length * QUOTE_PITCH), SENT[1] - 0.05] }, allSent, 1),
 };
 
-export const quoting: Part[] = [...quotes, ...priceList, lead, ...gate, tick];
+export const quoting: Part[] = [...quotes, ...pads, ...priceList, lead, ...gate, tick];

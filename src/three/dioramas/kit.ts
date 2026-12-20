@@ -63,15 +63,14 @@ export function yawed([x, z]: Point, degrees: number, about: Point = [0, 0]): [x
 }
 
 /**
- * The path of something that lies on a flat part and goes wherever it goes.
- * `offset` is where it sits from the carrier's centre before any yaw, and
- * `surface` is how far above the carrier's centre it rests.
+ * The path of a part that lies on a flat carrier and goes wherever it goes.
+ * `offset` is where the rider sits from the carrier's centre before any yaw.
  */
-export const riding = (carrier: readonly Key[], offset: Point, surface: number): Key[] =>
+export const riding = (carrier: readonly Key[], offset: Point, carrierThickness: number, riderThickness: number): Key[] =>
   carrier.map((key) => {
     const centre: Point = [key.p[0], key.p[2]];
     const [x, z] = yawed([centre[0] + offset[0], centre[1] + offset[1]], key.r?.[1] ?? 0, centre);
-    return { ...key, p: [x, key.p[1] + surface, z] };
+    return { ...key, p: [x, key.p[1] + carrierThickness / 2 + resting(riderThickness), z] };
   });
 
 /**

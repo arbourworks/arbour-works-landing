@@ -6,7 +6,7 @@ const TIMEOUT_MS = 10_000;
 /**
  * Emails an enquiry to the studio through Resend.
  * Needs RESEND_API_KEY, ENQUIRY_TO and ENQUIRY_FROM in the environment.
- * RESEND_API_URL points it at another host, which is how it is tested end to end.
+ * RESEND_API_URL is for testing only: it sends the email, and the key, to a stand-in host.
  * Returns whether the email was accepted. The reason for a failure is logged.
  */
 export async function sendEnquiry(enquiry: Enquiry) {

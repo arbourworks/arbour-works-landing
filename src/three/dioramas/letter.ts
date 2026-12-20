@@ -1,19 +1,20 @@
 import { model, type Part } from "../model";
+import { envelope, INSIDE_ENVELOPE } from "./envelope";
 import { journey, resting, SHEET, topOf } from "./kit";
 
-/** The enquiry: a sheet of paper slides out of an ink envelope, ready to be written on. */
-const BACK = [1.5, 0.02, 0.96] as const;
-const FLAP = [1.5, 0.02, 0.5] as const;
+/** The invitation: a sheet of paper slides out of an ink envelope, ready to be written on. */
 const LETTER = [1.3, SHEET, 0.86] as const;
+const ENVELOPE_Z = -0.3;
+const letterY = resting(SHEET, INSIDE_ENVELOPE);
 
-const letterY = resting(SHEET, topOf(BACK[1]));
-const flapY = resting(FLAP[1], topOf(SHEET, topOf(BACK[1])));
-const BACK_Z = -0.3;
+const sheet: Part = {
+  size: LETTER,
+  face: "ivory",
+  keys: journey({ p: [0, letterY, ENVELOPE_Z] }, [0.2, 0.75, { p: [0, letterY, 0.42] }]),
+};
 
-const parts: Part[] = [
-  { size: BACK, face: "ink", edge: "lemon", keys: journey({ p: [0, resting(BACK[1]), BACK_Z] }) },
-  { size: LETTER, face: "ivory", keys: journey({ p: [0, letterY, BACK_Z] }, [0.2, 0.75, { p: [0, letterY, 0.42] }]) },
-  { size: FLAP, face: "ink", edge: "lemon", keys: journey({ p: [0, flapY, BACK_Z - (BACK[2] - FLAP[2]) / 2] }) },
-];
-
-export const letter = model(parts, { elevation: 44, azimuth: 18, fov: 18 });
+export const letter = model([...envelope(ENVELOPE_Z, topOf(SHEET, INSIDE_ENVELOPE)).parts, sheet], {
+  elevation: 44,
+  azimuth: 18,
+  fov: 18,
+});

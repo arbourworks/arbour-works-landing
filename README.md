@@ -43,7 +43,8 @@ Copy `.env.example` to `.env.local`.
 | `RESEND_API_KEY` | A [Resend](https://resend.com) API key. Enquiries are emailed through Resend |
 | `ENQUIRY_TO` | The inbox enquiries go to |
 | `ENQUIRY_FROM` | A sender on a domain verified with Resend |
-| `NEXT_PUBLIC_BOOKING_URL` | Optional. The booking page link of a Google Calendar appointment schedule |
+| `NEXT_PUBLIC_BOOKING_URL` | Optional. The inline embed address of a Google Calendar appointment schedule (Share, Website embed, Inline, then the iframe's `src`) |
+| `RESEND_API_URL` | Testing only. Sends enquiries, and the API key, to a stand-in host. Never set it on a live site |
 
 Until the first three are set, the enquiry tells the visitor it did not send and keeps their answers. Until the booking link is set, no calendar is offered.
 
@@ -62,7 +63,7 @@ Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so
 
 There is one WebGL canvas, fixed over the viewport and shared by every page (`src/three/StageCanvas.tsx`). Each `Plate` reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas draws only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up.
 
-Nothing loops. Scenes on the page play to the scroll, and the letter beside the enquiry plays to the visitor's progress through it. With reduced motion the models jump from step to step.
+Nothing loops. Scenes on the page play to the scroll, and the letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the service models jump from step to step and every other model is either unplayed or finished.
 
 ### Models are data
 
@@ -70,7 +71,7 @@ Each model in `src/three/dioramas` is a list of card parts. Each part lists wher
 
 Because models are data, `src/three/dioramas/dioramas.test.ts` checks every model at 1,001 moments and six aspect ratios:
 
-- no two parts ever touch or pass through each other
+- no two parts ever come closer than nine tenths of the gap they are meant to keep
 - every part stays clear of the bench
 - every part stays inside its camera's frame
 

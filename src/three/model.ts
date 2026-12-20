@@ -32,7 +32,7 @@ export type Part = {
   face: MaterialName;
   /** Colour of the cut edge. Defaults to the face colour. */
   edge?: MaterialName;
-  /** Cut to the Arbour Works mark, spanning the part's width, instead of to a rectangle. */
+  /** Cut to the Arbour Works mark, filling the part's width and depth, instead of to a rectangle. */
   outline?: "mark";
   /** Poses in order of `at`. A single key is a part that never moves. */
   keys: readonly Key[];

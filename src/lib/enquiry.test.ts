@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SERVICES } from "@/content/services";
 import { checkEnquiry, type Enquiry, enquiryAsText, readEnquiry, stepsFor } from "./enquiry";
 
 const form = (fields: Record<string, string | string[]>) => {
@@ -73,6 +74,14 @@ describe("checkEnquiry", () => {
   it("rejects a choice that is not on the list", () => {
     expect(checkEnquiry({ ...project, need: "free-pizza" }).need).toBe("Pick from the list.");
     expect(checkEnquiry({ ...project, tools: ["erp", "abacus"] }).tools).toBe("Pick from the list.");
+  });
+
+  it("rejects more answers than there are choices", () => {
+    expect(checkEnquiry({ ...project, tools: Array<string>(7).fill("erp") }).tools).toBe("Pick from the list.");
+  });
+
+  it("offers each of the six services as a need, by the service's own id", () => {
+    for (const service of SERVICES) expect(checkEnquiry({ ...project, need: service.id })).toEqual({});
   });
 
   it("rejects an address that is not shaped like an email", () => {

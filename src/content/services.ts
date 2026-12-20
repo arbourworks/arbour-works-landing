@@ -5,6 +5,8 @@ export type Service = {
   id: ServiceId;
   /** The job, in the buyer's words. */
   title: string;
+  /** The same job as the buyer would ask for it, for the enquiry's first question. */
+  need: string;
   /** What the studio calls the service. */
   name: string;
   /** An example of how the job runs now. Illustrative, not a client. */
@@ -19,6 +21,7 @@ export const SERVICES: readonly Service[] = [
   {
     id: "integration",
     title: "Connect the tools you already use",
+    need: "Connect the tools we already use",
     name: "Software integration",
     today:
       "A construction company runs Xero for accounts, HubSpot for sales, Procore for site work, Outlook for email and Excel for pricing. Staff type the same job into each one.",
@@ -32,6 +35,7 @@ export const SERVICES: readonly Service[] = [
   {
     id: "quoting",
     title: "Quote from your own rules",
+    need: "Automate quoting or approvals",
     name: "AI and business process automation",
     today:
       "A manufacturer gets hundreds of quote requests. Each has its own spec, its own attachments and a customer with their own pricing agreement.",
@@ -47,6 +51,7 @@ export const SERVICES: readonly Service[] = [
   {
     id: "portal",
     title: "Give customers their own portal",
+    need: "A portal for our customers",
     name: "Custom business software",
     today:
       "A commercial furniture supplier wants customers to configure products, see their negotiated price, raise a quote and track an order. Off-the-shelf software doesn’t fit how it sells.",
@@ -61,6 +66,7 @@ export const SERVICES: readonly Service[] = [
   {
     id: "orders",
     title: "Take order entry off your team",
+    need: "Take order entry off our team",
     name: "Manual labour automation",
     today:
       "Three people open purchase orders from email, read product codes and quantities off PDFs, check stock, then key each order into the ERP.",
@@ -76,6 +82,7 @@ export const SERVICES: readonly Service[] = [
   {
     id: "brand",
     title: "Bring a dated brand up to date",
+    need: "Bring our brand up to date",
     name: "Brand identity and digital transformation",
     today:
       "An established business has a logo from one decade, a website from another and paperwork that matches neither.",
@@ -89,6 +96,7 @@ export const SERVICES: readonly Service[] = [
   {
     id: "saas",
     title: "Build and launch your product",
+    need: "Build and launch a software product",
     name: "End-to-end SaaS development",
     today:
       "A non-technical founder, a funded startup or an established business has a software product in mind and a sketch on paper.",

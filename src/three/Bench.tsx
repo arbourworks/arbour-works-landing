@@ -14,7 +14,7 @@ const FILL = 1;
 const KEY = 3.2;
 const KEY_FROM = [-8, 6, 4] as const;
 /** Half-angle of the key's cone. Its edge fades out, which is the pool of light on the bench. */
-const KEY_CONE = 0.36;
+const KEY_CONE = 0.3;
 const RIM = 0.5;
 const RIM_FROM = [6, 4, -6] as const;
 

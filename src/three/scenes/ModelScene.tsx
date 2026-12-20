@@ -2,6 +2,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
 import { heightsIntoViewport, remap } from "@/lib/scroll";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Bench } from "../Bench";
 import { Diorama } from "../Diorama";
 import { enquiry } from "../dioramas";
@@ -18,7 +19,7 @@ function ModelScene({ model, surface, moment }: Staging & { moment: () => number
 
   return (
     <>
-      <Rig envelope={model.envelope} shot={model.shot} />
+      <Rig model={model} />
       <Bench surface={surface} />
       <Diorama parts={model.parts} moment={eased} />
     </>
@@ -33,10 +34,13 @@ function ModelScene({ model, surface, moment }: Staging & { moment: () => number
 const PLAY_FROM = 0.45;
 const PLAY_TO = 1.2;
 
-/** A model played by the scroll of the frame it is drawn in. */
+/** A model played by the scroll of the frame it is drawn in. With reduced motion it is either unplayed or finished. */
 export function ScrolledModel(staging: Staging) {
+  const reduced = usePrefersReducedMotion();
   const risen = useFrameProgress(heightsIntoViewport);
-  return <ModelScene {...staging} moment={() => remap(risen(), PLAY_FROM, PLAY_TO)} />;
+  const moment = () => remap(risen(), PLAY_FROM, PLAY_TO);
+
+  return <ModelScene {...staging} moment={reduced ? () => Math.round(moment()) : moment} />;
 }
 
 /** The enquiry letter, played by the visitor's progress through the form. */

@@ -12,7 +12,7 @@ type Props = {
 };
 
 const geometryOf = ({ size, edge, face, outline }: Part) =>
-  outline === "mark" ? markGeometry(size[0], size[1]) : cardGeometry(...size, edge !== undefined && edge !== face);
+  outline === "mark" ? markGeometry(...size) : cardGeometry(...size, edge !== undefined && edge !== face);
 
 /** Reused for every part of every model, so drawing a frame allocates nothing. */
 const pose: Pose = { p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1] };

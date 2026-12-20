@@ -1,5 +1,5 @@
 import { model, type Part } from "../model";
-import { journey, piled, resting, riding, yawed } from "./kit";
+import { journey, piled, riding, yawed } from "./kit";
 
 /**
  * The studio: a stack of ink business cards with lemon edges that fans out
@@ -29,7 +29,7 @@ const mark: Part = {
   size: MARK,
   face: "lemon",
   outline: "mark",
-  keys: riding(stack[COUNT - 1].keys, [0, 0], CARD[1] / 2 + resting(MARK[1])),
+  keys: riding(stack[COUNT - 1].keys, [0, 0], CARD[1], MARK[1]),
 };
 
 export const cards = model([...stack, mark], { elevation: 50, azimuth: -14, fov: 18 });

@@ -29,7 +29,7 @@ const UPPER_RISE = 0.14;
 /** The upper sheet lifts along its curved edge, like a page being turned back. */
 const UPPER_TILT = MathUtils.degToRad(4);
 
-const pieces = markPieceGeometries(MARK_SIZE, THICKNESS);
+const pieces = markPieceGeometries(MARK_SIZE, THICKNESS, MARK_SIZE);
 const lemon = [MATERIAL.lemon, MATERIAL.lemon];
 
 /**

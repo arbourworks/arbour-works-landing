@@ -38,7 +38,7 @@ const logic: Part = { size: LOGIC, face: "stone", keys: layer(LOGIC, dataTop, AP
 const rules: Part[] = [-0.3, 0, 0.3].map((z) => ({
   size: RULE,
   face: "ink",
-  keys: riding(logic.keys, [0, z], LOGIC[1] / 2 + resting(RULE[1])),
+  keys: riding(logic.keys, [0, z], LOGIC[1], RULE[1]),
 }));
 
 const sketch: Part = {
@@ -59,12 +59,11 @@ const STROKES = [
   { size: [0.44, 0.008, 0.09], offset: [0.28, -0.06] },
   { size: [0.44, 0.008, 0.09], offset: [0.28, 0.1] },
 ] as const;
-const onSketch = SHEET / 2 + resting(0.008);
 
 const strokes: Part[] = STROKES.map(({ size, offset }) => ({
   size,
   face: "stone",
-  keys: riding(sketch.keys, offset, onSketch),
+  keys: riding(sketch.keys, offset, SHEET, size[1]),
 }));
 
 const SHIP = [0.3, 0.02, 0.16] as const;

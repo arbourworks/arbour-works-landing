@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/content/site";
 import { type Enquiry, isProject } from "@/lib/enquiry";
 
@@ -10,13 +10,16 @@ import { type Enquiry, isProject } from "@/lib/enquiry";
  * and declining it carries the same weight as taking it.
  */
 export function Booking({ enquiry }: { enquiry: Enquiry }) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const [declined, setDeclined] = useState(false);
   const offerCall = isProject(enquiry.need) && SITE.bookingUrl !== "" && !declined;
-  const { street, suburb, state, postcode } = SITE.address;
+
+  // The form the visitor was in has gone, so focus moves to what replaced it.
+  useEffect(() => heading.current?.focus(), []);
 
   return (
     <div>
-      <h2 tabIndex={-1} ref={(heading) => heading?.focus()} className="text-title outline-none">
+      <h2 ref={heading} tabIndex={-1} className="text-title outline-none">
         Got it.
       </h2>
       <p role="status" className="mt-4 max-w-[46ch] text-intro">
@@ -42,11 +45,9 @@ export function Booking({ enquiry }: { enquiry: Enquiry }) {
           </button>
         </div>
       ) : (
-        <address className="mt-12 border-t border-line pt-8 text-muted not-italic">
-          Arbour Works
-          <br />
-          {street}, {suburb} {state} {postcode}
-        </address>
+        <p className="mt-12 border-t border-line pt-8 text-muted">
+          {SITE.name}, {SITE.addressLines.join(", ")}
+        </p>
       )}
     </div>
   );
