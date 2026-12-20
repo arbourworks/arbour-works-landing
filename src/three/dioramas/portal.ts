@@ -1,5 +1,18 @@
 import type { Part } from "../model";
-import { appear, drawnOut, GAP, journey, LABEL, leaningBoard, resting, SHEET, sizedAs, topOf, yawed } from "./kit";
+import {
+  appear,
+  drawnOut,
+  GAP,
+  journey,
+  LABEL,
+  LABEL_INSET,
+  leaningBoard,
+  resting,
+  SHEET,
+  sizedAs,
+  topOf,
+  yawed,
+} from "./kit";
 
 /**
  * Custom business software, shown as a customer portal.
@@ -88,7 +101,7 @@ const system: Part[] = [
   {
     size: LABEL,
     face: "ivory",
-    keys: journey({ p: [SYSTEM_X, resting(LABEL[1], topOf(SYSTEM[1])), SYSTEM_Z + SYSTEM[2] / 2 - 0.09] }),
+    keys: journey({ p: [SYSTEM_X, resting(LABEL[1], topOf(SYSTEM[1])), SYSTEM_Z + SYSTEM[2] / 2 - LABEL_INSET] }),
   },
 ];
 

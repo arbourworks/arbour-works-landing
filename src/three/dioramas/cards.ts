@@ -1,4 +1,4 @@
-import { model, type Part } from "../model";
+import type { Model, Part } from "../model";
 import { journey, piled, riding, yawed } from "./kit";
 
 /**
@@ -32,4 +32,4 @@ const mark: Part = {
   keys: riding(stack[COUNT - 1].keys, [0, 0], CARD[1], MARK[1]),
 };
 
-export const cards = model([...stack, mark], { elevation: 50, azimuth: -14, fov: 18 });
+export const cards: Model = { parts: [...stack, mark], shot: { elevation: 50, azimuth: -14, fov: 18 } };

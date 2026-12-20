@@ -1,5 +1,5 @@
 import type { ServiceId } from "@/content/services";
-import { type Model, model } from "../model";
+import type { Model, Part } from "../model";
 import { brand } from "./brand";
 import { cards } from "./cards";
 import { enquiry } from "./enquiry";
@@ -14,15 +14,11 @@ import { saas } from "./saas";
 
 export { BENCH_SHOT, cards, enquiry, letter, process };
 
-/** The model that plays beside each service. Each is framed on its own, so each fills the plate. */
-export const SERVICE_MODELS: Record<ServiceId, Model> = {
-  integration: model(integration, BENCH_SHOT),
-  quoting: model(quoting, BENCH_SHOT),
-  portal: model(portal, BENCH_SHOT),
-  orders: model(orders, BENCH_SHOT),
-  brand: model(brand, BENCH_SHOT),
-  saas: model(saas, BENCH_SHOT),
-};
+/**
+ * The model that plays beside each service. All are shot from BENCH_SHOT,
+ * and each is framed on its own so it fills the plate.
+ */
+export const SERVICE_MODELS: Record<ServiceId, readonly Part[]> = { integration, quoting, portal, orders, brand, saas };
 
-/** Every model on the site, so the checks cover each one. */
-export const MODELS = { ...SERVICE_MODELS, process, cards, letter, enquiry } satisfies Record<string, Model>;
+/** Every model that plays on a plate of its own. With SERVICE_MODELS, the checks cover each one. */
+export const STANDALONE_MODELS = { process, cards, letter, enquiry } satisfies Record<string, Model>;

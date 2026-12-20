@@ -1,5 +1,5 @@
 import type { Part } from "../model";
-import { appear, drawnOut, GAP, journey, LABEL, piled, resting, riding, SHEET, topOf } from "./kit";
+import { appear, drawnOut, GAP, journey, LABEL, LABEL_INSET, piled, resting, riding, SHEET, topOf } from "./kit";
 
 /**
  * Software integration.
@@ -42,7 +42,7 @@ const tools: Part[] = TOOLS.flatMap(({ size, x, today }, i) => {
   ]);
   return [
     { size, face: "stone", keys: tool },
-    { size: LABEL, face: "ivory", keys: riding(tool, [0, size[2] / 2 - 0.09], size[1], LABEL[1]) },
+    { size: LABEL, face: "ivory", keys: riding(tool, [0, size[2] / 2 - LABEL_INSET], size[1], LABEL[1]) },
     {
       size: CHIP,
       face: "lemon",

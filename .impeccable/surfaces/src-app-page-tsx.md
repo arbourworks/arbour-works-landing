@@ -7,7 +7,7 @@ related_targets: []
 
 # Landing page
 
-Scope: the single route `/`. Visitor mode: Persuade.
+Scope: the three routes `/`, `/about` and `/contact`, which share one direction. Visitor mode: Persuade.
 
 - Audience: owners and operations managers at established, mostly non-technical businesses. Founders second.
 - Job: recognise their own re-keying problem, see what the studio builds, send an enquiry.
@@ -34,4 +34,5 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 - Email service key, inbox address and booking link (set on the host).
 - Social profile links.
+- The promise to reply within one business day, until the studio confirms it.
 - Real case studies, when the studio has them.

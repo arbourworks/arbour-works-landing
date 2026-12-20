@@ -78,9 +78,9 @@ type Rule = {
 };
 
 /** A question answered by picking. `several` allows more than one answer. */
-type ChoiceRule = Rule & { choices: readonly Choice[]; several?: boolean };
+type ChoiceRule = Rule & { choices: readonly Choice[]; several?: true };
 /** A question answered by typing. `multiline` lets the answer run over several lines. */
-type TextRule = Rule & { multiline?: boolean };
+type TextRule = Rule & { multiline?: true };
 
 export const CHOICE_RULES = {
   need: { step: "need", max: 40, missing: "Pick the closest one.", choices: NEEDS },
@@ -108,20 +108,35 @@ export const TEXT_RULES = {
   phone: { step: "contact", max: 40 },
 } satisfies Partial<Record<keyof Enquiry, TextRule>>;
 
-/** Every answer has exactly one rule. The compiler checks none is missing. */
-const RULES: Record<keyof Enquiry, ChoiceRule | TextRule> = { ...CHOICE_RULES, ...TEXT_RULES };
+/** Every answer has exactly one rule, listed in the order the form asks. The compiler checks none is missing. */
+const RULES: Record<keyof Enquiry, ChoiceRule | TextRule> = {
+  need: CHOICE_RULES.need,
+  timing: CHOICE_RULES.timing,
+  role: CHOICE_RULES.role,
+  message: TEXT_RULES.message,
+  tools: CHOICE_RULES.tools,
+  name: TEXT_RULES.name,
+  email: TEXT_RULES.email,
+  company: TEXT_RULES.company,
+  phone: TEXT_RULES.phone,
+};
 const FIELDS = Object.keys(RULES) as (keyof Enquiry)[];
 
-/** Whether a visitor with this need is asked this at all. */
-export const isAsked = (rule: Rule, need: string) => rule.askedOf?.(need) ?? true;
+/** Whether an answer is picked from choices and not typed. */
+export const isPicked = (field: keyof Enquiry): field is keyof typeof CHOICE_RULES => field in CHOICE_RULES;
+
+const isAsked = (rule: Rule, need: string) => rule.askedOf?.(need) ?? true;
 
 /** Whether a visitor with this need has to give this answer. */
 export const mustAnswer = (rule: Rule, need: string) =>
-  rule.missing !== undefined && (rule.requiredFor?.(need) ?? true);
+  rule.missing !== undefined && isAsked(rule, need) && (rule.requiredFor?.(need) ?? true);
+
+/** The answers a visitor is asked for on a step, in the order the form asks. */
+export const fieldsOn = (step: Step, need: string) =>
+  FIELDS.filter((field) => RULES[field].step === step && isAsked(RULES[field], need));
 
 /** The steps a visitor is asked, given what they need: every step that has a question for them. */
-export const stepsFor = (need: string): readonly Step[] =>
-  STEPS.filter((step) => FIELDS.some((field) => RULES[field].step === step && isAsked(RULES[field], need)));
+export const stepsFor = (need: string): readonly Step[] => STEPS.filter((step) => fieldsOn(step, need).length > 0);
 
 /** A field people never see. Only a bot fills it in. */
 export const TRAP_FIELD = "website";
@@ -178,14 +193,15 @@ function problemWith(rule: ChoiceRule | TextRule, answer: string | string[], nee
 
 /**
  * The problems with an enquiry, by field. Empty when it is ready to send.
- * Pass `only` to check the answers of a single step.
+ * Pass `only` to check the answers of a single step. An answer nobody asked
+ * this visitor for may be left out, but one that arrives is checked like any other.
  */
 export function checkEnquiry(enquiry: Enquiry, only?: Step): EnquiryErrors {
   const errors: EnquiryErrors = {};
 
   for (const field of FIELDS) {
     const rule = RULES[field];
-    if (!isAsked(rule, enquiry.need) || (only && rule.step !== only)) continue;
+    if (only && rule.step !== only) continue;
     const problem = problemWith(rule, enquiry[field], enquiry.need);
     if (problem) errors[field] = problem;
   }
@@ -201,13 +217,15 @@ export function firstStepWithProblem(errors: EnquiryErrors, need: string) {
 const labelOf = (choices: readonly Choice[], value: string) =>
   choices.find((choice) => choice.value === value)?.label ?? "Not given";
 
-/** The enquiry as the plain-text email the studio receives. */
-export const enquiryAsText = (enquiry: Enquiry) =>
-  [
+/** The enquiry as the plain-text email the studio receives. It leaves out what this visitor was not asked. */
+export function enquiryAsText(enquiry: Enquiry) {
+  const asked = (field: keyof Enquiry) => isAsked(RULES[field], enquiry.need);
+
+  return [
     `Need: ${labelOf(NEEDS, enquiry.need)}`,
-    `Start: ${labelOf(TIMINGS, enquiry.timing)}`,
-    `Decision: ${labelOf(ROLES, enquiry.role)}`,
-    `Uses now: ${enquiry.tools.map((tool) => labelOf(TOOLS, tool)).join(", ") || "Not given"}`,
+    asked("timing") && `Start: ${labelOf(TIMINGS, enquiry.timing)}`,
+    asked("role") && `Decision: ${labelOf(ROLES, enquiry.role)}`,
+    asked("tools") && `Uses now: ${enquiry.tools.map((tool) => labelOf(TOOLS, tool)).join(", ") || "Not given"}`,
     "",
     `Name: ${enquiry.name}`,
     `Email: ${enquiry.email}`,
@@ -215,4 +233,7 @@ export const enquiryAsText = (enquiry: Enquiry) =>
     `Phone: ${enquiry.phone || "Not given"}`,
     "",
     enquiry.message || "No message.",
-  ].join("\n");
+  ]
+    .filter((line) => line !== false)
+    .join("\n");
+}

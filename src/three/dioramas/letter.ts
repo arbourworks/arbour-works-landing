@@ -1,4 +1,4 @@
-import { model, type Part } from "../model";
+import type { Model, Part } from "../model";
 import { envelope, INSIDE_ENVELOPE } from "./envelope";
 import { journey, resting, SHEET, topOf } from "./kit";
 
@@ -13,8 +13,7 @@ const sheet: Part = {
   keys: journey({ p: [0, letterY, ENVELOPE_Z] }, [0.2, 0.75, { p: [0, letterY, 0.42] }]),
 };
 
-export const letter = model([...envelope(ENVELOPE_Z, topOf(SHEET, INSIDE_ENVELOPE)).parts, sheet], {
-  elevation: 44,
-  azimuth: 18,
-  fov: 18,
-});
+export const letter: Model = {
+  parts: [...envelope(ENVELOPE_Z, topOf(SHEET, INSIDE_ENVELOPE)).parts, sheet],
+  shot: { elevation: 44, azimuth: 18, fov: 18 },
+};

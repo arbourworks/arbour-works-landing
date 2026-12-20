@@ -1,4 +1,4 @@
-import { Box3, Euler, MathUtils, Matrix4, Vector3 } from "three";
+import { Euler, MathUtils, Matrix4, Vector3 } from "three";
 import type { Shot } from "./camera";
 import type { MaterialName } from "./materials";
 
@@ -41,12 +41,8 @@ export type Part = {
 type Vector = [number, number, number];
 export type Pose = { p: Vector; r: Vector; s: Vector };
 
-/**
- * A model, the angle it is shot from, and the box around it at evenly spaced
- * moments of its story. The camera is fitted to those boxes in turn, so the
- * model fills the frame throughout and nothing in it can leave the frame.
- */
-export type Model = { parts: readonly Part[]; shot: Shot; frames: readonly Box3[] };
+/** A model and the angle it is shot from. */
+export type Model = { parts: readonly Part[]; shot: Shot };
 
 const HIDDEN_BELOW = 0.001;
 const AXES = [0, 1, 2] as const;
@@ -104,36 +100,3 @@ export const cornersOf = ({ centre, half, rotation }: PartBox) =>
       SIGNS.map((z) => new Vector3(x * half.x, y * half.y, z * half.z).applyMatrix4(rotation).add(centre)),
     ),
   );
-
-/** The camera moves in a straight line across each of this many stretches of a story. */
-const STRETCHES = 20;
-/** Each frame holds this much of the story either side of its own moment, so the camera leads the parts. */
-const REACH = 0.15;
-/** Moments at which the parts are measured. Parts ease between keys, so this is ample. */
-const MEASURED = Array.from({ length: 201 }, (_, index) => index / 200);
-
-/**
- * The box around the parts at the start of every stretch. Each box reaches
- * further than one stretch either side, so whatever is on show between two
- * boxes is inside both of them.
- */
-function framesOf(parts: readonly Part[]) {
-  const boxes = MEASURED.map((moment) => {
-    const box = new Box3();
-    for (const part of parts) {
-      const solid = partBoxAt(part, moment);
-      if (solid) cornersOf(solid).forEach((corner) => box.expandByPoint(corner));
-    }
-    return box;
-  });
-
-  return Array.from({ length: STRETCHES + 1 }, (_, index) => {
-    const frame = new Box3();
-    MEASURED.forEach((moment, measured) => {
-      if (Math.abs(moment - index / STRETCHES) <= REACH) frame.union(boxes[measured]);
-    });
-    return frame;
-  });
-}
-
-export const model = (parts: readonly Part[], shot: Shot): Model => ({ parts, shot, frames: framesOf(parts) });

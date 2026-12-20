@@ -6,7 +6,7 @@ import { readProgress } from "@/lib/progress";
 import { benchPosition, morphOf, snapToStep } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Bench } from "../Bench";
-import { standsFor } from "../camera";
+import { framesOf, standsFor } from "../camera";
 import { Diorama } from "../Diorama";
 import { BENCH_SHOT, SERVICE_MODELS } from "../dioramas";
 import { useFrameAspect } from "../host";
@@ -30,7 +30,8 @@ const arriving = new Vector3();
 export function WorkScene() {
   const reduced = usePrefersReducedMotion();
   const aspect = useFrameAspect();
-  const stands = useMemo(() => SERVICES.map(({ id }) => standsFor(SERVICE_MODELS[id], aspect)), [aspect]);
+  const frames = useMemo(() => SERVICES.map(({ id }) => framesOf(SERVICE_MODELS[id])), []);
+  const stands = useMemo(() => frames.map((boxes) => standsFor(boxes, BENCH_SHOT, aspect)), [frames, aspect]);
 
   const camera = useRef<PerspectiveCamera>(null);
   const bench = useRef<Group>(null);
@@ -94,5 +95,5 @@ function ServiceModel({ service, snap, onMoment }: ServiceModelProps) {
   });
   useFrame(() => onMoment(moment()));
 
-  return <Diorama parts={SERVICE_MODELS[service.id].parts} moment={moment} />;
+  return <Diorama parts={SERVICE_MODELS[service.id]} moment={moment} />;
 }

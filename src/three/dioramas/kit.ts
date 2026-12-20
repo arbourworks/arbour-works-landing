@@ -17,6 +17,8 @@ export const GAP = 0.004;
 
 /** The paper label on a block that stands for a system. */
 export const LABEL = [0.34, 0.008, 0.07] as const;
+/** How far the label's centre sits in from the front edge of its block. */
+export const LABEL_INSET = 0.09;
 
 /** The three-quarter view the bench models are photographed from. */
 export const BENCH_SHOT: Shot = { elevation: 36, azimuth: -22, fov: 16 };

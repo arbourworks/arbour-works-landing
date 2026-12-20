@@ -26,7 +26,7 @@ export function Booking({ enquiry }: { enquiry: Enquiry }) {
         We’ll reply by email within {SITE.replyWithin}.
       </p>
 
-      {offerCall ? (
+      {offerCall && (
         <div className="mt-12 border-t border-line pt-8">
           <h3 className="text-intro">Rather talk it through? Pick a time.</h3>
           {/* Google's booking page asks for these again and cannot be prefilled, so they are here to copy. */}
@@ -44,10 +44,6 @@ export function Booking({ enquiry }: { enquiry: Enquiry }) {
             No thanks, email is fine
           </button>
         </div>
-      ) : (
-        <p className="mt-12 border-t border-line pt-8 text-muted">
-          {SITE.name}, {SITE.addressLines.join(", ")}
-        </p>
       )}
     </div>
   );

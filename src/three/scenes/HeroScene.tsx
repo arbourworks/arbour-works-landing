@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { type Group, MathUtils, Vector3 } from "three";
 import { progressThroughViewport } from "@/lib/scroll";
-import { Bench } from "../Bench";
+import { Lighting } from "../Bench";
 import { cameraBasis, cameraPosition, type Shot } from "../camera";
 import { markPieceGeometries } from "../geometry";
 import { useFrameAspect, useFrameProgress } from "../host";
@@ -17,7 +17,7 @@ const MARK_SIZE = 2;
 const THICKNESS = 0.03;
 /** The mark is cropped by the frame on purpose. This is how far it overshoots. */
 const OVERSHOOT = 1.08;
-/** The key stands behind and to the left, so the raised sheet shadows the channel. */
+/** The key stands behind and to the left, so the raised sheet shadows the lower one along the channel. */
 const KEY_FROM = [-7, 6, -6] as const;
 
 /** How far the two sheets start pushed together along the mark's diagonal, and how far scrolling parts them. */
@@ -77,7 +77,7 @@ export function HeroScene() {
   return (
     <>
       <ShotCamera shot={SHOT} position={EYE} />
-      <Bench surface="page" keyFrom={KEY_FROM} />
+      <Lighting keyFrom={KEY_FROM} />
       <group scale={scale}>
         <group ref={upper} rotation={[UPPER_TILT, 0, -UPPER_TILT]}>
           <mesh geometry={pieces[0]} material={lemon} castShadow receiveShadow />

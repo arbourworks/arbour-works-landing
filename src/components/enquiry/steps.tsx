@@ -1,24 +1,50 @@
 import { SITE } from "@/content/site";
-import { type Enquiry, type EnquiryErrors, isProject, type Step } from "@/lib/enquiry";
+import {
+  CHOICE_RULES,
+  type Enquiry,
+  type EnquiryErrors,
+  fieldsOn,
+  isPicked,
+  isProject,
+  type Step,
+} from "@/lib/enquiry";
 import { Choices } from "./Choices";
 import { TextField } from "./TextField";
 
-/**
- * What each step asks. A step with `pick` is one question answered with one
- * tap. A plain question changes the wording of the step that takes typing.
- */
-const ASKS: Record<Step, { heading: (need: string) => string; pick?: { name: "need" | "timing" | "role"; legend: string } }> = {
-  need: { heading: () => "What can we help with?", pick: { name: "need", legend: "Pick the closest one" } },
-  timing: { heading: () => "When would you like to start?", pick: { name: "timing", legend: "A rough idea is fine" } },
-  role: {
-    heading: () => "Where do you sit in the decision?",
-    pick: { name: "role", legend: "So we know who to write for" },
-  },
-  job: { heading: (need) => (isProject(need) ? "What’s the problem, in your own words?" : "What’s the question?") },
-  contact: { heading: () => "Where should we reply?" },
+/** What each step is called. A plain question changes the wording of the step that takes typing. */
+const HEADINGS: Record<Step, (need: string) => string> = {
+  need: () => "What can we help with?",
+  timing: () => "When would you like to start?",
+  role: () => "Where do you sit in the decision?",
+  job: (need) => (isProject(need) ? "What’s the problem, in your own words?" : "What’s the question?"),
+  contact: () => "Where should we reply?",
 };
 
-export const headingOf = (step: Step, need: string) => ASKS[step].heading(need);
+export const headingOf = (step: Step, need: string) => HEADINGS[step](need);
+
+/** How an answer is asked for. Which step it is on, and who is asked, come from its rule. */
+type Wording = {
+  label: (need: string) => string;
+  hint?: string;
+  /** For a typed answer: the kind of input and the browser's autofill. */
+  type?: "email" | "tel";
+  autoComplete?: string;
+};
+
+const WORDING: Record<keyof Enquiry, Wording> = {
+  need: { label: () => "Pick the closest one" },
+  timing: { label: () => "A rough idea is fine" },
+  role: { label: () => "So we know who to write for" },
+  message: {
+    label: (need) => (isProject(need) ? "Which bit takes the time, or goes wrong?" : "Your question"),
+    hint: "A sentence or two is plenty.",
+  },
+  tools: { label: () => "What do you use for it now?" },
+  name: { label: () => "Name", autoComplete: "name" },
+  email: { label: () => "Email", type: "email", autoComplete: "email" },
+  company: { label: () => "Company", autoComplete: "organization" },
+  phone: { label: () => "Phone", type: "tel", autoComplete: "tel", hint: "Only if you’d rather we call." },
+};
 
 type Props = {
   step: Step;
@@ -29,50 +55,47 @@ type Props = {
   onTap: () => void;
 };
 
-/** What a step shows under its heading. */
+/** What a step shows under its heading: each answer its rules ask this visitor for, in order. */
 export function StepBody({ step, need, draft, errors, onTap }: Props) {
-  const { pick } = ASKS[step];
-  if (pick) {
-    return <Choices {...pick} need={need} draft={draft?.[pick.name]} error={errors[pick.name]} onTap={onTap} />;
-  }
-
-  if (step === "job") {
-    return (
-      <>
-        <TextField
-          name="message"
-          label={isProject(need) ? "Which bit takes the time, or goes wrong?" : "Your question"}
-          need={need}
-          hint="A sentence or two is plenty."
-          draft={draft?.message}
-          error={errors.message}
-        />
-        <Choices name="tools" legend="What do you use for it now?" need={need} draft={draft?.tools} error={errors.tools} />
-      </>
-    );
-  }
+  const fields = fieldsOn(step, need);
+  // A step that asks for one pick and nothing else is answered with a single tap.
+  const [first] = fields;
+  const oneTap = fields.length === 1 && isPicked(first) && !("several" in CHOICE_RULES[first]);
 
   return (
     <>
-      <TextField name="name" label="Name" need={need} autoComplete="name" draft={draft?.name} error={errors.name} />
-      <TextField name="email" label="Email" need={need} type="email" autoComplete="email" draft={draft?.email} error={errors.email} />
-      <TextField name="company" label="Company" need={need} autoComplete="organization" draft={draft?.company} error={errors.company} />
-      <TextField
-        name="phone"
-        label="Phone"
-        need={need}
-        type="tel"
-        autoComplete="tel"
-        hint="Only if you’d rather we call."
-        draft={draft?.phone}
-        error={errors.phone}
-      />
-      <p className="max-w-[60ch] text-label text-muted">
-        {SITE.name} uses what you send to reply to your enquiry, and for nothing else. It reaches our inbox through
-        Resend, our email provider, which may store it overseas.
-        {SITE.bookingUrl && " If you book a call, Google handles the booking."} Ask us at any time to show you,
-        correct or delete what we hold.
-      </p>
+      {fields.map((field) => {
+        const { label, ...wording } = WORDING[field];
+        return isPicked(field) ? (
+          <Choices
+            key={field}
+            name={field}
+            legend={label(need)}
+            need={need}
+            draft={draft?.[field]}
+            error={errors[field]}
+            onTap={oneTap ? onTap : undefined}
+          />
+        ) : (
+          <TextField
+            key={field}
+            name={field}
+            label={label(need)}
+            need={need}
+            draft={draft?.[field]}
+            error={errors[field]}
+            {...wording}
+          />
+        );
+      })}
+      {step === "contact" && (
+        <p className="max-w-[60ch] text-label text-muted">
+          {SITE.name} uses what you send to reply to your enquiry, and for nothing else. It reaches our inbox through
+          Resend, our email provider, which may store it overseas.
+          {SITE.bookingUrl && " If you book a call, Google handles the booking."} Ask us at any time to show you,
+          correct or delete what we hold.
+        </p>
+      )}
     </>
   );
 }

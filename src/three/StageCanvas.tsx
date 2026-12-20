@@ -8,9 +8,11 @@ import { useEffect } from "react";
  * The canvas draws only when asked. Each scene is placed over its page element
  * when a frame is drawn, so anything that moves the page asks for one:
  * scrolling, resizing, and content that changes height without either.
+ * So does the graphics context coming back after the browser has lost it.
  */
-function DrawWhenThePageMoves() {
+function DrawWhenNeeded() {
   const invalidate = useThree((state) => state.invalidate);
+  const gl = useThree((state) => state.gl);
 
   useEffect(() => {
     const draw = () => invalidate();
@@ -18,12 +20,14 @@ function DrawWhenThePageMoves() {
     layout.observe(document.body);
     window.addEventListener("scroll", draw, { passive: true });
     window.addEventListener("resize", draw);
+    gl.domElement.addEventListener("webglcontextrestored", draw);
     return () => {
       layout.disconnect();
       window.removeEventListener("scroll", draw);
       window.removeEventListener("resize", draw);
+      gl.domElement.removeEventListener("webglcontextrestored", draw);
     };
-  }, [invalidate]);
+  }, [invalidate, gl]);
 
   return null;
 }
@@ -51,7 +55,7 @@ export default function StageCanvas() {
       style={{ position: "fixed", inset: "0 auto auto 0", width: "100vw", height: "100lvh", pointerEvents: "none", zIndex: 10 }}
     >
       <View.Port />
-      <DrawWhenThePageMoves />
+      <DrawWhenNeeded />
     </Canvas>
   );
 }

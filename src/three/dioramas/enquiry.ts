@@ -1,5 +1,5 @@
 import { momentOf, type Step, STEPS } from "@/lib/enquiry";
-import { model, type Part } from "../model";
+import type { Model, Part } from "../model";
 import { envelope, INSIDE_ENVELOPE } from "./envelope";
 import { appear, journey, resting, SHEET, topOf } from "./kit";
 
@@ -59,4 +59,4 @@ const parts: Part[] = [
   },
 ];
 
-export const enquiry = model(parts, { elevation: 46, azimuth: 16, fov: 18 });
+export const enquiry: Model = { parts, shot: { elevation: 46, azimuth: 16, fov: 18 } };

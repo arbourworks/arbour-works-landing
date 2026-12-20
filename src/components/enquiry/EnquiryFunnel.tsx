@@ -28,9 +28,6 @@ import { Arrow } from "../Arrow";
 import { Booking } from "./Booking";
 import { headingOf, StepBody } from "./steps";
 
-/** One object for every render, so the form can tell a new answer from the server by comparing with the last. */
-const NOT_SENT: EnquiryState = { status: "idle" };
-
 /**
  * One enquiry after another. The page stays mounted while the visitor is
  * elsewhere on the site, so a sent enquiry is cleared as they leave and they
@@ -47,7 +44,7 @@ export function EnquiryFunnel() {
  * step shows at once and the browser posts the same form to the same action.
  */
 function Enquiry({ onLeavingOnceSent }: { onLeavingOnceSent: () => void }) {
-  const [state, submit, sending] = useActionState(submitEnquiry, NOT_SENT);
+  const [state, submit, sending] = useActionState(submitEnquiry, { status: "idle" });
   const saved = useSavedDraft();
   const draft = "draft" in state ? state.draft : saved;
 
@@ -63,15 +60,13 @@ function Enquiry({ onLeavingOnceSent }: { onLeavingOnceSent: () => void }) {
   const sent = state.status === "sent";
 
   // The server finds problems when the form was posted before the page could check it: by a browser
-  // without JavaScript, or by a press that beat the scripts. They are taken up once, as its answer
-  // arrives, and the form opens on the first step that has one.
+  // without JavaScript, or by a press that beat the scripts. Each such answer is taken up once, as
+  // it arrives, and the form opens on the first step that has a problem.
   const [heard, setHeard] = useState<EnquiryState>();
-  if (heard !== state) {
+  if (state.status === "invalid" && heard !== state) {
     setHeard(state);
-    if (state.status === "invalid") {
-      setErrors(state.errors);
-      setIndex(firstStepWithProblem(state.errors, state.draft.need));
-    }
+    setErrors(state.errors);
+    setIndex(firstStepWithProblem(state.errors, state.draft.need));
   }
 
   useEffect(() => {
@@ -175,7 +170,8 @@ function Enquiry({ onLeavingOnceSent }: { onLeavingOnceSent: () => void }) {
           <Arrow />
         </button>
         <p role="alert" className="text-label">
-          {state.status === "failed" && "The enquiry didn’t send. Your answers are safe. Try again in a minute."}
+          {/* Taken away while a send is under way, so a second failure is announced like the first. */}
+          {!sending && state.status === "failed" && "The enquiry didn’t send. Your answers are safe. Try again in a minute."}
         </p>
       </div>
     </form>

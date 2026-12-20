@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { SERVICES } from "@/content/services";
-import { checkEnquiry, type Enquiry, enquiryAsText, firstStepWithProblem, readEnquiry, stepsFor } from "./enquiry";
+import {
+  checkEnquiry,
+  type Enquiry,
+  enquiryAsText,
+  fieldsOn,
+  firstStepWithProblem,
+  readEnquiry,
+  stepsFor,
+} from "./enquiry";
 
 const form = (fields: Record<string, string | string[]>) => {
   const data = new FormData();
@@ -65,8 +73,10 @@ describe("checkEnquiry", () => {
     expect(checkEnquiry({ ...project, need: "question", message: "" })).toEqual({ message: "Add your question." });
   });
 
-  it("does not check an answer the visitor was never asked for", () => {
-    expect(checkEnquiry({ ...project, need: "question", timing: "never", tools: ["abacus"] })).toEqual({});
+  it("lets an answer the visitor was never asked for stay empty, but checks one that arrives", () => {
+    const question: Enquiry = { ...project, need: "question", timing: "", role: "", tools: [] };
+    expect(checkEnquiry(question)).toEqual({});
+    expect(checkEnquiry({ ...question, tools: ["abacus"] })).toEqual({ tools: "Pick from the list." });
   });
 
   it("checks one step at a time when asked to", () => {
@@ -94,6 +104,15 @@ describe("checkEnquiry", () => {
   });
 });
 
+describe("fieldsOn", () => {
+  it("lists what a step asks this visitor, in the order the form asks", () => {
+    expect(fieldsOn("job", "orders")).toEqual(["message", "tools"]);
+    expect(fieldsOn("job", "question")).toEqual(["message"]);
+    expect(fieldsOn("timing", "question")).toEqual([]);
+    expect(fieldsOn("contact", "question")).toEqual(["name", "email", "company", "phone"]);
+  });
+});
+
 describe("firstStepWithProblem", () => {
   it("finds the earliest step that has a problem, among the steps this visitor is asked", () => {
     const problems = { email: "Add an email address we can reply to.", role: "Pick the closest one." };
@@ -115,5 +134,11 @@ describe("enquiryAsText", () => {
     expect(text).toContain("Uses now: An ERP, Email");
     expect(text).toContain("Company: Not given");
     expect(text.endsWith(project.message)).toBe(true);
+  });
+
+  it("leaves out what a plain question was never asked", () => {
+    const text = enquiryAsText({ ...project, need: "question", timing: "", role: "", tools: [] });
+    expect(text).toContain("Need: I just have a question");
+    expect(text).not.toMatch(/Start:|Decision:|Uses now:/);
   });
 });

@@ -1,7 +1,7 @@
 import { SITE } from "@/content/site";
 import { YCombinator } from "./YCombinator";
 
-/** Who the engineers are. Said the same way wherever it is said. */
+/** Who the engineers are, in full. */
 export function Engineers() {
   return (
     <>

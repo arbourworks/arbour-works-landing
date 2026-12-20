@@ -31,7 +31,10 @@ export default function About() {
       </section>
 
       <section className="page-grid mt-24 md:mt-40">
-        <h2 className="col-span-full text-section md:col-span-5">Who does the work</h2>
+        <div className="col-span-full md:col-span-5">
+          <h2 className="text-section">Who does the work</h2>
+          <Plate scene="studio" surface="page" className="mt-8 text-ink md:mt-12" />
+        </div>
         <div className="col-span-full mt-6 md:col-span-6 md:col-start-7 md:mt-0">
           <p className="text-intro">
             <Engineers />

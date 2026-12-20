@@ -1,12 +1,14 @@
-import { model, type Part } from "../model";
+import type { Model, Part } from "../model";
 import { appear, BENCH_SHOT, journey, leaningBoard, resting, SHEET, topOf } from "./kit";
 
 /**
  * How a job runs, as four things in a row: the spreadsheet we start from, the
  * written quote, the first prototype, and the folder handed over at the end.
- * Each one arrives in turn.
+ * Each one arrives in turn. The steps between them are uneven on purpose:
+ * they are set so the gaps look even from the camera, which sees the
+ * standing screen lean towards the folder.
  */
-const STATION_X = [-1.62, -0.56, 0.52, 1.62];
+const STATION_X = [-1.76, -0.74, 0.32, 1.76];
 
 const SPREADSHEET = [0.78, SHEET, 1.02] as const;
 const spreadsheet: Part[] = [
@@ -55,4 +57,4 @@ const handover: Part[] = [
   },
 ];
 
-export const process = model([...spreadsheet, ...quote, ...prototype, ...handover], BENCH_SHOT);
+export const process: Model = { parts: [...spreadsheet, ...quote, ...prototype, ...handover], shot: BENCH_SHOT };

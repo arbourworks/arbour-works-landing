@@ -1,4 +1,5 @@
-import { type Box3, Euler, MathUtils, Vector3 } from "three";
+import { Box3, Euler, MathUtils, Vector3 } from "three";
+import { cornersOf, type Part, partBoxAt } from "./model";
 
 /** How a scene is photographed. Angles are in degrees. */
 export type Shot = {
@@ -14,7 +15,7 @@ export const NEAR = 0.5;
 export const FAR = 120;
 
 /** Breathing room around an envelope when a camera is fitted to it. 1 is none. */
-const FRAME_MARGIN = 1.16;
+export const FRAME_MARGIN = 1.16;
 
 /** The camera's own axes for a shot. `back` points from the subject to the camera. */
 export function cameraBasis(shot: Shot) {
@@ -70,13 +71,44 @@ function fitDistance(envelope: Box3, shot: Shot, aspect: number) {
 const fittedPosition = (box: Box3, shot: Shot, aspect: number) =>
   cameraPosition(shot, box.getCenter(new Vector3()), fitDistance(box, shot, aspect));
 
+/** The camera moves in a straight line across each of this many stretches of a story. */
+const STRETCHES = 20;
+/** Each frame holds this much of the story either side of its own moment, so the camera leads the parts. */
+const REACH = 0.15;
+/** Moments at which the parts are measured. Parts ease between keys, so this is ample. */
+const MEASURED = Array.from({ length: 201 }, (_, index) => index / 200);
+
+/**
+ * The box around a model's parts at the start of every stretch of its story.
+ * Each box reaches further than one stretch either side, so whatever is on
+ * show between two boxes is inside both of them.
+ */
+export function framesOf(parts: readonly Part[]) {
+  const boxes = MEASURED.map((moment) => {
+    const box = new Box3();
+    for (const part of parts) {
+      const solid = partBoxAt(part, moment);
+      if (solid) cornersOf(solid).forEach((corner) => box.expandByPoint(corner));
+    }
+    return box;
+  });
+
+  return Array.from({ length: STRETCHES + 1 }, (_, index) => {
+    const frame = new Box3();
+    MEASURED.forEach((moment, measured) => {
+      if (Math.abs(moment - index / STRETCHES) <= REACH) frame.union(boxes[measured]);
+    });
+    return frame;
+  });
+}
+
 /**
  * Where a camera stands at each moment of a model's story, written into
  * `into`. It is fitted to each of the model's frames and moves in a straight
  * line from one to the next. A point seen from two places is seen from
  * everywhere between them, so nothing leaves the frame on the way.
  */
-export function standsFor({ frames, shot }: { frames: readonly Box3[]; shot: Shot }, aspect: number) {
+export function standsFor(frames: readonly Box3[], shot: Shot, aspect: number) {
   const stands = frames.map((frame) => fittedPosition(frame, shot, aspect));
 
   return (moment: number, into: Vector3) => {

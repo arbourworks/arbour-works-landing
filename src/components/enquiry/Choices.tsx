@@ -1,11 +1,11 @@
 import { useId } from "react";
-import { CHOICE_RULES, isAsked, mustAnswer } from "@/lib/enquiry";
+import { CHOICE_RULES, mustAnswer } from "@/lib/enquiry";
 import { Problem } from "./TextField";
 
 type Props = {
   name: keyof typeof CHOICE_RULES;
   legend: string;
-  /** What the visitor needs, which decides whether they are asked this and whether they must answer. */
+  /** What the visitor needs, which decides whether some answers are required. */
   need: string;
   /** One or more answers picked earlier. */
   draft?: string | string[];
@@ -17,13 +17,11 @@ type Props = {
 /**
  * A question answered by picking from its rule's choices: tick boxes when the
  * rule allows several answers, otherwise one. Each choice is one large target.
- * Nothing is shown to a visitor the rule does not ask.
  */
 export function Choices({ name, legend, need, draft, error, onTap }: Props) {
   const id = useId();
   const rule = CHOICE_RULES[name];
   const picked = [draft ?? []].flat();
-  if (!isAsked(rule, need)) return null;
 
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
@@ -31,7 +29,8 @@ export function Choices({ name, legend, need, draft, error, onTap }: Props) {
         {legend}
         {!mustAnswer(rule, need) && <span className="text-muted">Optional</span>}
       </legend>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      {/* Side by side, every choice is as tall as the tallest, so a long one does not leave the rows uneven. */}
+      <div className="mt-3 grid gap-2 sm:auto-rows-fr sm:grid-cols-2">
         {rule.choices.map((choice) => (
           <label
             key={choice.value}
@@ -43,7 +42,7 @@ export function Choices({ name, legend, need, draft, error, onTap }: Props) {
               if (event.detail > 1) return event.preventDefault();
               onTap();
             }}
-            className="flex min-h-12 cursor-pointer items-center border border-line px-4 py-3 transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
+            className="flex min-h-12 cursor-pointer items-center border border-line px-4 py-2 text-balance transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
           >
             <input
               type={"several" in rule ? "checkbox" : "radio"}

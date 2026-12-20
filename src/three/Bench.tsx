@@ -1,6 +1,8 @@
 import { BENCH_MATERIAL } from "./materials";
 
 const SHADOW_MAP = 1024;
+/** How far a shadow is pushed off the surface that casts it. Small, so the shadow of thin card starts at the card. */
+const SHADOW_BIAS = -0.0001;
 /** Strength of the shadows drawn straight onto the page, where there is no bench to light. */
 const PAGE_SHADOW = 0.26;
 
@@ -18,15 +20,13 @@ const KEY_CONE = 0.3;
 const RIM = 0.5;
 const RIM_FROM = [6, 4, -6] as const;
 
-type Props = {
-  /** `ink` is a lit ink bench that fills a dark plate. `page` shows only shadows, on whatever the page is. */
-  surface: "ink" | "page";
+type Light = {
   /** Where the key light stands. */
   keyFrom?: readonly [number, number, number];
 };
 
-/** The studio every scene is shot in: one key light, soft fill, and a bench. */
-export function Bench({ surface, keyFrom = KEY_FROM }: Props) {
+/** The light every scene is shot in: one key, a soft fill and a faint rim. */
+export function Lighting({ keyFrom = KEY_FROM }: Light) {
   return (
     <>
       <hemisphereLight args={["#ffffff", "#4a4843", FILL]} />
@@ -38,11 +38,25 @@ export function Bench({ surface, keyFrom = KEY_FROM }: Props) {
         intensity={KEY}
         castShadow
         shadow-mapSize={[SHADOW_MAP, SHADOW_MAP]}
-        shadow-bias={-0.0004}
+        shadow-bias={SHADOW_BIAS}
         shadow-normalBias={0.02}
         shadow-radius={5}
       />
       <directionalLight position={RIM_FROM} intensity={RIM} />
+    </>
+  );
+}
+
+type Props = Light & {
+  /** `ink` is a lit ink bench that fills a dark plate. `page` shows only shadows, on whatever the page is. */
+  surface: "ink" | "page";
+};
+
+/** The studio most scenes are shot in: the light, and a bench under it. */
+export function Bench({ surface, keyFrom }: Props) {
+  return (
+    <>
+      <Lighting keyFrom={keyFrom} />
       <mesh rotation-x={-Math.PI / 2} receiveShadow material={surface === "ink" ? BENCH_MATERIAL : undefined}>
         <planeGeometry args={[120, 120]} />
         {surface === "page" && <shadowMaterial opacity={PAGE_SHADOW} />}

@@ -2,7 +2,7 @@ import { PerspectiveCamera } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { type ComponentProps, useMemo, useRef } from "react";
 import type { PerspectiveCamera as Camera } from "three";
-import { cameraRotation, FAR, NEAR, type Shot, standsFor } from "./camera";
+import { cameraRotation, FAR, framesOf, NEAR, type Shot, standsFor } from "./camera";
 import { useFrameAspect } from "./host";
 import type { Model } from "./model";
 
@@ -17,7 +17,8 @@ export function ShotCamera({ shot, ...placement }: ShotCameraProps) {
 /** A camera that follows a model through its story, so the model fills the frame at every moment. */
 export function Rig({ model, moment }: { model: Model; moment: () => number }) {
   const aspect = useFrameAspect();
-  const standAt = useMemo(() => standsFor(model, aspect), [model, aspect]);
+  const frames = useMemo(() => framesOf(model.parts), [model]);
+  const standAt = useMemo(() => standsFor(frames, model.shot, aspect), [frames, model.shot, aspect]);
   const camera = useRef<Camera>(null);
 
   useFrame(() => {
