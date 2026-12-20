@@ -3,15 +3,15 @@ import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
 import { heightsIntoViewport, remap } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
-import { Bench } from "../Bench";
+import { Bench, type Surface } from "../Bench";
 import { Diorama } from "../Diorama";
-import { enquiry } from "../dioramas";
+import { STANDALONE_MODELS } from "../dioramas";
 import { useFrameProgress } from "../host";
 import type { Model } from "../model";
 import { Rig } from "../Rig";
 import { useFollow } from "../useFollow";
 
-type Staging = { model: Model; surface: "ink" | "page" };
+type Staging = { model: Model; surface: Surface };
 
 /** One model on its own bench, eased towards whatever moment it is asked for. */
 function ModelScene({ model, surface, moment }: Staging & { moment: () => number }) {
@@ -44,10 +44,10 @@ export function ScrolledModel(staging: Staging) {
 }
 
 /** The enquiry letter, played by the visitor's progress through the form. */
-export function EnquiryModel() {
+export function EnquiryModel({ surface }: { surface: Surface }) {
   const invalidate = useThree((state) => state.invalidate);
   // Nothing scrolls when a step is answered, so the form's progress asks for the redraw.
   useEffect(() => onEnquiryMoment(() => invalidate()), [invalidate]);
 
-  return <ModelScene model={enquiry} surface="ink" moment={readEnquiryMoment} />;
+  return <ModelScene model={STANDALONE_MODELS.enquiry} surface={surface} moment={readEnquiryMoment} />;
 }

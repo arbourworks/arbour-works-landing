@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { cameraRotation, FAR, FRAME_MARGIN, framesOf, NEAR, standsFor } from "../camera";
 import { momentOf, STEPS } from "@/lib/enquiry";
 import { cornersOf, type Model, partBoxAt, poseAt } from "../model";
-import { BENCH_SHOT, enquiry, SERVICE_MODELS, STANDALONE_MODELS } from "./index";
+import { BENCH_SHOT, SERVICE_MODELS, STANDALONE_MODELS } from "./index";
 import { GAP } from "./kit";
 
 /** The checks look for a fault at each of 1,001 evenly spaced moments of a story, not between them. */
@@ -91,7 +91,7 @@ describe.each(Object.entries(MODELS))("%s model", (_name, { parts, shot }) => {
 describe("the enquiry letter", () => {
   it("has finished every line whenever it comes to rest", () => {
     for (const rest of [...STEPS.map(momentOf), 1]) {
-      for (const [index, part] of enquiry.parts.entries()) {
+      for (const [index, part] of STANDALONE_MODELS.enquiry.parts.entries()) {
         const { s } = poseAt(part.keys, rest);
         const grown = s.every((scale) => scale === 0) || s.every((scale) => scale === 1);
         expect(grown, `part ${index} is part-grown at moment ${rest}`).toBe(true);

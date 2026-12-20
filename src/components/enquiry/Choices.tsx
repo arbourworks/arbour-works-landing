@@ -1,9 +1,9 @@
 import { useId } from "react";
-import { CHOICE_RULES, mustAnswer } from "@/lib/enquiry";
+import { mustAnswer, type PickedField, RULES } from "@/lib/enquiry";
 import { Problem } from "./TextField";
 
 type Props = {
-  name: keyof typeof CHOICE_RULES;
+  name: PickedField;
   legend: string;
   /** What the visitor needs, which decides whether some answers are required. */
   need: string;
@@ -20,7 +20,7 @@ type Props = {
  */
 export function Choices({ name, legend, need, draft, error, onTap }: Props) {
   const id = useId();
-  const rule = CHOICE_RULES[name];
+  const rule = RULES[name];
   const picked = [draft ?? []].flat();
 
   return (

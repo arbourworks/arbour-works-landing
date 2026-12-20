@@ -1,8 +1,8 @@
 import { useId } from "react";
-import { mustAnswer, TEXT_RULES } from "@/lib/enquiry";
+import { mustAnswer, RULES, type TypedField } from "@/lib/enquiry";
 
 type Props = {
-  name: keyof typeof TEXT_RULES;
+  name: TypedField;
   label: string;
   /** What the visitor needs, which decides whether some answers are required. */
   need: string;
@@ -22,7 +22,7 @@ const CONTROL = "mt-2 w-full border-b border-ink/40 bg-transparent py-3 aria-inv
  */
 export function TextField({ name, label, need, type = "text", autoComplete = "off", hint, draft, error }: Props) {
   const id = useId();
-  const rule = TEXT_RULES[name];
+  const rule = RULES[name];
   const required = mustAnswer(rule, need);
   const control = {
     id,

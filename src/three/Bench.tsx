@@ -47,17 +47,18 @@ export function Lighting({ keyFrom = KEY_FROM }: Light) {
   );
 }
 
-type Props = Light & {
-  /** `ink` is a lit ink bench that fills a dark plate. `page` shows only shadows, on whatever the page is. */
-  surface: "ink" | "page";
-};
+/** What a scene is drawn on. `plate` is a dark photographic plate. `page` is the section of the page behind it. */
+export type Surface = "plate" | "page";
 
-/** The studio most scenes are shot in: the light, and a bench under it. */
-export function Bench({ surface, keyFrom }: Props) {
+/**
+ * The studio most scenes are shot in: the light, and a bench under it.
+ * On a plate the bench is lit ink that fills the frame. On the page it shows only shadows.
+ */
+export function Bench({ surface }: { surface: Surface }) {
   return (
     <>
-      <Lighting keyFrom={keyFrom} />
-      <mesh rotation-x={-Math.PI / 2} receiveShadow material={surface === "ink" ? BENCH_MATERIAL : undefined}>
+      <Lighting />
+      <mesh rotation-x={-Math.PI / 2} receiveShadow material={surface === "plate" ? BENCH_MATERIAL : undefined}>
         <planeGeometry args={[120, 120]} />
         {surface === "page" && <shadowMaterial opacity={PAGE_SHADOW} />}
       </mesh>

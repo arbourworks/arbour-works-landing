@@ -65,7 +65,7 @@ describe("submitEnquiry", () => {
   });
 
   it("keeps the draft when the email service refuses the message", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 500 });
+    fetchMock.mockResolvedValue({ ok: false, status: 500, text: async () => "The service is down." });
     expect(await submitEnquiry(IDLE, enquiry())).toMatchObject({ status: "failed", draft: { name: "Sam Okafor" } });
   });
 

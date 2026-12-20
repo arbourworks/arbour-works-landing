@@ -1,13 +1,5 @@
 import { SITE } from "@/content/site";
-import {
-  CHOICE_RULES,
-  type Enquiry,
-  type EnquiryErrors,
-  fieldsOn,
-  isPicked,
-  isProject,
-  type Step,
-} from "@/lib/enquiry";
+import { type Enquiry, type EnquiryErrors, fieldsOn, isPicked, isProject, RULES, type Step } from "@/lib/enquiry";
 import { Choices } from "./Choices";
 import { TextField } from "./TextField";
 
@@ -60,7 +52,7 @@ export function StepBody({ step, need, draft, errors, onTap }: Props) {
   const fields = fieldsOn(step, need);
   // A step that asks for one pick and nothing else is answered with a single tap.
   const [first] = fields;
-  const oneTap = fields.length === 1 && isPicked(first) && !("several" in CHOICE_RULES[first]);
+  const oneTap = fields.length === 1 && isPicked(first) && !("several" in RULES[first]);
 
   return (
     <>

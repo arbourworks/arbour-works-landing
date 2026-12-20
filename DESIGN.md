@@ -1,0 +1,309 @@
+---
+name: Arbour Works
+description: The Arbour Works studio website. Cut card on an ink bench, Geist, square corners, hairlines.
+colors:
+  ink: "#101010"
+  ivory: "#f8f5ef"
+  lemon: "#f4f000"
+  muted: "#5c5a55"
+  line: "#d0cdc6"
+typography:
+  display:
+    fontFamily: "Geist, Arial, sans-serif"
+    fontSize: "80px"
+    fontWeight: 400
+    lineHeight: "84px"
+    letterSpacing: "-0.05em"
+  section:
+    fontFamily: "Geist, Arial, sans-serif"
+    fontSize: "48px"
+    fontWeight: 400
+    lineHeight: "52px"
+    letterSpacing: "-0.04em"
+  title:
+    fontFamily: "Geist, Arial, sans-serif"
+    fontSize: "36px"
+    fontWeight: 400
+    lineHeight: "40px"
+    letterSpacing: "-0.03em"
+  intro:
+    fontFamily: "Geist, Arial, sans-serif"
+    fontSize: "24px"
+    fontWeight: 400
+    lineHeight: "32px"
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Geist, Arial, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: "28px"
+    letterSpacing: "-0.01em"
+  label:
+    fontFamily: "Geist, Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: "20px"
+    letterSpacing: "0"
+rounded:
+  none: "0"
+spacing:
+  margin: "64px"
+  margin-mobile: "20px"
+  gap: "24px"
+  gap-mobile: "16px"
+  section: "160px"
+  section-mobile: "96px"
+  header: "88px"
+  header-mobile: "68px"
+components:
+  button-action:
+    backgroundColor: "{colors.lemon}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "12px 20px"
+  button-action-busy:
+    backgroundColor: "{colors.line}"
+    textColor: "{colors.ink}"
+  choice:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "8px 16px"
+    height: "48px"
+  choice-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ivory}"
+  text-field:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "12px 0"
+  step-number:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.muted}"
+    typography: "{typography.label}"
+    size: "28px"
+  step-number-now:
+    backgroundColor: "{colors.lemon}"
+    textColor: "{colors.ink}"
+  step-number-done:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ivory}"
+  header:
+    backgroundColor: "{colors.ivory}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    height: "88px"
+  plate:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.lemon}"
+    rounded: "{rounded.none}"
+  band-ink:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ivory}"
+---
+
+# Design System: Arbour Works
+
+## Overview
+
+**Creative North Star: "Cut card on an ink bench"**
+
+The site shows each job as a tabletop model made of cut card, photographed on a dark bench under side light. The pages around the models are plain: ivory paper, ink type in one face, square corners and one-pixel hairlines. The colour and the texture live in the models. The interface stays flat and quiet so they can.
+
+Every model tells one story from 0 to 1: the job today, then the job once the studio has built it. The visitor's scroll plays it. Nothing moves on its own.
+
+The tokens come from the Arbour Works brand kit, edition 1.1, and live in `src/app/globals.css`. The 3D materials read their colours from the same CSS tokens, so the page and the models cannot disagree.
+
+**Key Characteristics:**
+- Three brand colours and two greys. No tints, gradients or shadows in the interface.
+- One typeface, Geist, in two weights. Six type roles.
+- Twelve columns on desktop, four on phones. One breakpoint at 768 px.
+- Square corners everywhere. Structure is drawn with 1 px hairlines.
+- Every section carries a 3D plate. The page reads the same without WebGL.
+- Scroll is the only clock. Nothing loops.
+
+## Colors
+
+Ink on ivory, with lemon held back for what the studio adds.
+
+### Primary
+- **Lemon** (`lemon`): the mark, the one action button per view, the scroll marker, the step being played, the text selection, and in 3D every part the studio adds. On ivory it always carries an ink outline or sits beside ink.
+
+### Neutral
+- **Ink** (`ink`): all text on light pages, the footer and invitation bands, plates, selected choices, finished steps, focus rings.
+- **Ivory** (`ivory`): the page. Text on ink bands.
+- **Muted** (`muted`): secondary reading text, field hints, labels that name a field or list, steps not yet reached. In 3D it is the stone card.
+- **Line** (`line`): hairlines, idle borders, the busy state of the action button, the scrollbar thumb.
+
+On ink, ivory is stepped by opacity only: 80% for reading text, 60% for labels and unlinked items, 20% for hairlines. The text-field underline is ink at 40%. The CSS also defines white, which no component uses.
+
+The default Tailwind palette is removed. Only these colours exist.
+
+### Named Rules
+**The Lemon Rule.** Lemon means "the studio added this". In a model's "today" state there is no lemon. On a page it marks one action per view and the step being played. It is never a text colour for reading and never a background for a section.
+
+**The Fourth Colour Rule.** The only colour outside the palette is the Y Combinator mark, shown inline wherever Y Combinator is named. Other third-party tools are named in words and never shown as logos.
+
+## Typography
+
+**Display Font:** Geist (with Arial, sans-serif)
+**Body Font:** Geist
+**Label Font:** Geist, medium
+
+**Character:** One sans in two weights. Regular 400 for every heading and all reading text. Medium 500 only for labels, buttons and the service name in a sentence. Tracking tightens as size grows. Numerals are tabular.
+
+### Hierarchy
+Desktop values are in the frontmatter. Below 768 px the sizes step down as listed.
+
+- **Display** (400, 80/84, -0.05em; mobile 44/46): the `h1` of a page that opens with a statement. Home and About. Spans eight columns.
+- **Section** (400, 48/52, -0.04em; mobile 32/36): each section's `h2`. Also the `h1` of Contact, a page that opens with a task.
+- **Title** (400, 36/40, -0.03em; mobile 28/32): the heading of one item inside a section. Service titles, enquiry step questions, "Got it."
+- **Intro** (400, 24/32, -0.02em; mobile 21/28): the first paragraph under a heading, list item headings, the address on About.
+- **Body** (400, 18/28, -0.01em; mobile 17/26): reading text. Kept to 60ch. Supporting paragraphs are muted.
+- **Label** (500, 14/20, 0; same on mobile): navigation, buttons, field labels, list numbers, footer column titles, the step counter, hints and errors.
+
+Headings wrap balanced. Paragraphs wrap pretty. Links underline 1 px thick with a 5 px offset.
+
+### Named Rules
+**The Two Weights Rule.** 400 and 500 only. Hierarchy comes from size and from muted against ink, never from bold, italics, capitals or letter-spacing.
+
+**The Label Names Something Rule.** A label names a field, a list column or a term in a pair ("Today, for example", "With us"). It never sits above a heading as a tag line.
+
+## Layout
+
+- **Container:** 1280 px at most, centred, with 64 px margins (20 px on phones).
+- **Grid:** twelve columns with a 24 px gap. Four columns with a 16 px gap below 768 px, where almost everything spans the full width.
+- **Common splits:** heading in 8 with the intro in 4, set against the bottom of the heading. Section heading in 4 or 5, text in 6 or 7. Text in 6 with a plate in 5 or 6. A column is often left empty between the two sides.
+- **Section rhythm:** 160 px between sections (96 px on phones). 64 px from header to the first heading (48 px). Ink bands pad 112 px top and bottom (80 px).
+- **Inside a section:** 24 px from heading to intro, 32 to 48 px to the next block, 8 px from a label to its value.
+- **Lists:** each row opens with a hairline and pads 12 or 20 px. No cards, no boxes around rows.
+- **Header:** sticky, 88 px tall (68 px on phones), ivory, with a hairline under it. Anchors scroll clear of it.
+- **Pinned plate:** on Home the service plate sticks under the header while the six services scroll past. Beside the text in eight columns on desktop, above the text on phones with an ivory band under it. On Contact the plate and address stick beside the form on desktop and follow it on phones.
+- **Page order:** header, sections, the ink invitation band, the ink footer. Contact has no invitation band, because the page is the invitation.
+
+## Elevation & Depth
+
+The interface is flat. There are no box shadows, no blur and no layered surfaces. Depth exists only inside the 3D plates, where it is real: card casts shadows on the bench.
+
+### The 3D language
+
+**Materials.** Everything is cut card with the same paper tooth. Four colours, each with one meaning:
+- **Ivory card** is paperwork: sheets, letters, labels, lines on a screen.
+- **Stone card** (the muted token) is what the client already runs: their tools and systems, as blocks with an ivory label.
+- **Lemon card** is what the studio adds: rails, connectors, confirmations, the mark.
+- **Ink card** is the studio's own stationery: envelopes, business cards, screens. It is slightly less rough, so it catches the light.
+
+A part can have a different edge colour from its face (ink cards with lemon edges). The bench is ink lifted 16% towards stone, so the pool of light and the shadows show.
+
+**Form.** Parts are flat rectangles of card, or the mark cut from card. No lettering: text is shown as bars. Parts that rest on each other keep a 0.004 gap, so no two faces share a plane. Paper is 0.012 thick.
+
+**Light.** One set-up for every scene. A key spot rakes in low from the left (position -8, 6, 4, intensity 3.2, soft-edged cone) and casts soft shadows. A hemisphere fill at 1. A faint rim from behind at 0.5. Flat-lying card shows close to its exact brand colour. Tone mapping is off.
+
+**Camera.** A narrow lens (16 to 22 degrees) from a three-quarter view, like a product shot. The six service models and the process model share one shot: elevation 36, azimuth -22, field of view 16. The camera is fitted to the box around the model at 21 moments, with a 16% margin, and moves in straight lines between them. The model fills the frame at every moment and at every aspect ratio, and never leaves it.
+
+**Two surfaces.** A plate is either a dark photograph (ink ground, lit bench) or drawn straight onto the page (no bench, shadows only, at 26% strength). Dark plates sit on ivory. Page-drawn models sit beside text, on ivory or on an ink band.
+
+### Motion
+
+- **Interface:** 180 ms, ease-out `cubic-bezier(0.16, 1, 0.3, 1)`, at most 4 px of travel. Used for colour changes and the link arrow.
+- **Models:** scroll sets the moment. A service block's progress runs from 0 when its top reaches the reading line (half way down the screen, 70% on phones) to 1 when its bottom does. The bench slides the model in over 0 to 0.15. The model rests in "today" until 0.42, plays to 0.90, then rests finished. The numbered steps and the Today to With us marker light from the same number.
+- **Other models** play as their plate rises into view. The enquiry letter plays to the visitor's progress through the form instead.
+- **Easing:** parts ease in and out between their keys. The drawn value follows the scroll with a short lag, so wheel steps read as one movement. The canvas draws only when something changed.
+- **Reduced motion:** interface durations and travel go to zero. Service models jump from step to step. Every other model is either unplayed or finished.
+
+### Named Rules
+**The One Clock Rule.** Scroll, or progress through the form, is the only thing that moves a model. Nothing loops, idles or plays on load.
+
+**The Flat Page Rule.** No shadows, gradients or blur in the interface. If something needs depth, it is a model on a plate.
+
+**The No Shared Plane Rule.** Every model is data, and tests check it at 1,001 moments and six aspect ratios: no parts touch, nothing sinks into the bench, nothing leaves the frame.
+
+## Shapes
+
+Square corners on everything: buttons, choices, plates, step numbers, the scroll marker, the booking frame. Radius is zero.
+
+Borders are 1 px. Line colour when idle, ink when active or selected. On ink bands hairlines are ivory at 20%. The focus ring is the one heavier line: 2 px in the current text colour with a 3 px gap, so it is ink on light and ivory on dark.
+
+Plates are 7:5 unless a section gives them a height (the hero plate is 58% of the screen height, 44% on About). The one curve in the system is the mark's. It appears as the logo, as the poster inside a plate, and as cut card.
+
+## Components
+
+### Action button
+- **Shape:** square, 1 px ink border, 12 px by 20 px padding, label type.
+- **Colour:** lemon with ink text, on ivory and on ink alike.
+- **Content:** words, a 24 px gap, then the link arrow.
+- **Hover:** the arrow moves 4 px up and right. The button itself does not change.
+- **Busy:** background turns to line, cursor shows progress, the label says "Sending".
+- **Use:** one per view. Every button that leads to the enquiry says "Start a project".
+
+### Text link
+- Label type, underlined. Sits beside the action button as the second choice ("See the work"), or alone with an arrow ("About the studio"). Navigation links underline on hover only.
+
+### Link arrow
+- 24 px, 1.5 px stroke, pointing up and right. It is the only icon on the site. It marks a way forward: the action button, the Contact link, a link to another page.
+
+### Header and footer
+- **Header:** ink logo at 168 px wide (140 px on phones), then Work, About and Contact in label type. Work is hidden on phones. Contact carries the arrow.
+- **Footer:** an ink band on the twelve-column grid. Reverse logo and descriptor in five columns, then Studio (address), Pages and Elsewhere. Column titles are labels at ivory 60%. A profile with no link yet shows as plain text at ivory 60%. A hairline, then the name and domain in label type.
+- The logo is the supplied artwork: ink on light, reverse on ink. Never retyped or animated.
+
+### Plate
+- The frame a 3D scene is drawn in. Hidden from assistive technology.
+- Until the scene has drawn, or if WebGL cannot run, it holds a crop of the mark: lemon on a dark plate, ink or lemon when drawn on the page.
+- All plates draw into one fixed canvas above the page and below the header. It ignores the pointer.
+
+### Service block
+- A title, then two labelled paragraphs: "Today, for example" and "With us". The second opens with the service name in medium weight.
+- **Marker:** "Today" and "With us" in label type either side of a hairline. A 12 px lemon square with an ink border slides along it with the scroll.
+- **Steps:** a numbered list, hairline above each row. The number sits in a 28 px square. Next: line border, muted text. Now: ink border, lemon fill, ink text. Done: ink fill, ivory number, ink text.
+- Each block is at least one screen tall, so one model plays per screen.
+
+### Numbered and plain lists
+- Process steps: a muted label number, an intro-size heading, a muted body line, hairlines between rows and one to close.
+- Capability lists: three columns on desktop, each opening with a hairline, intro-size heading over muted body.
+
+### Enquiry
+- **Step counter:** "Step 2 of 5" in muted label type, with an underlined "Back" link from the second step.
+- **Question:** title type. It takes focus when the step changes.
+- **Choice:** a full-width target at least 48 px tall with a 1 px line border, two columns from 640 px. Selected: ink fill, ivory text. Keyboard focus draws the ring on the whole target. A step with a single pick moves on at the tap.
+- **Text field:** a label above, then an underline only (ink at 40%), no box. "Optional" sits at the right of the label in muted. A hint sits under the field in muted label type.
+- **Error:** the underline turns full ink and a line under the field reads "Fix this:" in medium weight, then the problem. No red. The message does not rely on colour.
+- **Sent:** "Got it." in title type, the next step in intro type, then the booking calendar in a line-bordered frame when one is set up.
+- **The letter:** the plate beside the form gains a line as each step is answered. When the enquiry is sent the letter slides into its envelope and the envelope is stamped with the mark.
+
+### Y Combinator
+- The mark sits inline before the words "Y Combinator", sized to the text (0.95em), and never breaks from them. Used every time the name appears, in headings and in body text.
+
+### Copy
+- Upbeat, dry, human. Australian English. Short sentences and concrete nouns, in the words of the client's job.
+- Headings are plain statements or questions in sentence case, with no closing full stop on statements.
+- Show the job first, then name the service. Examples are labelled as examples.
+- No em dashes, no exclamation marks, no sales words, no urgency. Saying no is as easy as saying yes.
+- No prices, no named people, no invented clients or results.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** build every page from the six type roles and the five colours. Add nothing.
+- **Do** give every section a plate, and give every plate a model that plays from 0 to 1 on scroll.
+- **Do** build models from the four cards only, with their meanings: ivory paperwork, stone tools, lemon for what the studio adds, ink stationery.
+- **Do** keep lemon out of a model's "today" state.
+- **Do** separate things with space and hairlines.
+- **Do** end a page with the ink invitation band and the footer, unless the page is itself the enquiry.
+- **Do** keep every word in server-rendered HTML, so the page is complete without WebGL.
+- **Do** keep the 2 px focus ring with its 3 px gap on anything that takes focus.
+
+### Don't:
+- **Don't** round a corner, add a box shadow, or use a gradient or blur.
+- **Don't** put two lemon buttons in one view, or set reading text in lemon.
+- **Don't** use bold, italics, capitals or tracking for emphasis.
+- **Don't** put a small label above a heading.
+- **Don't** use icons other than the link arrow, or show a third-party logo other than the Y Combinator mark.
+- **Don't** put lettering in a model. Text is bars of card.
+- **Don't** let anything loop, autoplay or move on a timer.
+- **Don't** show an error by colour alone.
+- **Don't** wrap content in cards. A row with a hairline is the container.

@@ -40,7 +40,15 @@ export function Booking({ enquiry }: { enquiry: Enquiry }) {
             loading="lazy"
             className="mt-6 h-[640px] w-full border border-line"
           />
-          <button type="button" onClick={() => setDeclined(true)} className="action mt-6 bg-ivory noscript:hidden">
+          <button
+            type="button"
+            // The button goes with the calendar, so focus returns to the heading above.
+            onClick={() => {
+              setDeclined(true);
+              heading.current?.focus();
+            }}
+            className="action mt-6 bg-ivory noscript:hidden"
+          >
             No thanks, email is fine
           </button>
         </div>

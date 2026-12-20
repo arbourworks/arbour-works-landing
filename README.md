@@ -63,7 +63,7 @@ Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so
 
 There is one WebGL canvas, fixed over the viewport and shared by every page (`src/three/StageCanvas.tsx`). Each `Plate` reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas draws only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up.
 
-Nothing loops. Scenes on the page play to the scroll, and the letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the service models jump from step to step and every other model is either unplayed or finished.
+Nothing loops. Scenes on the page play to the scroll, and the letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the service models and the enquiry letter jump from step to step, and every other model is either unplayed or finished.
 
 ### Models are data
 
@@ -75,7 +75,7 @@ Because models are data, `src/three/dioramas/dioramas.test.ts` checks every mode
 - every part is clear of the bench
 - every part is inside its camera's frame
 
-Parts that rest on each other keep a small gap (`GAP` in `kit.ts`), so no two faces share a plane and nothing can z-fight. Each model's camera follows it through its story. It is fitted to the box around the parts at 21 moments and moves in a straight line between them, so the model fills the frame at every moment.
+Parts that rest on each other keep a small gap (`GAP` in `kit.ts`), so no two faces share a plane and nothing can z-fight. Each model's camera follows it through its story. It is fitted to everything the parts do within 0.15 of each of 21 moments, and moves in a straight line between them, so no part leaves the frame.
 
 ### The enquiry
 
@@ -85,7 +85,7 @@ The order follows the research behind it: three one-tap choices first, then the 
 
 ### Brand
 
-Colours, type sizes, grid and motion come from the Arbour Works brand kit, edition 1.1. They live as CSS tokens in `src/app/globals.css`, and the 3D materials read their colours from those tokens. Logo artwork in `src/assets/brand` is the supplied artwork, unchanged. Geist is loaded through `next/font`.
+Colours, type sizes, grid and motion come from the Arbour Works brand kit, edition 1.1. They live as CSS tokens in `src/app/globals.css`, and the 3D materials read their colours from those tokens. Logo artwork in `src/assets/brand` is the supplied artwork, unchanged. Geist is loaded through `next/font`. `DESIGN.md` records the design system as built: the palette, the type roles, the grid, the 3D materials and light, the components and the rules that keep them consistent.
 
 three.js is pinned at 0.182, the last release before `THREE.Clock` was deprecated. React Three Fiber 9 still uses it, and later releases warn in the console on every page load.
 

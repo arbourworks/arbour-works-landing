@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { MARK_PATH, MARK_UNITS } from "@/content/mark";
+import type { Surface } from "@/three/Bench";
 import type { SceneName } from "@/three/SceneView";
 import { Without3D } from "./Without3D";
 
@@ -10,8 +11,7 @@ const SceneView = dynamic(() => import("@/three/SceneView"), { ssr: false });
 
 type Props = {
   scene: SceneName;
-  /** `plate` is a dark photographic plate. `page` draws straight onto the section behind it. */
-  surface: "plate" | "page";
+  surface: Surface;
   className?: string;
 };
 
@@ -38,7 +38,7 @@ export function Plate({ scene, surface, className = "" }: Props) {
         </svg>
       )}
       <Without3D>
-        <SceneView scene={scene} onDraw={() => setDrawn(true)} />
+        <SceneView scene={scene} surface={surface} onDraw={() => setDrawn(true)} />
       </Without3D>
     </div>
   );

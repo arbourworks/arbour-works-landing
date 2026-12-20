@@ -29,7 +29,7 @@ export async function sendEnquiry(enquiry: Enquiry) {
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) console.error(`Enquiry not sent: Resend answered ${response.status}.`);
+    if (!response.ok) console.error(`Enquiry not sent: Resend answered ${response.status}.`, await response.text());
     return response.ok;
   } catch (error) {
     console.error("Enquiry not sent: Resend could not be reached.", error);

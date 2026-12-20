@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T18:39:46+00:00",
+  "title": "Design System: Arbour Works",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#101010",
+        "tonalRamp": [
+          "#101010",
+          "#2a2a2a",
+          "#454545",
+          "#626262",
+          "#808080",
+          "#a0a0a0",
+          "#c6c6c6",
+          "#ededed"
+        ]
+      },
+      "ivory": {
+        "role": "neutral",
+        "displayName": "Ivory",
+        "canonical": "#f8f5ef",
+        "tonalRamp": [
+          "#1b1a17",
+          "#34322d",
+          "#514e47",
+          "#706c63",
+          "#918c81",
+          "#b5b0a4",
+          "#dad5ca",
+          "#f8f5ef"
+        ]
+      },
+      "lemon": {
+        "role": "primary",
+        "displayName": "Lemon",
+        "canonical": "#f4f000",
+        "tonalRamp": [
+          "#1c1b00",
+          "#3a3900",
+          "#5b5900",
+          "#7e7b00",
+          "#a29f00",
+          "#c8c400",
+          "#f4f000",
+          "#fbf99a"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted (stone card in 3D)",
+        "canonical": "#5c5a55",
+        "tonalRamp": [
+          "#1a1917",
+          "#32312e",
+          "#474541",
+          "#5c5a55",
+          "#7b7872",
+          "#9c9992",
+          "#bfbcb5",
+          "#e6e3dc"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#d0cdc6",
+        "tonalRamp": [
+          "#1b1a18",
+          "#343330",
+          "#504e4a",
+          "#6e6b66",
+          "#8e8b85",
+          "#afaca5",
+          "#d0cdc6",
+          "#eeebe5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The h1 of a page that opens with a statement. 44/46 below 768 px."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section h2, and the h1 of a task page. 32/36 below 768 px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The heading of one item in a section: service titles, enquiry questions. 28/32 below 768 px."
+      },
+      "intro": {
+        "displayName": "Intro",
+        "purpose": "First paragraph under a heading, list item headings. 21/28 below 768 px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, kept to 60ch. 17/26 below 768 px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation, buttons, field labels, list numbers, hints. Medium weight."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "aw-duration",
+        "value": "180ms",
+        "purpose": "Every interface transition. 0ms under reduced motion."
+      },
+      {
+        "name": "aw-travel",
+        "value": "4px",
+        "purpose": "The most anything in the interface moves: the link arrow on hover. 0px under reduced motion."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Easing for interface transitions."
+      },
+      {
+        "name": "model-play",
+        "value": "block progress 0.42 to 0.90",
+        "purpose": "The stretch of a service block's scroll over which its model plays from today to with us. The bench slides the model in over 0 to 0.15."
+      },
+      {
+        "name": "scene-play",
+        "value": "0.45 to 1.2 plate heights risen",
+        "purpose": "The scroll range over which a standalone model plays."
+      },
+      {
+        "name": "follow",
+        "value": "damp rate 9",
+        "purpose": "The lag with which a drawn model follows the scroll. Off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ],
+    "three": {
+      "materials": {
+        "ivory": {
+          "colour": "ivory",
+          "roughness": 0.95,
+          "meaning": "Paperwork."
+        },
+        "stone": {
+          "colour": "muted",
+          "roughness": 0.9,
+          "meaning": "What the client already runs."
+        },
+        "lemon": {
+          "colour": "lemon",
+          "roughness": 0.9,
+          "meaning": "What the studio adds."
+        },
+        "ink": {
+          "colour": "ink",
+          "roughness": 0.55,
+          "meaning": "The studio's own stationery."
+        },
+        "bench": {
+          "colour": "ink lifted 16% towards muted",
+          "roughness": 1,
+          "meaning": "The ground of a dark plate."
+        }
+      },
+      "lighting": {
+        "key": {
+          "type": "spot",
+          "from": [
+            -8,
+            6,
+            4
+          ],
+          "intensity": 3.2,
+          "cone": 0.3,
+          "penumbra": 1,
+          "castsShadow": true
+        },
+        "fill": {
+          "type": "hemisphere",
+          "intensity": 1
+        },
+        "rim": {
+          "type": "directional",
+          "from": [
+            6,
+            4,
+            -6
+          ],
+          "intensity": 0.5
+        },
+        "pageShadowOpacity": 0.26,
+        "toneMapping": "none"
+      },
+      "camera": {
+        "benchShot": {
+          "elevation": 36,
+          "azimuth": -22,
+          "fov": 16
+        },
+        "frameMargin": 1.16,
+        "fittedAtMoments": 21
+      },
+      "kit": {
+        "sheetThickness": 0.012,
+        "gapBetweenParts": 0.004
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Action button",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "The lemon button. One per view. The arrow moves 4 px up and right on hover.",
+      "html": "<a href=\"#\" class=\"ds-action\">Start a project <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-action { display: inline-flex; align-items: center; gap: 24px; padding: 12px 20px; border: 1px solid var(--color-ink); background: var(--color-lemon); color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-decoration: none; cursor: pointer; } .ds-action svg { transition: translate 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-action:hover svg { translate: 4px -4px; } .ds-action:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-action[aria-disabled=\"true\"] { background: var(--color-line); cursor: progress; }"
+    },
+    {
+      "name": "Text link with arrow",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "The second choice beside an action, or a link to another page.",
+      "html": "<a href=\"#\" class=\"ds-link\">About the studio <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; gap: 4px; color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } .ds-link svg { transition: translate 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-link:hover svg { translate: 4px -4px; } .ds-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }"
+    },
+    {
+      "name": "Header navigation",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Sticky ivory header with a hairline under it. Links underline on hover. Contact carries the arrow.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Work</a><a href=\"#\">About</a><a href=\"#\" class=\"ds-nav-arrow\">Contact <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: flex-end; gap: 32px; height: 88px; padding-inline: 24px; background: var(--color-ivory); border-bottom: 1px solid var(--color-line); color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; } .ds-nav a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; } .ds-nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } .ds-nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; } .ds-nav-arrow svg { transition: translate 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav-arrow:hover svg { translate: 4px -4px; }"
+    },
+    {
+      "name": "Choice",
+      "kind": "chip",
+      "refersTo": "choice",
+      "description": "One answer in the enquiry. A full-width target. Selected turns ink.",
+      "html": "<div class=\"ds-choices\"><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-when\" checked>Within a month</label><label class=\"ds-choice\"><input type=\"radio\" name=\"ds-when\">In 1 to 3 months</label></div>",
+      "css": ".ds-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ds-choice { display: flex; align-items: center; min-height: 48px; padding: 8px 16px; border: 1px solid var(--color-line); color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 18px; line-height: 28px; font-weight: 400; letter-spacing: -0.01em; cursor: pointer; transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-choice input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ds-choice:has(:checked) { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-ivory); } .ds-choice:has(:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "A label, an underline and an optional hint. No box. Errors are worded, not coloured.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-phone\">Phone <span>Optional</span></label><input id=\"ds-phone\" class=\"ds-field-input\" type=\"tel\" value=\"0400 000 000\"><p class=\"ds-field-hint\">Only if you’d rather we call.</p></div>",
+      "css": ".ds-field-label { display: flex; justify-content: space-between; color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; } .ds-field-label span, .ds-field-hint { color: var(--color-muted); } .ds-field-input { margin-top: 8px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 40%, transparent); background: transparent; color: var(--color-ink); caret-color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 18px; line-height: 28px; font-weight: 400; letter-spacing: -0.01em; } .ds-field-input[aria-invalid=\"true\"] { border-bottom-color: var(--color-ink); } .ds-field-input:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; } .ds-field-hint { margin: 8px 0 0; font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; }"
+    },
+    {
+      "name": "Service steps",
+      "kind": "custom",
+      "refersTo": "step-number",
+      "description": "The Today to With us marker and the numbered steps a model plays. Done is ink, now is lemon, next is muted.",
+      "html": "<div class=\"ds-steps\"><div class=\"ds-marker\"><span>Today</span><span class=\"ds-marker-line\"><span class=\"ds-marker-dot\"></span></span><span>With us</span></div><ol><li data-state=\"done\"><span class=\"ds-step-n\">1</span><span>A job is entered once.</span></li><li data-state=\"now\"><span class=\"ds-step-n\">2</span><span>It reaches accounts, sales, site, email and pricing.</span></li><li data-state=\"next\"><span class=\"ds-step-n\">3</span><span>Each tool confirms it has the job.</span></li></ol></div>",
+      "css": ".ds-steps { color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 18px; line-height: 28px; font-weight: 400; letter-spacing: -0.01em; } .ds-marker { display: flex; align-items: center; gap: 12px; font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; } .ds-marker-line { position: relative; flex: 1; height: 1px; background: var(--color-line); } .ds-marker-dot { position: absolute; top: 50%; left: calc(0.6 * (100% - 12px)); width: 12px; height: 12px; translate: 0 -50%; border: 1px solid var(--color-ink); background: var(--color-lemon); } .ds-steps ol { list-style: none; margin: 24px 0 0; padding: 0; } .ds-steps li { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-line); color: var(--color-muted); transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-steps li[data-state=\"done\"], .ds-steps li[data-state=\"now\"] { color: var(--color-ink); } .ds-step-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid var(--color-line); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; } [data-state=\"done\"] .ds-step-n { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-ivory); } [data-state=\"now\"] .ds-step-n { border-color: var(--color-ink); background: var(--color-lemon); }"
+    },
+    {
+      "name": "Process list",
+      "kind": "custom",
+      "refersTo": "step-number",
+      "description": "Numbered rows with hairlines. A muted number, an intro-size heading and a muted line.",
+      "html": "<ol class=\"ds-process\"><li><span class=\"ds-process-n\">1</span><div><h3>A good look</h3><p>We start with how the job runs now. Usually that means the spreadsheet.</p></div></li><li><span class=\"ds-process-n\">2</span><div><h3>A written quote</h3><p>It says what you get, what we need from you, what’s outside scope and when each piece lands.</p></div></li></ol>",
+      "css": ".ds-process { list-style: none; margin: 0; padding: 0; color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 18px; line-height: 28px; font-weight: 400; letter-spacing: -0.01em; } .ds-process li { display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid var(--color-line); } .ds-process li:last-child { border-bottom: 1px solid var(--color-line); } .ds-process-n { width: 24px; flex: none; padding-top: 4px; color: var(--color-muted); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; } .ds-process h3 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: -0.02em; } .ds-process p { margin: 4px 0 0; color: var(--color-muted); }"
+    },
+    {
+      "name": "Invitation band",
+      "kind": "card",
+      "refersTo": "band-ink",
+      "description": "The ink band every page ends with. Section heading, an intro line at ivory 80%, and the one action.",
+      "html": "<section class=\"ds-band\"><h2>Have a project in mind?</h2><p>Tell us which bit of the job is slowing the team down. A few questions, then pick a time to talk.</p><a href=\"#\" class=\"ds-band-action\">Start a project <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a></section>",
+      "css": ".ds-band { padding: 80px 24px; background: var(--color-ink); color: var(--color-ivory); font-family: var(--font-sans, Geist, Arial, sans-serif); } .ds-band h2 { margin: 0; font-size: 48px; line-height: 52px; font-weight: 400; letter-spacing: -0.04em; } .ds-band p { margin: 24px 0 0; max-width: 30ch; font-size: 24px; line-height: 32px; letter-spacing: -0.02em; color: color-mix(in srgb, var(--color-ivory) 80%, transparent); } .ds-band-action { display: inline-flex; align-items: center; gap: 24px; margin-top: 40px; padding: 12px 20px; border: 1px solid var(--color-ink); background: var(--color-lemon); color: var(--color-ink); font-family: var(--font-sans, Geist, Arial, sans-serif); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-decoration: none; } .ds-band-action svg { transition: translate 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-band-action:hover svg { translate: 4px -4px; } .ds-band-action:focus-visible { outline: 2px solid var(--color-ivory); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Cut card on an ink bench",
+    "overview": "The site shows each job as a tabletop model made of cut card, photographed on a dark bench under side light. The pages around the models are plain: ivory paper, ink type in one face, square corners and one-pixel hairlines. The colour and the texture live in the models. The interface stays flat and quiet so they can.\n\nEvery model tells one story from 0 to 1: the job today, then the job once the studio has built it. The visitor's scroll plays it. Nothing moves on its own.\n\nThe tokens come from the Arbour Works brand kit, edition 1.1, and live in `src/app/globals.css`. The 3D materials read their colours from the same CSS tokens, so the page and the models cannot disagree.",
+    "keyCharacteristics": [
+      "Three brand colours and two greys. No tints, gradients or shadows in the interface.",
+      "One typeface, Geist, in two weights. Six type roles.",
+      "Twelve columns on desktop, four on phones. One breakpoint at 768 px.",
+      "Square corners everywhere. Structure is drawn with 1 px hairlines.",
+      "Every section carries a 3D plate. The page reads the same without WebGL.",
+      "Scroll is the only clock. Nothing loops."
+    ],
+    "rules": [
+      {
+        "name": "The Lemon Rule",
+        "body": "Lemon means \"the studio added this\". In a model's \"today\" state there is no lemon. On a page it marks one action per view and the step being played. It is never a text colour for reading and never a background for a section.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fourth Colour Rule",
+        "body": "The only colour outside the palette is the Y Combinator mark, shown inline wherever Y Combinator is named. Other third-party tools are named in words and never shown as logos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "400 and 500 only. Hierarchy comes from size and from muted against ink, never from bold, italics, capitals or letter-spacing.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label Names Something Rule",
+        "body": "A label names a field, a list column or a term in a pair (\"Today, for example\", \"With us\"). It never sits above a heading as a tag line.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Clock Rule",
+        "body": "Scroll, or progress through the form, is the only thing that moves a model. Nothing loops, idles or plays on load.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "No shadows, gradients or blur in the interface. If something needs depth, it is a model on a plate.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Shared Plane Rule",
+        "body": "Every model is data, and tests check it at 1,001 moments and six aspect ratios: no parts touch, nothing sinks into the bench, nothing leaves the frame.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every page from the six type roles and the five colours. Add nothing.",
+      "Do give every section a plate, and give every plate a model that plays from 0 to 1 on scroll.",
+      "Do build models from the four cards only, with their meanings: ivory paperwork, stone tools, lemon for what the studio adds, ink stationery.",
+      "Do keep lemon out of a model's \"today\" state.",
+      "Do separate things with space and hairlines.",
+      "Do end a page with the ink invitation band and the footer, unless the page is itself the enquiry.",
+      "Do keep every word in server-rendered HTML, so the page is complete without WebGL.",
+      "Do keep the 2 px focus ring with its 3 px gap on anything that takes focus."
+    ],
+    "donts": [
+      "Don't round a corner, add a box shadow, or use a gradient or blur.",
+      "Don't put two lemon buttons in one view, or set reading text in lemon.",
+      "Don't use bold, italics, capitals or tracking for emphasis.",
+      "Don't put a small label above a heading.",
+      "Don't use icons other than the link arrow, or show a third-party logo other than the Y Combinator mark.",
+      "Don't put lettering in a model. Text is bars of card.",
+      "Don't let anything loop, autoplay or move on a timer.",
+      "Don't show an error by colour alone.",
+      "Don't wrap content in cards. A row with a hairline is the container."
+    ]
+  }
+}

@@ -3,21 +3,23 @@
 import { View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef, useState } from "react";
-import { cards, letter, process } from "./dioramas";
+import type { Surface } from "./Bench";
+import { STANDALONE_MODELS } from "./dioramas";
 import { HostContext } from "./host";
 import { HeroScene } from "./scenes/HeroScene";
 import { EnquiryModel, ScrolledModel } from "./scenes/ModelScene";
 import { WorkScene } from "./scenes/WorkScene";
 
-/** Every scene on the page, by the name its plate asks for it with. */
+/** Every scene on the page, by the name its plate asks for it with. Each is drawn on its plate's surface. */
 const SCENES = {
+  // The hero's sheets fill the frame, so it has no bench.
   hero: () => <HeroScene />,
-  work: () => <WorkScene />,
-  process: () => <ScrolledModel model={process} surface="ink" />,
-  studio: () => <ScrolledModel model={cards} surface="page" />,
-  invitation: () => <ScrolledModel model={letter} surface="page" />,
-  enquiry: () => <EnquiryModel />,
-} satisfies Record<string, () => ReactNode>;
+  work: (surface) => <WorkScene surface={surface} />,
+  process: (surface) => <ScrolledModel model={STANDALONE_MODELS.process} surface={surface} />,
+  studio: (surface) => <ScrolledModel model={STANDALONE_MODELS.cards} surface={surface} />,
+  invitation: (surface) => <ScrolledModel model={STANDALONE_MODELS.letter} surface={surface} />,
+  enquiry: (surface) => <EnquiryModel surface={surface} />,
+} satisfies Record<string, (surface: Surface) => ReactNode>;
 
 export type SceneName = keyof typeof SCENES;
 
@@ -34,12 +36,11 @@ function OnFirstDraw({ onDraw }: { onDraw: () => void }) {
   return null;
 }
 
-type Props = { scene: SceneName; onDraw: () => void };
+type Props = { scene: SceneName; surface: Surface; onDraw: () => void };
 
 /** Draws one scene into the canvas, over the element this component renders. */
-export default function SceneView({ scene, onDraw }: Props) {
+export default function SceneView({ scene, surface, onDraw }: Props) {
   const [host, setHost] = useState<HTMLElement | null>(null);
-  const Scene = SCENES[scene];
 
   return (
     <View
@@ -49,7 +50,7 @@ export default function SceneView({ scene, onDraw }: Props) {
     >
       {host && (
         <HostContext value={host}>
-          <Scene />
+          {SCENES[scene](surface)}
           <OnFirstDraw onDraw={onDraw} />
         </HostContext>
       )}

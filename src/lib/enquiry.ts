@@ -65,31 +65,30 @@ export const momentOf = (step: Step) => STEPS.indexOf(step) / STEPS.length;
 
 type Rule = {
   step: Step;
-  /** The longest answer accepted. */
-  max: number;
   /** Who is asked. Leave out when everyone is. */
   askedOf?: (need: string) => boolean;
   /** What to say when a required answer is missing. Leave out for an optional answer. */
   missing?: string;
   /** Limits `missing` to some visitors. Leave out when everyone must answer. */
   requiredFor?: (need: string) => boolean;
-  /** The form an answer must take, and what to say when it does not. */
-  shape?: { test: RegExp; message: string };
 };
 
 /** A question answered by picking. `several` allows more than one answer. */
 type ChoiceRule = Rule & { choices: readonly Choice[]; several?: true };
 /** A question answered by typing. `multiline` lets the answer run over several lines. */
-type TextRule = Rule & { multiline?: true };
+type TextRule = Rule & {
+  /** The longest answer accepted. */
+  max: number;
+  multiline?: true;
+  /** The form an answer must take, and what to say when it does not. */
+  shape?: { test: RegExp; message: string };
+};
 
-export const CHOICE_RULES = {
-  need: { step: "need", max: 40, missing: "Pick the closest one.", choices: NEEDS },
-  timing: { step: "timing", max: 40, askedOf: isProject, missing: "Pick the closest one.", choices: TIMINGS },
-  role: { step: "role", max: 40, askedOf: isProject, missing: "Pick the closest one.", choices: ROLES },
-  tools: { step: "job", max: 40, askedOf: isProject, choices: TOOLS, several: true },
-} satisfies Partial<Record<keyof Enquiry, ChoiceRule>>;
-
-export const TEXT_RULES = {
+/** Every answer has exactly one rule, listed in the order the form asks. The compiler checks none is missing. */
+export const RULES = {
+  need: { step: "need", missing: "Pick the closest one.", choices: NEEDS },
+  timing: { step: "timing", askedOf: isProject, missing: "Pick the closest one.", choices: TIMINGS },
+  role: { step: "role", askedOf: isProject, missing: "Pick the closest one.", choices: ROLES },
   message: {
     step: "job",
     max: 5000,
@@ -97,33 +96,25 @@ export const TEXT_RULES = {
     missing: "Add your question.",
     requiredFor: (need) => !isProject(need),
   },
+  tools: { step: "job", askedOf: isProject, choices: TOOLS, several: true },
   name: { step: "contact", max: 120, missing: "Add your name." },
   email: {
     step: "contact",
     max: 254,
     missing: "Add an email address we can reply to.",
-    shape: { test: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "That email address doesn’t look right." },
+    // One @, and a domain of two or more parts with no stray punctuation, so the address can go in a reply header.
+    shape: { test: /^[^\s@]+@[^\s@.,;<>]+(\.[^\s@.,;<>]+)+$/, message: "That email address doesn’t look right." },
   },
   company: { step: "contact", max: 160 },
   phone: { step: "contact", max: 40 },
-} satisfies Partial<Record<keyof Enquiry, TextRule>>;
-
-/** Every answer has exactly one rule, listed in the order the form asks. The compiler checks none is missing. */
-const RULES: Record<keyof Enquiry, ChoiceRule | TextRule> = {
-  need: CHOICE_RULES.need,
-  timing: CHOICE_RULES.timing,
-  role: CHOICE_RULES.role,
-  message: TEXT_RULES.message,
-  tools: CHOICE_RULES.tools,
-  name: TEXT_RULES.name,
-  email: TEXT_RULES.email,
-  company: TEXT_RULES.company,
-  phone: TEXT_RULES.phone,
-};
+} satisfies Record<keyof Enquiry, ChoiceRule | TextRule>;
 const FIELDS = Object.keys(RULES) as (keyof Enquiry)[];
 
-/** Whether an answer is picked from choices and not typed. */
-export const isPicked = (field: keyof Enquiry): field is keyof typeof CHOICE_RULES => field in CHOICE_RULES;
+/** The answers that are picked from choices, and the ones that are typed. */
+export type PickedField = { [K in keyof Enquiry]: (typeof RULES)[K] extends ChoiceRule ? K : never }[keyof Enquiry];
+export type TypedField = Exclude<keyof Enquiry, PickedField>;
+
+export const isPicked = (field: keyof Enquiry): field is PickedField => "choices" in RULES[field];
 
 const isAsked = (rule: Rule, need: string) => rule.askedOf?.(need) ?? true;
 
@@ -182,7 +173,7 @@ function problemWith(rule: ChoiceRule | TextRule, answer: string | string[], nee
 
   if ("choices" in rule) {
     const allowed = rule.choices.map((choice) => choice.value);
-    if (given.some((value) => !allowed.includes(value))) return "Pick from the list.";
+    return given.every((value) => allowed.includes(value)) ? undefined : "Pick from the list.";
   }
   if (given.some((value) => value.length > rule.max)) {
     return `Keep this under ${rule.max.toLocaleString("en-AU")} characters.`;

@@ -3,7 +3,7 @@ import { Plate } from "@/components/Plate";
 import { Invitation } from "@/components/sections/Invitation";
 import { Process } from "@/components/sections/Process";
 import { Address } from "@/components/Address";
-import { Engineers, Independent } from "@/components/StudioFacts";
+import { YCombinator } from "@/components/YCombinator";
 import { CAPABILITIES } from "@/content/about";
 import { SITE } from "@/content/site";
 
@@ -25,7 +25,7 @@ export default function About() {
           </span>
         </h1>
         <p className="col-span-full mt-8 text-intro md:col-span-4 md:mt-0 md:self-end md:text-body">
-          <Independent />
+          {SITE.about}
         </p>
         <Plate scene="hero" surface="plate" className="col-span-full mt-12 h-[44svh] min-h-64 md:mt-14" />
       </section>
@@ -37,7 +37,8 @@ export default function About() {
         </div>
         <div className="col-span-full mt-6 md:col-span-6 md:col-start-7 md:mt-0">
           <p className="text-intro">
-            <Engineers />
+            Every engineer at {SITE.name} built product at a <YCombinator /> startup in Silicon Valley before
+            building it here.
           </p>
           <p className="mt-6 max-w-[60ch] text-muted">
             One studio does the design and the engineering, so nothing is lost between the drawing and the build.

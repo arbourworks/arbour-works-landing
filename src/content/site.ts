@@ -4,6 +4,9 @@ export const SITE = {
   descriptor: "An independent design and software studio",
   description:
     "Arbour Works is an independent design and software studio in Melbourne. We connect the tools you already use, automate the paperwork between them, and build what’s missing.",
+  /** What the studio is and who it works with, in the brand guide's words. */
+  about:
+    "We’re an independent design and software studio in Melbourne. We work with businesses and agencies, from the first sketch to launch.",
   location: "Melbourne, AU",
   /** The office address, a line at a time. */
   addressLines: ["11 Wilson St", "South Yarra VIC 3141"],
