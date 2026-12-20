@@ -2,7 +2,6 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { type Group, MathUtils, Vector3 } from "three";
 import { progressThroughViewport } from "@/lib/scroll";
-import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Lighting } from "../Bench";
 import { cameraBasis, cameraPosition, type Shot } from "../camera";
 import { markPieceGeometries } from "../geometry";
@@ -68,9 +67,7 @@ export function HeroScene() {
 
   const upper = useRef<Group>(null);
   const lower = useRef<Group>(null);
-  const reduced = usePrefersReducedMotion();
-  const scrolled = useFrameProgress(progressThroughViewport);
-  const progress = useFollow(reduced ? () => AT_REST : scrolled);
+  const progress = useFollow(useFrameProgress(progressThroughViewport), () => AT_REST);
 
   useFrame(() => {
     const open = progress();

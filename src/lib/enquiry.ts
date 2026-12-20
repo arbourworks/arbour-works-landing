@@ -104,7 +104,7 @@ export const RULES = {
     missing: "Add an email address we can reply to.",
     // One @ and a domain of two or more parts, with no punctuation that would break a reply header.
     shape: {
-      test: /^[^\s@,;<>"]+@[^\s@.,;<>]+(\.[^\s@.,;<>]+)+$/,
+      test: /^[^\s@,;:<>"()[\]\\]+@[^\s@.,;:<>"()[\]\\/]+(\.[^\s@.,;:<>"()[\]\\/]+)+$/,
       message: "That email address doesn’t look right.",
     },
   },

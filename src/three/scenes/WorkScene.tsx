@@ -4,7 +4,6 @@ import { type Group, type PerspectiveCamera, Vector3 } from "three";
 import { SERVICES } from "@/content/services";
 import { readProgress } from "@/lib/progress";
 import { benchPosition, morphOf } from "@/lib/scroll";
-import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Bench } from "../Bench";
 import { framesOf, standsFor } from "../camera";
 import { Diorama } from "../Diorama";
@@ -29,7 +28,6 @@ const arriving = new Vector3();
  * The camera follows each model through its story, so each one fills the frame.
  */
 export function WorkScene({ surface }: { surface: Surface }) {
-  const reduced = usePrefersReducedMotion();
   const aspect = useFrameAspect();
   const frames = useMemo(() => SERVICES.map(({ id }) => framesOf(SERVICE_MODELS[id])), []);
   const stands = useMemo(() => frames.map((boxes) => standsFor(boxes, BENCH_SHOT, aspect)), [frames, aspect]);
@@ -37,17 +35,10 @@ export function WorkScene({ surface }: { surface: Surface }) {
   const camera = useRef<PerspectiveCamera>(null);
   const bench = useRef<Group>(null);
   const models = useRef<(Group | null)[]>([]);
-  const position = useFollow(() => {
-    const at = benchPosition(blockProgress());
-    return reduced ? Math.round(at) : at;
-  });
-  /** Where each model is in its story. With reduced motion it is either unplayed or finished. */
-  const moments = useFollowAll(() =>
-    SERVICES.map(({ id }) => {
-      const morph = morphOf(readProgress(id));
-      return reduced ? Math.round(morph) : morph;
-    }),
-  );
+  // With reduced motion the bench stands at one model, and each model is either unplayed or finished.
+  const position = useFollow(() => benchPosition(blockProgress()), Math.round);
+  /** Where each model is in its story. */
+  const moments = useFollowAll(() => SERVICES.map(({ id }) => morphOf(readProgress(id))), Math.round);
 
   useFrame(() => {
     const at = position();

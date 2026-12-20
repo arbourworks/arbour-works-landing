@@ -2,7 +2,6 @@ import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
 import { heightsIntoViewport, remap } from "@/lib/scroll";
-import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Bench } from "../Bench";
 import { Diorama } from "../Diorama";
 import { STANDALONE_MODELS } from "../dioramas";
@@ -14,9 +13,15 @@ import { useFollow } from "../useFollow";
 
 type Staging = { model: Model; surface: Surface };
 
+type Playing = {
+  moment: () => number;
+  /** Where the moment holds when motion is reduced. Left out, it holds wherever it is asked for. */
+  still?: (moment: number) => number;
+};
+
 /** One model on its own bench, eased towards whatever moment it is asked for. */
-function ModelScene({ model, surface, moment }: Staging & { moment: () => number }) {
-  const eased = useFollow(moment);
+function ModelScene({ model, surface, moment, still }: Staging & Playing) {
+  const eased = useFollow(moment, still);
 
   return (
     <>
@@ -37,11 +42,9 @@ const PLAY_TO = 1.2;
 
 /** A model played by the scroll of the frame it is drawn in. With reduced motion it is either unplayed or finished. */
 export function ScrolledModel(staging: Staging) {
-  const reduced = usePrefersReducedMotion();
   const risen = useFrameProgress(heightsIntoViewport);
-  const moment = () => remap(risen(), PLAY_FROM, PLAY_TO);
 
-  return <ModelScene {...staging} moment={reduced ? () => Math.round(moment()) : moment} />;
+  return <ModelScene {...staging} moment={() => remap(risen(), PLAY_FROM, PLAY_TO)} still={Math.round} />;
 }
 
 /** The enquiry letter, played by the visitor's progress through the form. */

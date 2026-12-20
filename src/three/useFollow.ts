@@ -10,17 +10,24 @@ const MAX_STEP = 1 / 30;
 /** Runs before the default frame callbacks, which read the followed values. */
 const BEFORE_DRAW = -1;
 
+/** Where a value holds when motion is reduced, given where it is headed. */
+type Still = (goal: number) => number;
+const whereItIsHeaded: Still = (goal) => goal;
+
 /**
  * Follows scroll-driven values with a short lag, so the steps of a mouse
  * wheel read as one movement. Keeps the canvas drawing until every value has
- * settled. With reduced motion it reports the targets themselves.
+ * settled. With reduced motion nothing eases: each value goes straight to
+ * where `still` says it holds, which is its target unless told otherwise.
+ * This is the one place the scenes take reduced motion from.
  */
-export function useFollowAll(targets: () => readonly number[]) {
+export function useFollowAll(targets: () => readonly number[], still: Still = whereItIsHeaded) {
   const reduced = usePrefersReducedMotion();
   const values = useRef<readonly number[]>(null);
+  const goalsNow = () => (reduced ? targets().map((goal) => still(goal)) : targets());
 
   useFrame((state, delta) => {
-    const goals = targets();
+    const goals = goalsNow();
     const step = Math.min(delta, MAX_STEP);
     const followed = goals.map((goal, index) => {
       const from = values.current?.[index] ?? goal;
@@ -31,11 +38,11 @@ export function useFollowAll(targets: () => readonly number[]) {
     if (followed.some((value, index) => value !== goals[index])) state.invalidate();
   }, BEFORE_DRAW);
 
-  return () => values.current ?? targets();
+  return () => values.current ?? goalsNow();
 }
 
 /** Follows one value. */
-export function useFollow(target: () => number) {
-  const followed = useFollowAll(() => [target()]);
+export function useFollow(target: () => number, still?: Still) {
+  const followed = useFollowAll(() => [target()], still);
   return () => followed()[0];
 }

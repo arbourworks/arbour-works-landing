@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Service } from "@/content/services";
-import { morphOf, stepAt } from "@/lib/scroll";
+import { stepAt } from "@/lib/scroll";
 import { useServiceProgress } from "@/lib/useServiceProgress";
 
 /**
@@ -12,10 +12,9 @@ import { useServiceProgress } from "@/lib/useServiceProgress";
  */
 export function ServiceBlock({ service }: { service: Service }) {
   const [step, setStep] = useState(() => stepAt(0, service.steps.length));
-  const ref = useServiceProgress<HTMLElement>(service.id, (progress, block) => {
-    const morph = morphOf(progress);
-    block.style.setProperty("--morph", String(morph));
-    setStep(stepAt(morph, service.steps.length));
+  const ref = useServiceProgress<HTMLElement>(service.id, (moment, block) => {
+    block.style.setProperty("--morph", String(moment));
+    setStep(stepAt(moment, service.steps.length));
   });
 
   return (

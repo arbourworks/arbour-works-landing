@@ -104,7 +104,13 @@ describe("checkEnquiry", () => {
       "sam@example.com>",
       "sam,okafor@example.com",
       "<sam@example.com",
+      "(sam@example.com)",
+      'sam@example.com"',
+      "mailto:sam@example.com",
     ];
+    for (const email of ["sam+tag@example.com", "o'brien@example.com", "sam@münchen.de"]) {
+      expect(checkEnquiry({ ...project, email }), email).toEqual({});
+    }
     for (const email of refused) {
       expect(checkEnquiry({ ...project, email }).email, email).toBe("That email address doesn’t look right.");
     }
