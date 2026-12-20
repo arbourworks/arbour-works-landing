@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
 import type { Shot } from "../camera";
-import type { Key } from "../model";
+import { type Key, scaleOn } from "../model";
 
 /** Authoring helpers for the models. Positions are in bench units: x right, y up, z towards the viewer. */
 
@@ -14,6 +14,9 @@ export const SHEET = 0.012;
  * plane, so nothing can z-fight.
  */
 export const GAP = 0.004;
+
+/** The paper label on a block that stands for a system. */
+export const LABEL = [0.34, 0.008, 0.07] as const;
 
 /** The three-quarter view the bench models are photographed from. */
 export const BENCH_SHOT: Shot = { elevation: 36, azimuth: -22, fov: 16 };
@@ -30,7 +33,8 @@ export const resting = (thickness: number, surface = 0) => surface + GAP + thick
 /** Centre height of thing `n` (from 0) in a pile on a surface. */
 export const piled = (n: number, surface = 0, thickness = SHEET) => resting(thickness, pileTop(n, surface, thickness));
 
-type Placement = Omit<Key, "at">;
+/** Where a part is, without the moment it is there. */
+export type Placement = Omit<Key, "at">;
 type Leg = readonly [start: number, end: number, to: Placement];
 
 /**
@@ -52,6 +56,32 @@ export function journey(from: Placement, ...legs: Leg[]): Key[] {
 export const appear = (at: Placement, start: number, end: number, ...legs: Leg[]) =>
   journey({ ...at, s: 0 }, [start, end, at], ...legs);
 
+/** The side a part is drawn out from: the left along x, the back and the front along z. */
+const SIDES = { left: [-1, 0], back: [0, -1], front: [0, 1] } as const;
+
+/**
+ * A part drawn out from one side, such as a rail or a lead. It starts with no
+ * length at that side and grows to full length at `at`, then may travel on.
+ * The part must lie square on the bench, not turned.
+ */
+export function drawnOut(size: Triple, at: Placement, from: keyof typeof SIDES, start: number, end: number, ...legs: Leg[]) {
+  const [dx, dz] = SIDES[from];
+  const [x, y, z] = at.p;
+  const tip: Placement = {
+    ...at,
+    p: [x + (dx * size[0]) / 2, y, z + (dz * size[2]) / 2],
+    s: [1 - Math.abs(dx), 1, 1 - Math.abs(dz)],
+  };
+  return journey(tip, [start, end, at], ...legs);
+}
+
+/** The scale that gives a part of `size` another footprint, width by depth. */
+export const sizedAs = (size: Triple, [width, depth]: readonly [width: number, depth: number]): Triple => [
+  width / size[0],
+  1,
+  depth / size[2],
+];
+
 /** A point on the bench turned by `degrees` about `about`, the way a part's yaw turns it. */
 export function yawed([x, z]: Point, degrees: number, about: Point = [0, 0]): [x: number, z: number] {
   const angle = MathUtils.degToRad(degrees);
@@ -64,13 +94,18 @@ export function yawed([x, z]: Point, degrees: number, about: Point = [0, 0]): [x
 
 /**
  * The path of a part that lies on a flat carrier and goes wherever it goes.
- * `offset` is where the rider sits from the carrier's centre before any yaw.
+ * `offset` is where the rider sits from the carrier's centre before any yaw
+ * or scale. The rider takes the carrier's scale, so it grows and shrinks in
+ * place on it. Riders on one carrier draw together as it shrinks, so a
+ * carrier that shrinks to nothing can carry only one.
  */
 export const riding = (carrier: readonly Key[], offset: Point, carrierThickness: number, riderThickness: number): Key[] =>
   carrier.map((key) => {
     const centre: Point = [key.p[0], key.p[2]];
-    const [x, z] = yawed([centre[0] + offset[0], centre[1] + offset[1]], key.r?.[1] ?? 0, centre);
-    return { ...key, p: [x, key.p[1] + carrierThickness / 2 + resting(riderThickness), z] };
+    const spot: Point = [centre[0] + offset[0] * scaleOn(key, 0), centre[1] + offset[1] * scaleOn(key, 2)];
+    const [x, z] = yawed(spot, key.r?.[1] ?? 0, centre);
+    const y = key.p[1] + scaleOn(key, 1) * (carrierThickness / 2 + riderThickness / 2) + GAP;
+    return { ...key, p: [x, y, z] };
   });
 
 /**

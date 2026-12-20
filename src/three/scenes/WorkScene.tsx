@@ -1,12 +1,12 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import type { Group, PerspectiveCamera } from "three";
+import { type Group, type PerspectiveCamera, Vector3 } from "three";
 import { type Service, SERVICES } from "@/content/services";
 import { readProgress } from "@/lib/progress";
 import { benchPosition, morphOf, snapToStep } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Bench } from "../Bench";
-import { fittedPosition } from "../camera";
+import { standsFor } from "../camera";
 import { Diorama } from "../Diorama";
 import { BENCH_SHOT, SERVICE_MODELS } from "../dioramas";
 import { useFrameAspect } from "../host";
@@ -18,19 +18,25 @@ const SPACING = 7;
 
 const blockProgress = () => SERVICES.map((service) => readProgress(service.id));
 
+/** Reused every frame for the camera's stand at the model being left and at the one arriving. */
+const leaving = new Vector3();
+const arriving = new Vector3();
+
 /**
  * The six service models stand in a row on one bench. Scrolling plays the
  * model beside the service being read, then slides the bench to the next.
- * The camera is fitted to each model in turn, so each one fills the frame.
+ * The camera follows each model through its story, so each one fills the frame.
  */
 export function WorkScene() {
   const reduced = usePrefersReducedMotion();
   const aspect = useFrameAspect();
-  const fits = useMemo(() => SERVICES.map(({ id }) => fittedPosition(SERVICE_MODELS[id], aspect)), [aspect]);
+  const stands = useMemo(() => SERVICES.map(({ id }) => standsFor(SERVICE_MODELS[id], aspect)), [aspect]);
 
   const camera = useRef<PerspectiveCamera>(null);
   const bench = useRef<Group>(null);
   const models = useRef<(Group | null)[]>([]);
+  /** Where each model is in its story, reported by the model as it plays. */
+  const moments = useRef(SERVICES.map(() => 0));
   const position = useFollow(() => {
     const at = benchPosition(blockProgress());
     return reduced ? Math.round(at) : at;
@@ -38,8 +44,13 @@ export function WorkScene() {
 
   useFrame(() => {
     const at = position();
-    // The camera's place is linear in the model's centre and distance, so moving between two fits is a straight line.
-    camera.current?.position.lerpVectors(fits[Math.floor(at)], fits[Math.ceil(at)], at % 1);
+    const [last, next] = [Math.floor(at), Math.ceil(at)];
+    if (camera.current) {
+      // Between two models the camera moves in a straight line from its stand at one to its stand at the other.
+      stands[last](moments.current[last], leaving);
+      stands[next](moments.current[next], arriving);
+      camera.current.position.lerpVectors(leaving, arriving, at % 1);
+    }
 
     if (bench.current) bench.current.position.x = -at * SPACING;
     models.current.forEach((model, index) => {
@@ -60,7 +71,13 @@ export function WorkScene() {
               models.current[index] = model;
             }}
           >
-            <ServiceModel service={service} snap={reduced} />
+            <ServiceModel
+              service={service}
+              snap={reduced}
+              onMoment={(moment) => {
+                moments.current[index] = moment;
+              }}
+            />
           </group>
         ))}
       </group>
@@ -68,10 +85,14 @@ export function WorkScene() {
   );
 }
 
-function ServiceModel({ service, snap }: { service: Service; snap: boolean }) {
+type ServiceModelProps = { service: Service; snap: boolean; onMoment: (moment: number) => void };
+
+function ServiceModel({ service, snap, onMoment }: ServiceModelProps) {
   const moment = useFollow(() => {
     const morph = morphOf(readProgress(service.id));
     return snap ? snapToStep(morph, service.steps.length) : morph;
   });
+  useFrame(() => onMoment(moment()));
+
   return <Diorama parts={SERVICE_MODELS[service.id].parts} moment={moment} />;
 }

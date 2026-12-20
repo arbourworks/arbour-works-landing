@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SERVICES } from "@/content/services";
-import { checkEnquiry, type Enquiry, enquiryAsText, readEnquiry, stepsFor } from "./enquiry";
+import { checkEnquiry, type Enquiry, enquiryAsText, firstStepWithProblem, readEnquiry, stepsFor } from "./enquiry";
 
 const form = (fields: Record<string, string | string[]>) => {
   const data = new FormData();
@@ -32,8 +32,8 @@ describe("readEnquiry", () => {
     });
   });
 
-  it("keeps every tool that was ticked", () => {
-    expect(readEnquiry(form({ tools: ["erp", "email"] })).tools).toEqual(["erp", "email"]);
+  it("keeps every tool that was ticked, and counts one ticked twice once", () => {
+    expect(readEnquiry(form({ tools: ["erp", "email", "erp"] })).tools).toEqual(["erp", "email"]);
   });
 
   it("keeps line breaks in the message as plain new lines, and removes them everywhere else", () => {
@@ -59,9 +59,14 @@ describe("checkEnquiry", () => {
   });
 
   it("asks someone with a plain question for the question, and nothing about a project", () => {
+    expect(stepsFor("orders")).toEqual(["need", "timing", "role", "job", "contact"]);
     expect(stepsFor("question")).toEqual(["need", "job", "contact"]);
     expect(checkEnquiry({ ...project, need: "question", timing: "", role: "" })).toEqual({});
     expect(checkEnquiry({ ...project, need: "question", message: "" })).toEqual({ message: "Add your question." });
+  });
+
+  it("does not check an answer the visitor was never asked for", () => {
+    expect(checkEnquiry({ ...project, need: "question", timing: "never", tools: ["abacus"] })).toEqual({});
   });
 
   it("checks one step at a time when asked to", () => {
@@ -76,10 +81,6 @@ describe("checkEnquiry", () => {
     expect(checkEnquiry({ ...project, tools: ["erp", "abacus"] }).tools).toBe("Pick from the list.");
   });
 
-  it("rejects more answers than there are choices", () => {
-    expect(checkEnquiry({ ...project, tools: Array<string>(7).fill("erp") }).tools).toBe("Pick from the list.");
-  });
-
   it("offers each of the six services as a need, by the service's own id", () => {
     for (const service of SERVICES) expect(checkEnquiry({ ...project, need: service.id })).toEqual({});
   });
@@ -90,6 +91,19 @@ describe("checkEnquiry", () => {
 
   it("limits how long an answer can be", () => {
     expect(checkEnquiry({ ...project, message: "x".repeat(5001) }).message).toBe("Keep this under 5,000 characters.");
+  });
+});
+
+describe("firstStepWithProblem", () => {
+  it("finds the earliest step that has a problem, among the steps this visitor is asked", () => {
+    const problems = { email: "Add an email address we can reply to.", role: "Pick the closest one." };
+    expect(firstStepWithProblem(problems, "orders")).toBe(2);
+    expect(firstStepWithProblem({ email: problems.email }, "orders")).toBe(4);
+    expect(firstStepWithProblem({ email: problems.email }, "question")).toBe(2);
+  });
+
+  it("is the first step when nothing is wrong", () => {
+    expect(firstStepWithProblem({}, "orders")).toBe(0);
   });
 });
 

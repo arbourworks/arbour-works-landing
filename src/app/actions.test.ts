@@ -69,6 +69,11 @@ describe("submitEnquiry", () => {
     expect(await submitEnquiry(IDLE, enquiry())).toMatchObject({ status: "failed", draft: { name: "Sam Okafor" } });
   });
 
+  it("keeps the draft when the email service cannot be reached", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+    expect(await submitEnquiry(IDLE, enquiry())).toMatchObject({ status: "failed", draft: { name: "Sam Okafor" } });
+  });
+
   it("keeps the draft when the email service is not configured", async () => {
     vi.stubEnv("RESEND_API_KEY", "");
     expect(await submitEnquiry(IDLE, enquiry())).toMatchObject({ status: "failed" });

@@ -19,7 +19,7 @@ function ModelScene({ model, surface, moment }: Staging & { moment: () => number
 
   return (
     <>
-      <Rig model={model} />
+      <Rig model={model} moment={eased} />
       <Bench surface={surface} />
       <Diorama parts={model.parts} moment={eased} />
     </>

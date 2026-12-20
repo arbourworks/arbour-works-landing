@@ -1,6 +1,6 @@
 import type { MaterialName } from "../materials";
 import type { Part } from "../model";
-import { appear, journey, leaningBoard, resting, riding, SHEET, topOf } from "./kit";
+import { appear, journey, leaningBoard, type Placement, resting, riding, SHEET, topOf } from "./kit";
 
 /**
  * Brand identity and digital transformation.
@@ -23,7 +23,7 @@ type Piece = {
     /** Its mark: width and depth, where it sits on the piece, and its tone. */
     mark: { size: readonly [number, number]; at: readonly [number, number]; face: MaterialName };
   };
-  fresh: { size: Triple; face: MaterialName; edge?: MaterialName };
+  fresh: Omit<Part, "keys">;
 };
 
 const TOP_EDGE = -0.7;
@@ -60,7 +60,7 @@ const gatherAt = (i: number) => 0.06 + i * 0.03;
 const swapAt = (i: number) => 0.42 + i * 0.09;
 
 /** The old piece and its mark slide into line, then shrink away. */
-function retire(i: number, { cell, old }: Piece): Part[] {
+function retire(i: number, cell: Piece["cell"], old: Piece["old"]): Part[] {
   const y = resting(old.size[1]);
   const piece = journey(
     { p: [old.today[0], y, old.today[1]], r: [0, old.today[2], 0] },
@@ -77,23 +77,26 @@ function retire(i: number, { cell, old }: Piece): Part[] {
   ];
 }
 
-const flat: Part[] = FLAT.flatMap((piece, i) => {
-  const { cell, fresh } = piece;
-  const y = resting(fresh.size[1]);
-  const settled = { p: [cell[0], y, cell[1]] } as const;
-  const detail = [
+/** The new piece appears hovering over its place, settles as the old one goes, then gains its lemon detail. */
+function replace(i: number, fresh: Omit<Part, "keys">, settled: Placement, detail: Placement): Part[] {
+  const [x, y, z] = settled.p;
+  const hovering: Placement = { ...settled, p: [x, y + HOVER, z] };
+  return [
+    { ...fresh, keys: appear(hovering, swapAt(i), swapAt(i) + 0.07, [swapAt(i) + 0.07, swapAt(i) + 0.13, settled]) },
+    { size: DETAIL, face: "lemon", keys: appear(detail, swapAt(i) + 0.13, swapAt(i) + 0.19) },
+  ];
+}
+
+const flat: Part[] = FLAT.flatMap(({ cell, old, fresh }, i) => {
+  const corner = [
     cell[0] - fresh.size[0] / 2 + INSET + DETAIL[0] / 2,
     resting(DETAIL[1], topOf(fresh.size[1])),
     cell[1] - fresh.size[2] / 2 + INSET + DETAIL[2] / 2,
   ] as const;
 
   return [
-    ...retire(i, piece),
-    {
-      ...fresh,
-      keys: appear({ p: [cell[0], y + HOVER, cell[1]] }, swapAt(i), swapAt(i) + 0.07, [swapAt(i) + 0.07, swapAt(i) + 0.13, settled]),
-    },
-    { size: DETAIL, face: "lemon", keys: appear({ p: detail }, swapAt(i) + 0.13, swapAt(i) + 0.19) },
+    ...retire(i, cell, old),
+    ...replace(i, fresh, { p: [cell[0], resting(fresh.size[1]), cell[1]] }, { p: corner }),
   ];
 });
 
@@ -102,36 +105,23 @@ const SIGN = FLAT.length;
 const SIGN_X = 1.52;
 const NEW_SIGN = [1.16, 0.06, 0.8] as const;
 const board = leaningBoard(NEW_SIGN, 80, [SIGN_X, -0.2]);
-const hovering = [board.centre[0], board.centre[1] + HOVER, board.centre[2]] as const;
 
 const sign: Part[] = [
-  ...retire(SIGN, {
-    cell: [SIGN_X, 0.16],
-    old: { size: [1, 0.06, 0.66], face: "stone", today: [1.5, 0.2, -10], mark: { size: [0.5, 0.2], at: [0, 0], face: "ivory" } },
-    fresh: { size: NEW_SIGN, face: "ink", edge: "lemon" },
+  ...retire(SIGN, [SIGN_X, 0.16], {
+    size: [1, 0.06, 0.66],
+    face: "stone",
+    today: [1.5, 0.2, -10],
+    mark: { size: [0.5, 0.2], at: [0, 0], face: "ivory" },
   }),
-  {
-    size: NEW_SIGN,
-    face: "ink",
-    edge: "lemon",
-    keys: appear({ p: hovering, r: board.rotation }, swapAt(SIGN), swapAt(SIGN) + 0.07, [
-      swapAt(SIGN) + 0.07,
-      swapAt(SIGN) + 0.13,
-      { p: board.centre, r: board.rotation },
-    ]),
-  },
-  {
-    size: DETAIL,
-    face: "lemon",
-    keys: appear(
-      {
-        p: board.face(-NEW_SIGN[0] / 2 + INSET + DETAIL[0] / 2, NEW_SIGN[2] / 2 - INSET - DETAIL[2] / 2, DETAIL[1]),
-        r: board.rotation,
-      },
-      swapAt(SIGN) + 0.13,
-      swapAt(SIGN) + 0.19,
-    ),
-  },
+  ...replace(
+    SIGN,
+    { size: NEW_SIGN, face: "ink", edge: "lemon" },
+    { p: board.centre, r: board.rotation },
+    {
+      p: board.face(-NEW_SIGN[0] / 2 + INSET + DETAIL[0] / 2, NEW_SIGN[2] / 2 - INSET - DETAIL[2] / 2, DETAIL[1]),
+      r: board.rotation,
+    },
+  ),
 ];
 
 export const brand: Part[] = [...flat, ...sign];

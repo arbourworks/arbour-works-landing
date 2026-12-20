@@ -1,5 +1,5 @@
 import type { Part } from "../model";
-import { appear, GAP, journey, piled, resting, SHEET, topOf } from "./kit";
+import { appear, drawnOut, GAP, journey, piled, resting, SHEET, sizedAs, topOf } from "./kit";
 
 /**
  * AI and business process automation, shown as quoting.
@@ -52,8 +52,8 @@ const quotes: Part[] = REQUESTS.flatMap(({ size, at, yaw }, i) => {
     face: "ivory",
     keys: journey(
       { p: [at[0], piled(i), at[1]], r: [0, yaw, 0] },
-      [...toDraft, { p: [DRAFT[0], resting(SHEET, drafted), DRAFT[1]], s: [QUOTE[0] / size[0], 1, QUOTE[1] / size[2]], lift: HOP }],
-      [...toSent, { p: [SENT[0], resting(SHEET, sent), SENT[1]], s: [QUOTE[0] / size[0], 1, QUOTE[1] / size[2]], lift: HOP }],
+      [...toDraft, { p: [DRAFT[0], resting(SHEET, drafted), DRAFT[1]], s: sizedAs(size, QUOTE), lift: HOP }],
+      [...toSent, { p: [SENT[0], resting(SHEET, sent), SENT[1]], s: sizedAs(size, QUOTE), lift: HOP }],
     ),
   };
   const print: Part[] = PRINT.map(({ size: printSize, face, offset }, line) => {
@@ -89,11 +89,7 @@ const LEAD = [0.12, 0.02, LEAD_TO - LEAD_FROM] as const;
 const lead: Part = {
   size: LEAD,
   face: "lemon",
-  keys: journey({ p: [DRAFT[0], resting(LEAD[1]), LEAD_FROM], s: [1, 1, 0] }, [
-    0.1,
-    0.22,
-    { p: [DRAFT[0], resting(LEAD[1]), (LEAD_FROM + LEAD_TO) / 2] },
-  ]),
+  keys: drawnOut(LEAD, { p: [DRAFT[0], resting(LEAD[1]), (LEAD_FROM + LEAD_TO) / 2] }, "back", 0.1, 0.22),
 };
 
 const pads: Part[] = [DRAFT, SENT].map((at) => ({

@@ -25,7 +25,8 @@ export function Work() {
         <div className="sticky top-(--aw-header) z-10 bg-ivory pb-4 md:col-span-8 md:col-start-5 md:row-start-1 md:flex md:h-[calc(100svh-var(--aw-header))] md:items-center md:self-start md:bg-transparent md:pb-0">
           <Plate scene="work" surface="plate" className="max-h-[calc(100svh-var(--aw-header)-48px)]" />
         </div>
-        <div className="md:col-span-4 md:row-start-1 md:pr-6">
+        {/* The space under the last service keeps the plate pinned until its model has finished playing. */}
+        <div className="md:col-span-4 md:row-start-1 md:pr-6 md:pb-[50svh]">
           {SERVICES.map((service) => (
             <ServiceBlock key={service.id} service={service} />
           ))}

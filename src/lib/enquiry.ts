@@ -60,15 +60,15 @@ export type Enquiry = {
 export const STEPS = ["need", "timing", "role", "job", "contact"] as const;
 export type Step = (typeof STEPS)[number];
 
-const QUESTION_STEPS: readonly Step[] = ["need", "job", "contact"];
-
-/** The steps a visitor is asked, given what they need. */
-export const stepsFor = (need: string): readonly Step[] => (isProject(need) ? STEPS : QUESTION_STEPS);
+/** How far through the enquiry a step is, from 0 at the first. The enquiry is sent at 1. */
+export const momentOf = (step: Step) => STEPS.indexOf(step) / STEPS.length;
 
 type Rule = {
   step: Step;
   /** The longest answer accepted. */
   max: number;
+  /** Who is asked. Leave out when everyone is. */
+  askedOf?: (need: string) => boolean;
   /** What to say when a required answer is missing. Leave out for an optional answer. */
   missing?: string;
   /** Limits `missing` to some visitors. Leave out when everyone must answer. */
@@ -84,9 +84,9 @@ type TextRule = Rule & { multiline?: boolean };
 
 export const CHOICE_RULES = {
   need: { step: "need", max: 40, missing: "Pick the closest one.", choices: NEEDS },
-  timing: { step: "timing", max: 40, missing: "Pick the closest one.", choices: TIMINGS },
-  role: { step: "role", max: 40, missing: "Pick the closest one.", choices: ROLES },
-  tools: { step: "job", max: 40, choices: TOOLS, several: true },
+  timing: { step: "timing", max: 40, askedOf: isProject, missing: "Pick the closest one.", choices: TIMINGS },
+  role: { step: "role", max: 40, askedOf: isProject, missing: "Pick the closest one.", choices: ROLES },
+  tools: { step: "job", max: 40, askedOf: isProject, choices: TOOLS, several: true },
 } satisfies Partial<Record<keyof Enquiry, ChoiceRule>>;
 
 export const TEXT_RULES = {
@@ -110,10 +110,18 @@ export const TEXT_RULES = {
 
 /** Every answer has exactly one rule. The compiler checks none is missing. */
 const RULES: Record<keyof Enquiry, ChoiceRule | TextRule> = { ...CHOICE_RULES, ...TEXT_RULES };
+const FIELDS = Object.keys(RULES) as (keyof Enquiry)[];
+
+/** Whether a visitor with this need is asked this at all. */
+export const isAsked = (rule: Rule, need: string) => rule.askedOf?.(need) ?? true;
 
 /** Whether a visitor with this need has to give this answer. */
 export const mustAnswer = (rule: Rule, need: string) =>
   rule.missing !== undefined && (rule.requiredFor?.(need) ?? true);
+
+/** The steps a visitor is asked, given what they need: every step that has a question for them. */
+export const stepsFor = (need: string): readonly Step[] =>
+  STEPS.filter((step) => FIELDS.some((field) => RULES[field].step === step && isAsked(RULES[field], need)));
 
 /** A field people never see. Only a bot fills it in. */
 export const TRAP_FIELD = "website";
@@ -143,7 +151,8 @@ export function readEnquiry(form: FormData): Enquiry {
     timing: line("timing"),
     role: line("role"),
     message: text("message"),
-    tools: form.getAll("tools").filter((value) => typeof value === "string"),
+    // A choice ticked twice counts once.
+    tools: [...new Set(form.getAll("tools").filter((value) => typeof value === "string"))],
     name: line("name"),
     email: line("email"),
     company: line("company"),
@@ -158,8 +167,7 @@ function problemWith(rule: ChoiceRule | TextRule, answer: string | string[], nee
 
   if ("choices" in rule) {
     const allowed = rule.choices.map((choice) => choice.value);
-    const offList = given.some((value) => !allowed.includes(value));
-    if (offList || given.length > allowed.length) return "Pick from the list.";
+    if (given.some((value) => !allowed.includes(value))) return "Pick from the list.";
   }
   if (given.some((value) => value.length > rule.max)) {
     return `Keep this under ${rule.max.toLocaleString("en-AU")} characters.`;
@@ -173,16 +181,21 @@ function problemWith(rule: ChoiceRule | TextRule, answer: string | string[], nee
  * Pass `only` to check the answers of a single step.
  */
 export function checkEnquiry(enquiry: Enquiry, only?: Step): EnquiryErrors {
-  const asked = stepsFor(enquiry.need);
   const errors: EnquiryErrors = {};
 
-  for (const name of Object.keys(RULES) as (keyof Enquiry)[]) {
-    const rule = RULES[name];
-    if (!asked.includes(rule.step) || (only && rule.step !== only)) continue;
-    const problem = problemWith(rule, enquiry[name], enquiry.need);
-    if (problem) errors[name] = problem;
+  for (const field of FIELDS) {
+    const rule = RULES[field];
+    if (!isAsked(rule, enquiry.need) || (only && rule.step !== only)) continue;
+    const problem = problemWith(rule, enquiry[field], enquiry.need);
+    if (problem) errors[field] = problem;
   }
   return errors;
+}
+
+/** Where the first step with a problem sits among the steps this visitor is asked. The first step when there is none. */
+export function firstStepWithProblem(errors: EnquiryErrors, need: string) {
+  const step = stepsFor(need).findIndex((name) => FIELDS.some((field) => errors[field] && RULES[field].step === name));
+  return Math.max(step, 0);
 }
 
 const labelOf = (choices: readonly Choice[], value: string) =>

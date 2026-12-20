@@ -1,5 +1,5 @@
 import type { Part } from "../model";
-import { appear, GAP, journey, piled, resting, riding, SHEET, topOf } from "./kit";
+import { appear, drawnOut, GAP, journey, LABEL, piled, resting, riding, SHEET, topOf } from "./kit";
 
 /**
  * Software integration.
@@ -30,7 +30,6 @@ const RAIL_Z = 0.42;
 const RAIL_Y = resting(RAIL[1]);
 const RAIL_BACK = RAIL_Z - RAIL[2] / 2;
 
-const LABEL = [0.34, 0.008, 0.07] as const;
 const CHIP = [0.18, 0.02, 0.18] as const;
 
 /** Each tool carries a paper label, and lights a lemon chip once the job has reached it. */
@@ -62,19 +61,16 @@ const copies: Part[] = COPIES.map((copy, i) => ({
 const rail: Part = {
   size: RAIL,
   face: "lemon",
-  keys: journey({ p: [-RAIL[0] / 2, RAIL_Y, RAIL_Z], s: [0, 1, 1] }, [0.52, 0.74, { p: [0, RAIL_Y, RAIL_Z] }]),
+  keys: drawnOut(RAIL, { p: [0, RAIL_Y, RAIL_Z] }, "left", 0.52, 0.74),
 };
 
 const tabs: Part[] = TOOLS.map(({ size, x }, i) => {
   const toolFront = ROW_Z + size[2] / 2;
+  const tab = [0.12, RAIL[1], RAIL_BACK - toolFront - GAP * 2] as const;
   return {
-    size: [0.12, RAIL[1], RAIL_BACK - toolFront - GAP * 2],
+    size: tab,
     face: "lemon",
-    keys: journey({ p: [x, RAIL_Y, RAIL_BACK - GAP], s: [1, 1, 0] }, [
-      0.6 + i * 0.03,
-      0.72 + i * 0.03,
-      { p: [x, RAIL_Y, (toolFront + RAIL_BACK) / 2] },
-    ]),
+    keys: drawnOut(tab, { p: [x, RAIL_Y, (toolFront + RAIL_BACK) / 2] }, "front", 0.6 + i * 0.03, 0.72 + i * 0.03),
   };
 });
 

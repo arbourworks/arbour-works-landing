@@ -42,15 +42,17 @@ type Vector = [number, number, number];
 export type Pose = { p: Vector; r: Vector; s: Vector };
 
 /**
- * A model, the box its whole story stays inside, and the angle it is shot from.
- * The camera is fitted to the box, so nothing in the model can leave the frame.
+ * A model, the angle it is shot from, and the box around it at evenly spaced
+ * moments of its story. The camera is fitted to those boxes in turn, so the
+ * model fills the frame throughout and nothing in it can leave the frame.
  */
-export type Model = { parts: readonly Part[]; envelope: Box3; shot: Shot };
+export type Model = { parts: readonly Part[]; shot: Shot; frames: readonly Box3[] };
 
 const HIDDEN_BELOW = 0.001;
 const AXES = [0, 1, 2] as const;
 
-const scaleOn = (key: Key, axis: number) => (typeof key.s === "object" ? key.s[axis] : (key.s ?? 1));
+/** A key's scale along one axis. */
+export const scaleOn = (key: Key, axis: number) => (typeof key.s === "object" ? key.s[axis] : (key.s ?? 1));
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -103,19 +105,35 @@ export const cornersOf = ({ centre, half, rotation }: PartBox) =>
     ),
   );
 
-/** Moments at which an envelope is measured. Parts ease between keys, so this is ample. */
-const ENVELOPE_MOMENTS = Array.from({ length: 41 }, (_, index) => index / 40);
+/** The camera moves in a straight line across each of this many stretches of a story. */
+const STRETCHES = 20;
+/** Each frame holds this much of the story either side of its own moment, so the camera leads the parts. */
+const REACH = 0.15;
+/** Moments at which the parts are measured. Parts ease between keys, so this is ample. */
+const MEASURED = Array.from({ length: 201 }, (_, index) => index / 200);
 
-/** The smallest box that holds every part at the sampled moments of the story. */
-function envelopeOf(parts: readonly Part[]) {
-  const envelope = new Box3();
-  for (const moment of ENVELOPE_MOMENTS) {
+/**
+ * The box around the parts at the start of every stretch. Each box reaches
+ * further than one stretch either side, so whatever is on show between two
+ * boxes is inside both of them.
+ */
+function framesOf(parts: readonly Part[]) {
+  const boxes = MEASURED.map((moment) => {
+    const box = new Box3();
     for (const part of parts) {
-      const box = partBoxAt(part, moment);
-      if (box) cornersOf(box).forEach((corner) => envelope.expandByPoint(corner));
+      const solid = partBoxAt(part, moment);
+      if (solid) cornersOf(solid).forEach((corner) => box.expandByPoint(corner));
     }
-  }
-  return envelope;
+    return box;
+  });
+
+  return Array.from({ length: STRETCHES + 1 }, (_, index) => {
+    const frame = new Box3();
+    MEASURED.forEach((moment, measured) => {
+      if (Math.abs(moment - index / STRETCHES) <= REACH) frame.union(boxes[measured]);
+    });
+    return frame;
+  });
 }
 
-export const model = (parts: readonly Part[], shot: Shot): Model => ({ parts, shot, envelope: envelopeOf(parts) });
+export const model = (parts: readonly Part[], shot: Shot): Model => ({ parts, shot, frames: framesOf(parts) });

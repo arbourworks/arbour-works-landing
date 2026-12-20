@@ -57,7 +57,7 @@ Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so
 - `src/content` holds the copy and the studio's details.
 - `src/components` holds the page sections and the enquiry.
 - `src/three` holds everything three.js. It is loaded lazily and never runs on the server.
-- `src/lib` holds the scroll maths and the enquiry rules, both pure and unit-tested.
+- `src/lib` holds everything that is not a component: the scroll maths and the enquiry rules (both pure and unit-tested), the small stores that pass scroll and enquiry progress to the 3D, the saved draft, and the code that emails an enquiry.
 
 ### One canvas, many scenes
 
@@ -69,19 +69,19 @@ Nothing loops. Scenes on the page play to the scroll, and the letter beside the 
 
 Each model in `src/three/dioramas` is a list of card parts. Each part lists where it is at moments of the model's story, from 0 to 1. `src/three/model.ts` defines the format and `Diorama.tsx` draws any model.
 
-Because models are data, `src/three/dioramas/dioramas.test.ts` checks every model at 1,001 moments and six aspect ratios:
+Because models are data, `src/three/dioramas/dioramas.test.ts` checks every model at 1,001 evenly spaced moments and six aspect ratios. At each of them:
 
-- no two parts ever come closer than nine tenths of the gap they are meant to keep
-- every part stays clear of the bench
-- every part stays inside its camera's frame
+- no two parts are closer than nine tenths of the gap they are meant to keep
+- every part is clear of the bench
+- every part is inside its camera's frame
 
-Parts that rest on each other keep a 4 mm gap (`GAP` in `kit.ts`), so no two faces share a plane and nothing can z-fight. Each model's camera is fitted to a box measured from its own parts.
+Parts that rest on each other keep a small gap (`GAP` in `kit.ts`), so no two faces share a plane and nothing can z-fight. Each model's camera follows it through its story. It is fitted to the box around the parts at 21 moments and moves in a straight line between them, so the model fills the frame at every moment.
 
 ### The enquiry
 
-`src/lib/enquiry.ts` describes the enquiry once: the steps, the choices, and what counts as a complete answer. The form checks each step against it, the Server Action (`src/app/actions.ts`) checks the whole enquiry against it again, and the email is written from it.
+`src/lib/enquiry.ts` describes the enquiry once: the steps, the choices, who is asked what, and what counts as a complete answer. The form checks each step against it, the Server Action (`src/app/actions.ts`) checks the whole enquiry against it again, and the email is written from it.
 
-The order follows the research behind it: three one-tap choices first, then the one answer that takes typing, then contact details last. Someone with a plain question skips the project questions and is not offered a call. Answers are kept in the browser tab until the enquiry is sent, and nothing is sent before then.
+The order follows the research behind it: three one-tap choices first, then the one answer that takes typing, then contact details last. Someone with a plain question skips the project questions and is not offered a call. Answers are kept in the browser tab until the enquiry is sent, and nothing is sent before then. A sent enquiry is cleared when the visitor leaves the page, so they come back to an empty form.
 
 ### Brand
 
@@ -96,4 +96,5 @@ three.js is pinned at 0.182, the last release before `THREE.Clock` was deprecate
 - Fill in the social links.
 - The Y Combinator mark is YC's trademark. Its terms ask for written permission before it is used.
 - The enquiry's collection notice has no privacy policy to link to yet.
+- The enquiry has a trap field for bots but no limit on how often it can be sent. Add a rate limit or a challenge on the host.
 - The six service examples are illustrations. Add real projects alongside them as they finish.

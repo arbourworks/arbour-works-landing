@@ -14,7 +14,7 @@ export const NEAR = 0.5;
 export const FAR = 120;
 
 /** Breathing room around an envelope when a camera is fitted to it. 1 is none. */
-const FRAME_MARGIN = 1.06;
+const FRAME_MARGIN = 1.16;
 
 /** The camera's own axes for a shot. `back` points from the subject to the camera. */
 export function cameraBasis(shot: Shot) {
@@ -38,12 +38,11 @@ export const cameraPosition = (shot: Shot, target: Vector3, distance: number) =>
   cameraBasis(shot).back.multiplyScalar(distance).add(target);
 
 /**
- * Distance from the envelope's centre at which the whole envelope sits inside
- * the frame, at any aspect ratio. A view's scissor cuts whatever leaves the
- * frame, so each model declares the box its whole story stays inside and the
- * camera is fitted to that box.
+ * Distance from a box's centre at which the whole box sits inside the frame,
+ * at any aspect ratio. A view's scissor cuts whatever leaves the frame, so
+ * the camera is fitted to the box around the model.
  */
-export function fitDistance(envelope: Box3, shot: Shot, aspect: number) {
+function fitDistance(envelope: Box3, shot: Shot, aspect: number) {
   const tanVertical = Math.tan(MathUtils.degToRad(shot.fov) / 2);
   const tanHorizontal = tanVertical * aspect;
   const { back, right, up } = cameraBasis(shot);
@@ -67,7 +66,21 @@ export function fitDistance(envelope: Box3, shot: Shot, aspect: number) {
   return distance;
 }
 
-/** Where a camera sits so that the whole of a model, shot its own way, is inside a frame of this aspect. */
-export function fittedPosition({ envelope, shot }: { envelope: Box3; shot: Shot }, aspect: number) {
-  return cameraPosition(shot, envelope.getCenter(new Vector3()), fitDistance(envelope, shot, aspect));
+/** Where a camera sits so that the whole of a box, shot this way, is inside a frame of this aspect. */
+const fittedPosition = (box: Box3, shot: Shot, aspect: number) =>
+  cameraPosition(shot, box.getCenter(new Vector3()), fitDistance(box, shot, aspect));
+
+/**
+ * Where a camera stands at each moment of a model's story, written into
+ * `into`. It is fitted to each of the model's frames and moves in a straight
+ * line from one to the next. A point seen from two places is seen from
+ * everywhere between them, so nothing leaves the frame on the way.
+ */
+export function standsFor({ frames, shot }: { frames: readonly Box3[]; shot: Shot }, aspect: number) {
+  const stands = frames.map((frame) => fittedPosition(frame, shot, aspect));
+
+  return (moment: number, into: Vector3) => {
+    const at = MathUtils.clamp(moment, 0, 1) * (stands.length - 1);
+    return into.lerpVectors(stands[Math.floor(at)], stands[Math.ceil(at)], at % 1);
+  };
 }

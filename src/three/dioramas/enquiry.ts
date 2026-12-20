@@ -1,5 +1,4 @@
-import { type Step, STEPS } from "@/lib/enquiry";
-import { momentOf } from "@/lib/enquiryStage";
+import { momentOf, type Step, STEPS } from "@/lib/enquiry";
 import { model, type Part } from "../model";
 import { envelope, INSIDE_ENVELOPE } from "./envelope";
 import { appear, journey, resting, SHEET, topOf } from "./kit";
@@ -7,7 +6,9 @@ import { appear, journey, resting, SHEET, topOf } from "./kit";
 /**
  * The enquiry, written as the visitor answers: each step leaves its line on
  * the letter. Once it is sent the letter slides into its envelope and the
- * envelope is stamped with the mark.
+ * envelope is stamped with the mark. A plain question skips two steps, and
+ * the letter gains their lines in passing: the lines show the letter filling
+ * up, not which answers were given.
  */
 const LETTER = [1.24, SHEET, 0.86] as const;
 const LINE = 0.008;

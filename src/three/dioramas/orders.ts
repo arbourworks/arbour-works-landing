@@ -1,5 +1,5 @@
 import type { Part } from "../model";
-import { appear, journey, piled, resting, SHEET, topOf } from "./kit";
+import { appear, drawnOut, journey, piled, resting, SHEET, sizedAs, topOf } from "./kit";
 
 /**
  * Manual labour automation, shown as purchase orders.
@@ -36,7 +36,7 @@ const order: Part = {
     {
       p: [TAKEN_FROM.at[0], piled(TAKEN_FROM.yaws.length), TAKEN_FROM.at[1]],
       r: [0, -14, 0],
-      s: [ENVELOPE[0] / ORDER[0], 1, ENVELOPE[2] / ORDER[2]],
+      s: sizedAs(ORDER, [ENVELOPE[0], ENVELOPE[2]]),
     },
     [0.04, 0.2, { p: [ORDER_X, resting(SHEET), 0], lift: 0.3 }],
   ),
@@ -72,9 +72,11 @@ const lines: Part[] = LINE_Z.map((z, i) => {
   return {
     size: LINE,
     face: "stone",
-    keys: journey(
-      { p: [ORDER_X - LINE[0] / 2, ON_ORDER, z], s: [0, 1, 1] },
-      [...read, { p: [ORDER_X, ON_ORDER, z] }],
+    keys: drawnOut(
+      LINE,
+      { p: [ORDER_X, ON_ORDER, z] },
+      "left",
+      ...read,
       [...matched, { p: [TRAY_X, ON_TRAY, z], lift: 0.16 }],
       onward,
     ),

@@ -1,22 +1,53 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { submitEnquiry } from "@/app/actions";
 import { SITE } from "@/content/site";
-import { checkEnquiry, type EnquiryErrors, readEnquiry, stepsFor, TRAP_FIELD } from "@/lib/enquiry";
-import { momentOf, setEnquiryMoment } from "@/lib/enquiryStage";
+import {
+  checkEnquiry,
+  type EnquiryErrors,
+  type EnquiryState,
+  firstStepWithProblem,
+  momentOf,
+  readEnquiry,
+  stepsFor,
+  TRAP_FIELD,
+} from "@/lib/enquiry";
+import { setEnquiryMoment } from "@/lib/enquiryStage";
 import { saveDraft, useSavedDraft } from "@/lib/useSavedDraft";
 import { Arrow } from "../Arrow";
 import { Booking } from "./Booking";
 import { headingOf, StepBody } from "./steps";
+
+/** One object for every render, so the form can tell a new answer from the server by comparing with the last. */
+const NOT_SENT: EnquiryState = { status: "idle" };
+
+/**
+ * One enquiry after another. The page stays mounted while the visitor is
+ * elsewhere on the site, so a sent enquiry is cleared as they leave and they
+ * come back to an empty form. One that is half filled in is kept.
+ */
+export function EnquiryFunnel() {
+  const [round, startAfresh] = useReducer((count: number) => count + 1, 0);
+  return <Enquiry key={round} onLeavingOnceSent={startAfresh} />;
+}
 
 /**
  * The enquiry, one step at a time. It is one form throughout, so every answer
  * is still on the page when the last step sends it. Without JavaScript every
  * step shows at once and the browser posts the same form to the same action.
  */
-export function EnquiryFunnel() {
-  const [state, submit, sending] = useActionState(submitEnquiry, { status: "idle" });
+function Enquiry({ onLeavingOnceSent }: { onLeavingOnceSent: () => void }) {
+  const [state, submit, sending] = useActionState(submitEnquiry, NOT_SENT);
   const saved = useSavedDraft();
   const draft = "draft" in state ? state.draft : saved;
 
@@ -28,9 +59,20 @@ export function EnquiryFunnel() {
   const step = steps[index];
   const last = index === steps.length - 1;
 
-  const [found, setFound] = useState<EnquiryErrors>({});
-  const errors = state.status === "invalid" ? { ...state.errors, ...found } : found;
+  const [errors, setErrors] = useState<EnquiryErrors>({});
   const sent = state.status === "sent";
+
+  // The server finds problems when the form was posted before the page could check it: by a browser
+  // without JavaScript, or by a press that beat the scripts. They are taken up once, as its answer
+  // arrives, and the form opens on the first step that has one.
+  const [heard, setHeard] = useState<EnquiryState>();
+  if (heard !== state) {
+    setHeard(state);
+    if (state.status === "invalid") {
+      setErrors(state.errors);
+      setIndex(firstStepWithProblem(state.errors, state.draft.need));
+    }
+  }
 
   useEffect(() => {
     setEnquiryMoment(sent ? 1 : momentOf(step));
@@ -39,6 +81,9 @@ export function EnquiryFunnel() {
   useEffect(() => {
     if (sent) saveDraft(null);
   }, [sent]);
+
+  // Leaving the page hides it, which runs this clean-up. After a sent enquiry that starts the next one.
+  useLayoutEffect(() => (sent ? onLeavingOnceSent : undefined), [sent, onLeavingOnceSent]);
 
   // Once the visitor has moved, the tab names the step and focus goes to its heading, so the
   // change is announced. The page's own title is left alone until then, and comes back once sent.
@@ -57,14 +102,14 @@ export function EnquiryFunnel() {
 
   const show = (next: number) => {
     setIndex(next);
-    setFound({});
+    setErrors({});
   };
 
   /** Checks the current step. Returns whether it can be left, and points at the first problem if not. */
   const stepIsComplete = () => {
     if (!form.current) return false;
     const problems = checkEnquiry(readEnquiry(new FormData(form.current)), step);
-    setFound(problems);
+    setErrors(problems);
     const first = Object.keys(problems)[0];
     if (first) form.current.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
     return !first;

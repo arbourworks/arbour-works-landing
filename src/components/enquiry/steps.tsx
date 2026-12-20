@@ -47,9 +47,7 @@ export function StepBody({ step, need, draft, errors, onTap }: Props) {
           draft={draft?.message}
           error={errors.message}
         />
-        {isProject(need) && (
-          <Choices name="tools" legend="What do you use for it now?" need={need} draft={draft?.tools} error={errors.tools} />
-        )}
+        <Choices name="tools" legend="What do you use for it now?" need={need} draft={draft?.tools} error={errors.tools} />
       </>
     );
   }

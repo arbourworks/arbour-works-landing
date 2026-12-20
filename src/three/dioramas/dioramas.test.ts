@@ -1,16 +1,13 @@
-import { Matrix3, PerspectiveCamera } from "three";
+import { Matrix3, PerspectiveCamera, type Vector3 } from "three";
 import { OBB } from "three/examples/jsm/math/OBB.js";
 import { describe, expect, it } from "vitest";
-import { cameraRotation, FAR, fittedPosition, NEAR } from "../camera";
-import { STEPS } from "@/lib/enquiry";
-import { momentOf } from "@/lib/enquiryStage";
+import { cameraRotation, FAR, NEAR, standsFor } from "../camera";
+import { momentOf, STEPS } from "@/lib/enquiry";
 import { cornersOf, type Model, partBoxAt, poseAt } from "../model";
-import { cards, enquiry, letter, process, SERVICE_MODELS } from "./index";
+import { enquiry, MODELS } from "./index";
 import { GAP } from "./kit";
 
-const MODELS: Record<string, Model> = { ...SERVICE_MODELS, process, cards, letter, enquiry };
-
-/** A thousand moments across each story, so a part cannot slip through another between samples. */
+/** The checks look for a fault at each of 1,001 evenly spaced moments of a story, not between them. */
 const MOMENTS = Array.from({ length: 1001 }, (_, index) => index / 1000);
 /** Each box is grown by this much before parts are compared, so two parts closer than nine tenths of GAP count as a clash. */
 const CLEARANCE = GAP * 0.45;
@@ -29,6 +26,7 @@ const boxesAt = (parts: Model["parts"], moment: number) =>
 describe.each(Object.entries(MODELS))("%s model", (_name, model) => {
   const { parts, shot } = model;
   it("keeps every two parts apart", () => {
+    const failures: string[] = [];
     for (const moment of MOMENTS) {
       const solids = boxesAt(parts, moment).map(({ index, box }) => ({
         index,
@@ -36,37 +34,44 @@ describe.each(Object.entries(MODELS))("%s model", (_name, model) => {
       }));
       for (const [a, first] of solids.entries()) {
         for (const second of solids.slice(a + 1)) {
-          const clash = first.solid.intersectsOBB(second.solid);
-          expect(clash, `parts ${first.index} and ${second.index} meet at moment ${moment}`).toBe(false);
+          if (first.solid.intersectsOBB(second.solid)) {
+            failures.push(`parts ${first.index} and ${second.index} meet at ${moment}`);
+          }
         }
       }
     }
+    expect(failures).toEqual([]);
   });
 
   it("keeps every part clear of the bench", () => {
+    const failures: string[] = [];
     for (const moment of MOMENTS) {
       for (const { index, box } of boxesAt(parts, moment)) {
         const lowest = Math.min(...cornersOf(box).map((corner) => corner.y));
-        expect(lowest, `part ${index} is too low at moment ${moment}`).toBeGreaterThanOrEqual(GAP - ROUNDING);
+        if (!(lowest >= GAP - ROUNDING)) failures.push(`part ${index} is too low at ${moment}`);
       }
     }
+    expect(failures).toEqual([]);
   });
 
   it.each(ASPECTS)("fits wholly in frame at aspect %s", (aspect) => {
     const camera = new PerspectiveCamera(shot.fov, aspect, NEAR, FAR);
-    camera.position.copy(fittedPosition(model, aspect));
     camera.rotation.copy(cameraRotation(shot));
-    camera.updateMatrixWorld();
+    const standAt = standsFor(model, aspect);
+    const inFrame = (corner: Vector3) => {
+      const seen = corner.project(camera);
+      return Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1 && Math.abs(seen.z) < 1;
+    };
 
+    const failures: string[] = [];
     for (const moment of MOMENTS) {
+      standAt(moment, camera.position);
+      camera.updateMatrixWorld();
       for (const { index, box } of boxesAt(parts, moment)) {
-        for (const corner of cornersOf(box)) {
-          const seen = corner.project(camera);
-          const inFrame = Math.abs(seen.x) <= 1 && Math.abs(seen.y) <= 1 && Math.abs(seen.z) < 1;
-          expect(inFrame, `part ${index} leaves the frame at moment ${moment}`).toBe(true);
-        }
+        if (!cornersOf(box).every(inFrame)) failures.push(`part ${index} leaves the frame at ${moment}`);
       }
     }
+    expect(failures).toEqual([]);
   });
 });
 

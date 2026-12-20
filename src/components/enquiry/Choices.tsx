@@ -1,11 +1,11 @@
 import { useId } from "react";
-import { CHOICE_RULES, mustAnswer } from "@/lib/enquiry";
+import { CHOICE_RULES, isAsked, mustAnswer } from "@/lib/enquiry";
 import { Problem } from "./TextField";
 
 type Props = {
   name: keyof typeof CHOICE_RULES;
   legend: string;
-  /** What the visitor needs, which decides whether some answers are required. */
+  /** What the visitor needs, which decides whether they are asked this and whether they must answer. */
   need: string;
   /** One or more answers picked earlier. */
   draft?: string | string[];
@@ -17,11 +17,13 @@ type Props = {
 /**
  * A question answered by picking from its rule's choices: tick boxes when the
  * rule allows several answers, otherwise one. Each choice is one large target.
+ * Nothing is shown to a visitor the rule does not ask.
  */
 export function Choices({ name, legend, need, draft, error, onTap }: Props) {
   const id = useId();
   const rule = CHOICE_RULES[name];
   const picked = [draft ?? []].flat();
+  if (!isAsked(rule, need)) return null;
 
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>

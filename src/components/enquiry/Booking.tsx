@@ -40,7 +40,7 @@ export function Booking({ enquiry }: { enquiry: Enquiry }) {
             loading="lazy"
             className="mt-6 h-[640px] w-full border border-line"
           />
-          <button type="button" onClick={() => setDeclined(true)} className="action mt-6 bg-ivory">
+          <button type="button" onClick={() => setDeclined(true)} className="action mt-6 bg-ivory noscript:hidden">
             No thanks, email is fine
           </button>
         </div>
