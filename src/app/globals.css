@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/*
+ * Arbour Works brand tokens, edition 1.1.
+ * Values come from the brand kit (web/tokens.json and web/brand.css).
+ * The default Tailwind palette is removed so only brand colours exist.
+ * `static` keeps every token in the CSS, used or not: the 3D scenes read them.
+ */
+@theme static {
+  --color-*: initial;
+  --color-ink: #101010;
+  --color-ivory: #f8f5ef;
+  --color-lemon: #f4f000;
+  --color-muted: #5c5a55;
+  --color-line: #d0cdc6;
+  --color-white: #fff;
+
+  --font-sans: var(--font-geist), Arial, sans-serif;
+
+  --container-page: 1280px;
+
+  /* Interface motion: 180 ms fades, 4 px of travel. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --default-transition-duration: var(--aw-duration);
+  --default-transition-timing-function: var(--ease-out);
+}
+
+:root {
+  --aw-margin: 64px;
+  --aw-gap: 24px;
+  --aw-cols: 12;
+  --aw-display: 80px;
+  --aw-display-lh: 84px;
+  --aw-section: 48px;
+  --aw-section-lh: 52px;
+  --aw-intro: 24px;
+  --aw-intro-lh: 32px;
+  --aw-body: 18px;
+  --aw-body-lh: 28px;
+  --aw-label: 14px;
+  --aw-label-lh: 20px;
+  --aw-duration: 180ms;
+  --aw-travel: 4px;
+  --aw-header: 88px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --aw-margin: 20px;
+    --aw-gap: 16px;
+    --aw-cols: 4;
+    --aw-display: 44px;
+    --aw-display-lh: 46px;
+    --aw-section: 32px;
+    --aw-section-lh: 36px;
+    --aw-intro: 21px;
+    --aw-intro-lh: 28px;
+    --aw-body: 17px;
+    --aw-body-lh: 26px;
+    --aw-header: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --aw-duration: 0ms;
+    --aw-travel: 0px;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    scroll-padding-top: var(--aw-header);
+    scrollbar-color: var(--color-line) var(--color-ivory);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font: 400 var(--aw-body) / var(--aw-body-lh) var(--font-sans);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--color-ink);
+  }
+
+  ::selection {
+    background: var(--color-lemon);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* Type roles. Sizes and tracking are the kit's. */
+@utility text-display {
+  font: 400 var(--aw-display) / var(--aw-display-lh) var(--font-sans);
+  letter-spacing: -0.05em;
+}
+
+@utility text-section {
+  font: 400 var(--aw-section) / var(--aw-section-lh) var(--font-sans);
+  letter-spacing: -0.04em;
+}
+
+@utility text-intro {
+  font: 400 var(--aw-intro) / var(--aw-intro-lh) var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+@utility text-body {
+  font: 400 var(--aw-body) / var(--aw-body-lh) var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+@utility text-label {
+  font: 500 var(--aw-label) / var(--aw-label-lh) var(--font-sans);
+  letter-spacing: 0;
+}
+
+/* Twelve columns inside 1280 px on desktop, four below 768 px. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--aw-cols), minmax(0, 1fr));
+  column-gap: var(--aw-gap);
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--aw-margin);
+}
+
+/* A dark band. Text, focus rings and the scrollbar flip to ivory. */
+@utility on-ink {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  caret-color: var(--color-ivory);
+}
+
+/* A dark photographic plate with a soft pool of light on its bench. */
+@utility plate-ink {
+  background: radial-gradient(ellipse 62% 58% at 46% 56%, #33322d 0%, var(--color-ink) 100%);
+}
+
+/* The lemon button. One per view, with an ink outline so it holds on ivory. */
+@utility action {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-lemon);
+  color: var(--color-ink);
+  font: 500 var(--aw-label) / var(--aw-label-lh) var(--font-sans);
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    background: var(--color-line);
+  }
+}
+
+/* A link arrow moves up and right by the kit's four pixels on hover. */
+@utility link-arrow {
+  & svg {
+    transition: translate var(--aw-duration) var(--ease-out);
+  }
+
+  &:hover svg {
+    translate: var(--aw-travel) calc(var(--aw-travel) * -1);
+  }
+}
