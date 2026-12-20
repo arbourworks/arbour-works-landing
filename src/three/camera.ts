@@ -83,7 +83,7 @@ const MEASURED = Array.from({ length: 201 }, (_, index) => index / 200);
  * Each box reaches further than one stretch either side, so whatever is on
  * show between two boxes is inside both of them.
  */
-export function framesOf(parts: readonly Part[]) {
+function measure(parts: readonly Part[]) {
   const boxes = MEASURED.map((moment) => {
     const box = new Box3();
     for (const part of parts) {
@@ -102,14 +102,26 @@ export function framesOf(parts: readonly Part[]) {
   });
 }
 
+/** The frames of every model measured so far. A model's parts never change, so they are measured once a visit. */
+const measured = new WeakMap<readonly Part[], readonly Box3[]>();
+
+function framesOf(parts: readonly Part[]) {
+  const known = measured.get(parts);
+  if (known) return known;
+
+  const frames = measure(parts);
+  measured.set(parts, frames);
+  return frames;
+}
+
 /**
  * Where a camera stands at each moment of a model's story, written into
  * `into`. It is fitted to each of the model's frames and moves in a straight
  * line from one to the next. A point seen from two places is seen from
  * everywhere between them, so nothing leaves the frame on the way.
  */
-export function standsFor(frames: readonly Box3[], shot: Shot, aspect: number) {
-  const stands = frames.map((frame) => fittedPosition(frame, shot, aspect));
+export function standsFor(parts: readonly Part[], shot: Shot, aspect: number) {
+  const stands = framesOf(parts).map((frame) => fittedPosition(frame, shot, aspect));
 
   return (moment: number, into: Vector3) => {
     const at = MathUtils.clamp(moment, 0, 1) * (stands.length - 1);

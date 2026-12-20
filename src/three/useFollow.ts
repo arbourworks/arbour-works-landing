@@ -1,5 +1,5 @@
-import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import { MathUtils } from "three";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
@@ -25,6 +25,10 @@ export function useFollowAll(targets: () => readonly number[], still: Still = wh
   const reduced = usePrefersReducedMotion();
   const values = useRef<readonly number[]>(null);
   const goalsNow = () => (reduced ? targets().map((goal) => still(goal)) : targets());
+
+  // The setting can change mid-visit. Nothing else would ask for the frame that shows it.
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => invalidate(), [reduced, invalidate]);
 
   useFrame((state, delta) => {
     const goals = goalsNow();

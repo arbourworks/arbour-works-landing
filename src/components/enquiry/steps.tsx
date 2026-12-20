@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SITE } from "@/content/site";
 import {
   type Enquiry,
@@ -12,16 +13,29 @@ import {
 import { Choices } from "./Choices";
 import { TextField } from "./TextField";
 
-/** What each step is called. A plain question changes the wording of the step that takes typing. */
-const HEADINGS: Record<Step, (need: string) => string> = {
-  need: () => "What can we help with?",
-  timing: () => "When would you like to start?",
-  role: () => "Where do you sit in the decision?",
-  job: (need) => (isProject(need) ? "What’s the problem, in your own words?" : "What’s the question?"),
-  contact: () => "Where should we reply?",
+/**
+ * What each step is called, and anything it says under its fields. A plain
+ * question changes the wording of the step that takes typing.
+ */
+const STEP_COPY: Record<Step, { heading: (need: string) => string; note?: ReactNode }> = {
+  need: { heading: () => "What can we help with?" },
+  timing: { heading: () => "When would you like to start?" },
+  role: { heading: () => "Where do you sit in the decision?" },
+  job: { heading: (need) => (isProject(need) ? "What’s the problem, in your own words?" : "What’s the question?") },
+  contact: {
+    heading: () => "Where should we reply?",
+    note: (
+      <p className="max-w-[60ch] text-label text-muted">
+        {SITE.name} uses what you send to reply to your enquiry, and for nothing else. It reaches our inbox through
+        Resend, our email provider, which may store it overseas.
+        {SITE.bookingUrl && " If you book a call, Google handles the booking."} Ask us at any time to show you, correct
+        or delete what we hold.
+      </p>
+    ),
+  },
 };
 
-export const headingOf = (step: Step, need: string) => HEADINGS[step](need);
+export const headingOf = (step: Step, need: string) => STEP_COPY[step].heading(need);
 
 /** How an answer is asked for. Which step it is on, and who is asked, come from its rule. */
 type Wording = {
@@ -90,14 +104,7 @@ export function StepBody({ step, need, draft, errors, onTap }: Props) {
           />
         );
       })}
-      {step === "contact" && (
-        <p className="max-w-[60ch] text-label text-muted">
-          {SITE.name} uses what you send to reply to your enquiry, and for nothing else. It reaches our inbox through
-          Resend, our email provider, which may store it overseas.
-          {SITE.bookingUrl && " If you book a call, Google handles the booking."} Ask us at any time to show you,
-          correct or delete what we hold.
-        </p>
-      )}
+      {STEP_COPY[step].note}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { Matrix3, PerspectiveCamera, type Vector3 } from "three";
 import { OBB } from "three/examples/jsm/math/OBB.js";
 import { describe, expect, it } from "vitest";
-import { cameraRotation, FAR, FRAME_MARGIN, framesOf, NEAR, standsFor } from "../camera";
+import { cameraRotation, FAR, FRAME_MARGIN, NEAR, standsFor } from "../camera";
 import { momentOf, STEPS } from "@/lib/enquiry";
 import { cornersOf, type Model, partBoxAt, poseAt } from "../model";
 import { BENCH_SHOT, SERVICE_MODELS, STANDALONE_MODELS } from "./index";
@@ -36,7 +36,6 @@ const boxesAt = (parts: Model["parts"], moment: number) =>
   });
 
 describe.each(Object.entries(MODELS))("%s model", (_name, { parts, shot }) => {
-  const frames = framesOf(parts);
 
   it("keeps every two parts apart", () => {
     const failures: string[] = [];
@@ -70,7 +69,7 @@ describe.each(Object.entries(MODELS))("%s model", (_name, { parts, shot }) => {
   it.each(ASPECTS)("stays inside its fitted frame at aspect %s", (aspect) => {
     const camera = new PerspectiveCamera(shot.fov, aspect, NEAR, FAR);
     camera.rotation.copy(cameraRotation(shot));
-    const standAt = standsFor(frames, shot, aspect);
+    const standAt = standsFor(parts, shot, aspect);
     const inFrame = (corner: Vector3) => {
       const seen = corner.project(camera);
       return Math.abs(seen.x) <= FITTED && Math.abs(seen.y) <= FITTED && Math.abs(seen.z) < 1;

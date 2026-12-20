@@ -29,7 +29,7 @@ export const INVITATION = "Start a project";
 
 export const ROUTE = { home: "/", work: "/#work", about: "/about", contact: "/contact" } as const;
 
-/** The pages, as the header and footer list them. */
+/** The pages, as the footer lists them. */
 export const PAGES = [
   { label: "Work", href: ROUTE.work },
   { label: "About", href: ROUTE.about },

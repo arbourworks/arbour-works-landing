@@ -211,23 +211,39 @@ export function firstStepWithProblem(errors: EnquiryErrors, need: string) {
 const labelOf = (choices: readonly Choice[], value: string) =>
   choices.find((choice) => choice.value === value)?.label ?? "Not given";
 
-/** The enquiry as the plain-text email the studio receives. It leaves out what this visitor was not asked. */
+/** What the email calls each answer. The message has no label: it closes the email. */
+const EMAIL_LABEL = {
+  need: "Need",
+  timing: "Start",
+  role: "Decision",
+  tools: "Uses now",
+  name: "Name",
+  email: "Email",
+  company: "Company",
+  phone: "Phone",
+} satisfies Record<Exclude<keyof Enquiry, "message">, string>;
+
+/**
+ * The enquiry as the plain-text email the studio receives: what the visitor
+ * was asked about the job, then how to reach them, then their message.
+ */
 export function enquiryAsText(enquiry: Enquiry) {
-  const asked = (field: keyof Enquiry) => isAsked(RULES[field], enquiry.need);
+  const lines = (steps: readonly Step[]) =>
+    steps
+      .flatMap((step) => fieldsOn(step, enquiry.need))
+      .flatMap((field) => {
+        if (field === "message") return [];
+        const rule = RULES[field];
+        const given = [enquiry[field]].flat().filter(Boolean);
+        const said = "choices" in rule ? given.map((value) => labelOf(rule.choices, value)) : given;
+        return [`${EMAIL_LABEL[field]}: ${said.join(", ") || "Not given"}`];
+      });
 
   return [
-    `Need: ${labelOf(NEEDS, enquiry.need)}`,
-    asked("timing") && `Start: ${labelOf(TIMINGS, enquiry.timing)}`,
-    asked("role") && `Decision: ${labelOf(ROLES, enquiry.role)}`,
-    asked("tools") && `Uses now: ${enquiry.tools.map((tool) => labelOf(TOOLS, tool)).join(", ") || "Not given"}`,
+    ...lines(STEPS.filter((step) => step !== "contact")),
     "",
-    `Name: ${enquiry.name}`,
-    `Email: ${enquiry.email}`,
-    `Company: ${enquiry.company || "Not given"}`,
-    `Phone: ${enquiry.phone || "Not given"}`,
+    ...lines(["contact"]),
     "",
     enquiry.message || "No message.",
-  ]
-    .filter((line) => line !== false)
-    .join("\n");
+  ].join("\n");
 }

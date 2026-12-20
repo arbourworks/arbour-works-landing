@@ -5,7 +5,7 @@ import { SERVICES } from "@/content/services";
 import { readProgress } from "@/lib/progress";
 import { benchPosition, morphOf } from "@/lib/scroll";
 import { Bench } from "../Bench";
-import { framesOf, standsFor } from "../camera";
+import { standsFor } from "../camera";
 import { Diorama } from "../Diorama";
 import { BENCH_SHOT, SERVICE_MODELS } from "../dioramas";
 import { useFrameAspect } from "../host";
@@ -29,8 +29,7 @@ const arriving = new Vector3();
  */
 export function WorkScene({ surface }: { surface: Surface }) {
   const aspect = useFrameAspect();
-  const frames = useMemo(() => SERVICES.map(({ id }) => framesOf(SERVICE_MODELS[id])), []);
-  const stands = useMemo(() => frames.map((boxes) => standsFor(boxes, BENCH_SHOT, aspect)), [frames, aspect]);
+  const stands = useMemo(() => SERVICES.map(({ id }) => standsFor(SERVICE_MODELS[id], BENCH_SHOT, aspect)), [aspect]);
 
   const camera = useRef<PerspectiveCamera>(null);
   const bench = useRef<Group>(null);
