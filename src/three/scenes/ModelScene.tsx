@@ -3,12 +3,13 @@ import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
 import { heightsIntoViewport, remap } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
-import { Bench, type Surface } from "../Bench";
+import { Bench } from "../Bench";
 import { Diorama } from "../Diorama";
 import { STANDALONE_MODELS } from "../dioramas";
 import { useFrameProgress } from "../host";
 import type { Model } from "../model";
 import { Rig } from "../Rig";
+import type { Surface } from "../surface";
 import { useFollow } from "../useFollow";
 
 type Staging = { model: Model; surface: Surface };

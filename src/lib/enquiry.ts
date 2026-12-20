@@ -102,8 +102,11 @@ export const RULES = {
     step: "contact",
     max: 254,
     missing: "Add an email address we can reply to.",
-    // One @, and a domain of two or more parts with no stray punctuation, so the address can go in a reply header.
-    shape: { test: /^[^\s@]+@[^\s@.,;<>]+(\.[^\s@.,;<>]+)+$/, message: "That email address doesn’t look right." },
+    // One @ and a domain of two or more parts, with no punctuation that would break a reply header.
+    shape: {
+      test: /^[^\s@,;<>"]+@[^\s@.,;<>]+(\.[^\s@.,;<>]+)+$/,
+      message: "That email address doesn’t look right.",
+    },
   },
   company: { step: "contact", max: 160 },
   phone: { step: "contact", max: 40 },

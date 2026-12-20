@@ -1,24 +1,23 @@
 import { useId } from "react";
-import { mustAnswer, type PickedField, RULES } from "@/lib/enquiry";
+import { type PickedField, RULES } from "@/lib/enquiry";
 import { Problem } from "./TextField";
 
 type Props = {
   name: PickedField;
   legend: string;
-  /** What the visitor needs, which decides whether some answers are required. */
-  need: string;
+  required: boolean;
   /** One or more answers picked earlier. */
   draft?: string | string[];
   error?: string;
-  /** Runs when a choice is tapped with a mouse or a finger. A keyboard pick does not run it. */
-  onTap?: () => void;
+  /** Runs with the choice that was tapped with a mouse or a finger. A keyboard pick does not run it. */
+  onTap?: (value: string) => void;
 };
 
 /**
  * A question answered by picking from its rule's choices: tick boxes when the
  * rule allows several answers, otherwise one. Each choice is one large target.
  */
-export function Choices({ name, legend, need, draft, error, onTap }: Props) {
+export function Choices({ name, legend, required, draft, error, onTap }: Props) {
   const id = useId();
   const rule = RULES[name];
   const picked = [draft ?? []].flat();
@@ -27,7 +26,7 @@ export function Choices({ name, legend, need, draft, error, onTap }: Props) {
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
       <legend className="flex w-full justify-between text-label">
         {legend}
-        {!mustAnswer(rule, need) && <span className="text-muted">Optional</span>}
+        {!required && <span className="text-muted">Optional</span>}
       </legend>
       {/* Side by side, every choice is as tall as the tallest, so a long one does not leave the rows uneven. */}
       <div className="mt-3 grid gap-2 sm:auto-rows-fr sm:grid-cols-2">
@@ -40,7 +39,7 @@ export function Choices({ name, legend, need, draft, error, onTap }: Props) {
               if (!onTap || event.target !== event.currentTarget) return;
               // The second click of a double belongs to the step before, so it picks nothing here.
               if (event.detail > 1) return event.preventDefault();
-              onTap();
+              onTap(choice.value);
             }}
             className="flex min-h-12 cursor-pointer items-center border border-line px-4 py-2 text-balance transition-colors has-checked:border-ink has-checked:bg-ink has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
           >

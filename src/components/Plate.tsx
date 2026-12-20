@@ -3,15 +3,13 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { MARK_PATH, MARK_UNITS } from "@/content/mark";
-import type { Surface } from "@/three/Bench";
-import type { SceneName } from "@/three/SceneView";
+import { type SceneName, SURFACE } from "@/three/surface";
 import { Without3D } from "./Without3D";
 
 const SceneView = dynamic(() => import("@/three/SceneView"), { ssr: false });
 
 type Props = {
   scene: SceneName;
-  surface: Surface;
   className?: string;
 };
 
@@ -20,13 +18,13 @@ type Props = {
  * a height. Until the scene has drawn, and for anyone whose browser cannot
  * run it, the frame holds a crop of the mark.
  */
-export function Plate({ scene, surface, className = "" }: Props) {
+export function Plate({ scene, className = "" }: Props) {
   const [drawn, setDrawn] = useState(false);
 
   return (
     <div
       aria-hidden
-      className={`relative aspect-7/5 w-full overflow-hidden ${surface === "plate" ? "bg-ink text-lemon" : ""} ${className}`}
+      className={`relative aspect-7/5 w-full overflow-hidden ${SURFACE[scene] === "plate" ? "bg-ink text-lemon" : ""} ${className}`}
     >
       {!drawn && (
         <svg
@@ -38,7 +36,7 @@ export function Plate({ scene, surface, className = "" }: Props) {
         </svg>
       )}
       <Without3D>
-        <SceneView scene={scene} surface={surface} onDraw={() => setDrawn(true)} />
+        <SceneView scene={scene} onDraw={() => setDrawn(true)} />
       </Without3D>
     </div>
   );

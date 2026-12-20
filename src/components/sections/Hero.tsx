@@ -23,7 +23,7 @@ export function Hero() {
           </Link>
         </div>
       </div>
-      <Plate scene="hero" surface="plate" className="col-span-full mt-12 h-[58svh] min-h-80 md:mt-14" />
+      <Plate scene="hero" className="col-span-full mt-12 h-[58svh] min-h-80 md:mt-14" />
       <p className="col-span-full mt-4 flex justify-between text-label">
         <span>{SITE.location}</span>
         <span>{SITE.domain}</span>

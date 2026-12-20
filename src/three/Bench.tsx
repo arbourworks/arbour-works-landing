@@ -1,4 +1,5 @@
 import { BENCH_MATERIAL } from "./materials";
+import type { Surface } from "./surface";
 
 const SHADOW_MAP = 1024;
 /** How far a shadow is pushed off the surface that casts it. Small, so the shadow of thin card starts at the card. */
@@ -46,9 +47,6 @@ export function Lighting({ keyFrom = KEY_FROM }: Light) {
     </>
   );
 }
-
-/** What a scene is drawn on. `plate` is a dark photographic plate. `page` is the section of the page behind it. */
-export type Surface = "plate" | "page";
 
 /**
  * The studio most scenes are shot in: the light, and a bench under it.

@@ -161,7 +161,7 @@
   column-gap: var(--aw-gap);
 }
 
-/* A dark band. Text, focus rings and the scrollbar flip to ivory. */
+/* A dark band. Text and focus rings flip to ivory. */
 @utility on-ink {
   background: var(--color-ink);
   color: var(--color-ivory);

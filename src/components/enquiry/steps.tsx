@@ -1,5 +1,14 @@
 import { SITE } from "@/content/site";
-import { type Enquiry, type EnquiryErrors, fieldsOn, isPicked, isProject, RULES, type Step } from "@/lib/enquiry";
+import {
+  type Enquiry,
+  type EnquiryErrors,
+  fieldsOn,
+  isPicked,
+  isProject,
+  mustAnswer,
+  RULES,
+  type Step,
+} from "@/lib/enquiry";
 import { Choices } from "./Choices";
 import { TextField } from "./TextField";
 
@@ -43,8 +52,8 @@ type Props = {
   need: string;
   draft?: Enquiry;
   errors: EnquiryErrors;
-  /** Runs when a one-tap step is answered with a mouse or a finger. */
-  onTap: () => void;
+  /** Runs when a one-tap step is answered with a mouse or a finger, with the answer and what it answers. */
+  onTap: (field: keyof Enquiry, value: string) => void;
 };
 
 /** What a step shows under its heading: each answer its rules ask this visitor for, in order. */
@@ -58,22 +67,23 @@ export function StepBody({ step, need, draft, errors, onTap }: Props) {
     <>
       {fields.map((field) => {
         const { label, ...wording } = WORDING[field];
+        const required = mustAnswer(RULES[field], need);
         return isPicked(field) ? (
           <Choices
             key={field}
             name={field}
             legend={label(need)}
-            need={need}
+            required={required}
             draft={draft?.[field]}
             error={errors[field]}
-            onTap={oneTap ? onTap : undefined}
+            onTap={oneTap ? (value) => onTap(field, value) : undefined}
           />
         ) : (
           <TextField
             key={field}
             name={field}
             label={label(need)}
-            need={need}
+            required={required}
             draft={draft?.[field]}
             error={errors[field]}
             {...wording}

@@ -23,7 +23,7 @@ export function Work() {
       <div className="page-container mt-12 md:mt-8 md:grid md:grid-cols-12 md:gap-x-(--aw-gap)">
         {/* On phones the ivory band under the plate is where the text slides out of sight. */}
         <div className="sticky top-(--aw-header) z-10 bg-ivory pb-4 md:col-span-8 md:col-start-5 md:row-start-1 md:flex md:h-[calc(100svh-var(--aw-header))] md:items-center md:self-start md:bg-transparent md:pb-0">
-          <Plate scene="work" surface="plate" className="max-h-[calc(100svh-var(--aw-header)-48px)]" />
+          <Plate scene="work" className="max-h-[calc(100svh-var(--aw-header)-48px)]" />
         </div>
         {/* The space under the last service keeps the plate pinned until its model has finished playing. */}
         <div className="md:col-span-4 md:row-start-1 md:pr-6 md:pb-[50svh]">

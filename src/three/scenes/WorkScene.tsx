@@ -3,14 +3,15 @@ import { useMemo, useRef } from "react";
 import { type Group, type PerspectiveCamera, Vector3 } from "three";
 import { SERVICES } from "@/content/services";
 import { readProgress } from "@/lib/progress";
-import { benchPosition, morphOf, snapToStep } from "@/lib/scroll";
+import { benchPosition, morphOf } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
-import { Bench, type Surface } from "../Bench";
+import { Bench } from "../Bench";
 import { framesOf, standsFor } from "../camera";
 import { Diorama } from "../Diorama";
 import { BENCH_SHOT, SERVICE_MODELS } from "../dioramas";
 import { useFrameAspect } from "../host";
 import { ShotCamera } from "../Rig";
+import type { Surface } from "../surface";
 import { useFollow, useFollowAll } from "../useFollow";
 
 /** Distance between models on the bench. The next one enters as the last one leaves. */
@@ -40,11 +41,11 @@ export function WorkScene({ surface }: { surface: Surface }) {
     const at = benchPosition(blockProgress());
     return reduced ? Math.round(at) : at;
   });
-  /** Where each model is in its story. With reduced motion it jumps from step to step. */
+  /** Where each model is in its story. With reduced motion it is either unplayed or finished. */
   const moments = useFollowAll(() =>
-    SERVICES.map(({ id, steps }) => {
+    SERVICES.map(({ id }) => {
       const morph = morphOf(readProgress(id));
-      return reduced ? snapToStep(morph, steps.length) : morph;
+      return reduced ? Math.round(morph) : morph;
     }),
   );
 

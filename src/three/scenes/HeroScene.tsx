@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { type Group, MathUtils, Vector3 } from "three";
 import { progressThroughViewport } from "@/lib/scroll";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { Lighting } from "../Bench";
 import { cameraBasis, cameraPosition, type Shot } from "../camera";
 import { markPieceGeometries } from "../geometry";
@@ -23,6 +24,8 @@ const KEY_FROM = [-7, 6, -6] as const;
 /** How far the two sheets start pushed together along the mark's diagonal, and how far scrolling parts them. */
 const CLOSED = 0.2;
 const PARTED = 0.17;
+/** How far the sheets are parted when motion is reduced and they hold still: about as far as when the page opens. */
+const AT_REST = 0.4;
 const LOWER_HEIGHT = 0.02;
 const UPPER_HEIGHT = 0.1;
 const UPPER_RISE = 0.14;
@@ -65,7 +68,9 @@ export function HeroScene() {
 
   const upper = useRef<Group>(null);
   const lower = useRef<Group>(null);
-  const progress = useFollow(useFrameProgress(progressThroughViewport));
+  const reduced = usePrefersReducedMotion();
+  const scrolled = useFrameProgress(progressThroughViewport);
+  const progress = useFollow(reduced ? () => AT_REST : scrolled);
 
   useFrame(() => {
     const open = progress();

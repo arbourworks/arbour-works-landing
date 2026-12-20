@@ -25,7 +25,7 @@ export default function Contact() {
       </div>
 
       <aside className="col-span-full mt-16 md:sticky md:top-[calc(var(--aw-header)+24px)] md:col-span-5 md:col-start-8 md:mt-0 md:self-start">
-        <Plate scene="enquiry" surface="plate" />
+        <Plate scene="enquiry" />
         <h2 className="mt-8 text-label text-muted">The studio</h2>
         <Address className="mt-2" />
       </aside>

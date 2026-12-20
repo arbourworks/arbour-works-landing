@@ -96,7 +96,16 @@ describe("checkEnquiry", () => {
   });
 
   it("rejects an address that is not shaped like an email", () => {
-    for (const email of ["sam@example", "sam@example.com.", "sam@example.com,", "sam@example..com", "sam@example.com>"]) {
+    const refused = [
+      "sam@example",
+      "sam@example.com.",
+      "sam@example.com,",
+      "sam@example..com",
+      "sam@example.com>",
+      "sam,okafor@example.com",
+      "<sam@example.com",
+    ];
+    for (const email of refused) {
       expect(checkEnquiry({ ...project, email }).email, email).toBe("That email address doesn’t look right.");
     }
     expect(checkEnquiry({ ...project, email: "sam.o@mail.example.com.au" })).toEqual({});

@@ -213,7 +213,7 @@ A part can have a different edge colour from its face (ink cards with lemon edge
 - **Models:** scroll sets the moment. A service block's progress runs from 0 when its top reaches the reading line (half way down the screen, 70% on phones) to 1 when its bottom does. The bench slides the model in over 0 to 0.15. The model rests in "today" until 0.42, plays to 0.90, then rests finished. The numbered steps and the Today to With us marker light from the same number.
 - **Other models** play as their plate rises into view. The enquiry letter plays to the visitor's progress through the form instead.
 - **Easing:** parts ease in and out between their keys. The drawn value follows the scroll with a short lag, so wheel steps read as one movement. The canvas draws only when something changed.
-- **Reduced motion:** interface durations and travel go to zero. Service models jump from step to step. Every other model is either unplayed or finished.
+- **Reduced motion:** interface durations and travel go to zero. The hero holds still. The enquiry letter jumps from step to step. Every scrolled model is either unplayed or finished.
 
 ### Named Rules
 **The One Clock Rule.** Scroll, or progress through the form, is the only thing that moves a model. Nothing loops, idles or plays on load.

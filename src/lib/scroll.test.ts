@@ -5,7 +5,6 @@ import {
   morphOf,
   progressPastReadLine,
   progressThroughViewport,
-  snapToStep,
   stepAt,
 } from "./scroll";
 
@@ -72,21 +71,11 @@ describe("the bench", () => {
 describe("steps", () => {
   it("has no step before the model starts", () => {
     expect(stepAt(0, 4)).toBe(-1);
-    expect(snapToStep(0, 4)).toBe(0);
   });
 
   it("names the step a model is on", () => {
     expect(stepAt(0.01, 4)).toBe(0);
     expect(stepAt(0.49, 4)).toBe(1);
     expect(stepAt(1, 4)).toBe(3);
-  });
-
-  it("holds a snapped model at the end of the step that is lit", () => {
-    for (const stepCount of [3, 4, 5]) {
-      for (let morph = 0; morph <= 1; morph += 0.01) {
-        expect(snapToStep(morph, stepCount)).toBeCloseTo((stepAt(morph, stepCount) + 1) / stepCount);
-        expect(snapToStep(morph, stepCount)).toBeGreaterThanOrEqual(morph - 1e-9);
-      }
-    }
   });
 });

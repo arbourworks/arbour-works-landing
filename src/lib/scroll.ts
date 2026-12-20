@@ -62,9 +62,3 @@ export const benchPosition = (blockProgress: readonly number[]) =>
 /** Index of the step a model is on, or -1 before it has started. */
 export const stepAt = (morph: number, stepCount: number) =>
   morph > 0 ? Math.min(Math.floor(morph * stepCount), stepCount - 1) : -1;
-
-/**
- * The moment a model holds while it is on a step: the end of that step.
- * Used when motion is reduced, so the model jumps from step to step.
- */
-export const snapToStep = (morph: number, stepCount: number) => (stepAt(morph, stepCount) + 1) / stepCount;

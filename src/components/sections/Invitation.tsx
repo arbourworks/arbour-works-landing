@@ -17,7 +17,7 @@ export function Invitation() {
             {INVITATION} <Arrow />
           </Link>
         </div>
-        <Plate scene="invitation" surface="page" className="col-span-full text-lemon md:col-span-5 md:col-start-8" />
+        <Plate scene="invitation" className="col-span-full text-lemon md:col-span-5 md:col-start-8" />
       </div>
     </section>
   );

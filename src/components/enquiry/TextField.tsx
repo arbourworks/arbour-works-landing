@@ -1,11 +1,10 @@
 import { useId } from "react";
-import { mustAnswer, RULES, type TypedField } from "@/lib/enquiry";
+import { RULES, type TypedField } from "@/lib/enquiry";
 
 type Props = {
   name: TypedField;
   label: string;
-  /** What the visitor needs, which decides whether some answers are required. */
-  need: string;
+  required: boolean;
   /** For a one-line answer: the input type and the browser's autofill. */
   type?: "text" | "email" | "tel";
   autoComplete?: string;
@@ -20,10 +19,9 @@ const CONTROL = "mt-2 w-full border-b border-ink/40 bg-transparent py-3 aria-inv
  * One typed answer, on a line or over several as its rule says. Whether it
  * is required and how long it may be also come from the rule.
  */
-export function TextField({ name, label, need, type = "text", autoComplete = "off", hint, draft, error }: Props) {
+export function TextField({ name, label, required, type = "text", autoComplete = "off", hint, draft, error }: Props) {
   const id = useId();
   const rule = RULES[name];
-  const required = mustAnswer(rule, need);
   const control = {
     id,
     name,

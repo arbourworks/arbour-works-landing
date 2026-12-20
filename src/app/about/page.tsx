@@ -27,13 +27,13 @@ export default function About() {
         <p className="col-span-full mt-8 text-intro md:col-span-4 md:mt-0 md:self-end md:text-body">
           {SITE.about}
         </p>
-        <Plate scene="hero" surface="plate" className="col-span-full mt-12 h-[44svh] min-h-64 md:mt-14" />
+        <Plate scene="hero" className="col-span-full mt-12 h-[44svh] min-h-64 md:mt-14" />
       </section>
 
       <section className="page-grid mt-24 md:mt-40">
         <div className="col-span-full md:col-span-5">
           <h2 className="text-section">Who does the work</h2>
-          <Plate scene="studio" surface="page" className="mt-8 text-ink md:mt-12" />
+          <Plate scene="studio" className="mt-8 text-ink md:mt-12" />
         </div>
         <div className="col-span-full mt-6 md:col-span-6 md:col-start-7 md:mt-0">
           <p className="text-intro">

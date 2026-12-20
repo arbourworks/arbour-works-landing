@@ -18,7 +18,7 @@ export function Studio() {
           About the studio <Arrow />
         </Link>
       </div>
-      <Plate scene="studio" surface="page" className="col-span-full mt-10 text-ink md:col-span-6 md:mt-0" />
+      <Plate scene="studio" className="col-span-full mt-10 text-ink md:col-span-6 md:mt-0" />
     </section>
   );
 }

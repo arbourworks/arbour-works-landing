@@ -156,7 +156,17 @@ function Enquiry({ onLeavingOnceSent }: { onLeavingOnceSent: () => void }) {
           <h2 tabIndex={-1} className="text-title outline-none">
             {headingOf(name, need)}
           </h2>
-          <StepBody step={name} need={need} draft={draft} errors={errors} onTap={() => show(index + 1)} />
+          <StepBody
+            step={name}
+            need={need}
+            draft={draft}
+            errors={errors}
+            onTap={(field, value) => {
+              // What the visitor needs decides the steps that follow, so it is taken up with the move.
+              if (field === "need") setAnswered(value);
+              show(index + 1);
+            }}
+          />
         </section>
       ))}
 
