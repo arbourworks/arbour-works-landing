@@ -1,26 +1,21 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
-import type { Mesh } from "three";
-import { cardGeometry } from "./geometry";
-import { MATERIAL, type MaterialName } from "./materials";
-import { applyPose, type Key, poseAt } from "./pose";
-
-/** One piece of card in a model, and where it is through the model's story. */
-export type Part = {
-  /** Width (x), thickness (y) and depth (z) when lying flat. */
-  size: readonly [number, number, number];
-  face: MaterialName;
-  /** Colour of the cut edge. Defaults to the face colour. */
-  edge?: MaterialName;
-  /** Poses in order of `at`. A single key is a part that never moves. */
-  keys: readonly Key[];
-};
+import { MathUtils, type Mesh } from "three";
+import { cardGeometry, markGeometry } from "./geometry";
+import { MATERIAL } from "./materials";
+import { isShown, type Part, type Pose, poseAt } from "./model";
 
 type Props = {
   parts: readonly Part[];
   /** Current moment of the story, 0 (today) to 1 (with us). */
   moment: () => number;
 };
+
+const geometryOf = ({ size, edge, face, outline }: Part) =>
+  outline === "mark" ? markGeometry(size[0], size[1]) : cardGeometry(...size, edge !== undefined && edge !== face);
+
+/** Reused for every part of every model, so drawing a frame allocates nothing. */
+const pose: Pose = { p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1] };
 
 /** Draws a model from its parts and moves every part to the current moment. */
 export function Diorama({ parts, moment }: Props) {
@@ -30,7 +25,12 @@ export function Diorama({ parts, moment }: Props) {
     const m = moment();
     parts.forEach((part, index) => {
       const mesh = meshes.current[index];
-      if (mesh) applyPose(mesh, poseAt(part.keys, m));
+      if (!mesh) return;
+      poseAt(part.keys, m, pose);
+      mesh.visible = isShown(pose);
+      mesh.position.set(...pose.p);
+      mesh.rotation.set(MathUtils.degToRad(pose.r[0]), MathUtils.degToRad(pose.r[1]), MathUtils.degToRad(pose.r[2]));
+      mesh.scale.set(...pose.s);
     });
   });
 
@@ -40,7 +40,7 @@ export function Diorama({ parts, moment }: Props) {
       ref={(mesh) => {
         meshes.current[index] = mesh;
       }}
-      geometry={cardGeometry(...part.size)}
+      geometry={geometryOf(part)}
       material={[MATERIAL[part.face], MATERIAL[part.edge ?? part.face]]}
       castShadow
       receiveShadow

@@ -1,10 +1,16 @@
-# Arbour Works landing page
+# Arbour Works website
 
-The landing page for [Arbour Works](https://arbourworks.com.au), an independent design and software studio in Melbourne. One page, built with Next.js 16 (App Router), Tailwind CSS 4 and three.js through React Three Fiber.
+The website for [Arbour Works](https://arbourworks.com.au), an independent design and software studio in South Yarra, Melbourne. Three pages, built with Next.js 16 (App Router), Tailwind CSS 4 and three.js through React Three Fiber.
+
+| Page | What it is for |
+| --- | --- |
+| `/` | What the studio does: six services, each with a 3D model that scrolls from how the job runs today to how it runs once built |
+| `/about` | Who does the work and how a job runs |
+| `/contact` | The enquiry: five short steps, then a booking calendar or a reply by email |
 
 ## Run it
 
-You need Node.js 22 or later.
+You need Node.js 22.13 or later.
 
 ```bash
 make install
@@ -28,50 +34,65 @@ Other targets:
 | `make build` | Production build |
 | `make serve` | Serve the last production build |
 
-## How the page is put together
+## Settings
 
-Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so the headline is the first thing painted and the page reads the same without WebGL.
+Copy `.env.example` to `.env.local`.
 
-- `src/content` holds the copy: the six services, the process steps and the studio's details.
-- `src/components` holds the page sections and the contact form.
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | A [Resend](https://resend.com) API key. Enquiries are emailed through Resend |
+| `ENQUIRY_TO` | The inbox enquiries go to |
+| `ENQUIRY_FROM` | A sender on a domain verified with Resend |
+| `NEXT_PUBLIC_BOOKING_URL` | Optional. The booking page link of a Google Calendar appointment schedule |
+
+Until the first three are set, the enquiry tells the visitor it did not send and keeps their answers. Until the booking link is set, no calendar is offered.
+
+The studio's address, the reply-time promise and the social links are in `src/content/site.ts`. A social profile with no link yet shows in the footer as plain text.
+
+## How it is put together
+
+Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so the headline is the first thing painted and every page reads the same without WebGL.
+
+- `src/content` holds the copy and the studio's details.
+- `src/components` holds the page sections and the enquiry.
 - `src/three` holds everything three.js. It is loaded lazily and never runs on the server.
-- `src/lib` holds the scroll maths and the enquiry checks, both pure and unit-tested.
+- `src/lib` holds the scroll maths and the enquiry rules, both pure and unit-tested.
 
 ### One canvas, many scenes
 
-There is one WebGL canvas, fixed over the viewport (`src/three/StageCanvas.tsx`). Each `Plate` on the page reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas only draws when the page scrolls or resizes, or while a model is still catching up.
+There is one WebGL canvas, fixed over the viewport and shared by every page (`src/three/StageCanvas.tsx`). Each `Plate` reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas draws only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up.
 
-Scroll is the only clock. Each section reports how far it has scrolled (`src/lib/progress.ts`) and the scenes read that number when they draw. Nothing loops, so there is nothing to pause. With reduced motion the models jump between steps.
+Nothing loops. Scenes on the page play to the scroll, and the letter beside the enquiry plays to the visitor's progress through it. With reduced motion the models jump from step to step.
 
 ### Models are data
 
-Each service has a model in `src/three/dioramas`. A model is a list of card parts, and each part lists where it is at moments of the story, from 0 (the job today) to 1 (the job once we've built it). `Diorama.tsx` draws any model.
+Each model in `src/three/dioramas` is a list of card parts. Each part lists where it is at moments of the model's story, from 0 to 1. `src/three/model.ts` defines the format and `Diorama.tsx` draws any model.
 
-Because models are data, the tests in `src/three/dioramas/dioramas.test.ts` can check every model at 41 moments and six aspect ratios:
+Because models are data, `src/three/dioramas/dioramas.test.ts` checks every model at 1,001 moments and six aspect ratios:
 
-- no two parts ever pass through each other
-- no part sinks into the bench
-- every part stays inside the camera's frame
+- no two parts ever touch or pass through each other
+- every part stays clear of the bench
+- every part stays inside its camera's frame
 
-Parts that rest on each other keep a 4 mm gap (`GAP` in `kit.ts`), so no two faces share a plane and nothing can z-fight. Each model's camera is fitted to a box derived from its own parts.
+Parts that rest on each other keep a 4 mm gap (`GAP` in `kit.ts`), so no two faces share a plane and nothing can z-fight. Each model's camera is fitted to a box measured from its own parts.
+
+### The enquiry
+
+`src/lib/enquiry.ts` describes the enquiry once: the steps, the choices, and what counts as a complete answer. The form checks each step against it, the Server Action (`src/app/actions.ts`) checks the whole enquiry against it again, and the email is written from it.
+
+The order follows the research behind it: three one-tap choices first, then the one answer that takes typing, then contact details last. Someone with a plain question skips the project questions and is not offered a call. Answers are kept in the browser tab until the enquiry is sent, and nothing is sent before then.
 
 ### Brand
 
 Colours, type sizes, grid and motion come from the Arbour Works brand kit, edition 1.1. They live as CSS tokens in `src/app/globals.css`, and the 3D materials read their colours from those tokens. Logo artwork in `src/assets/brand` is the supplied artwork, unchanged. Geist is loaded through `next/font`.
 
-## Contact form
-
-The form posts to a Server Action (`src/app/actions.ts`) that emails the enquiry through [Resend](https://resend.com). Copy `.env.example` to `.env.local` and fill in the three values:
-
-| Variable | Value |
-| --- | --- |
-| `RESEND_API_KEY` | A Resend API key |
-| `ENQUIRY_TO` | The inbox enquiries go to |
-| `ENQUIRY_FROM` | A sender on a domain verified with Resend |
-
-Until they are set, the form tells the visitor the enquiry did not send and keeps their draft.
+three.js is pinned at 0.182, the last release before `THREE.Clock` was deprecated. React Three Fiber 9 still uses it, and later releases warn in the console on every page load.
 
 ## Before it goes live
 
-- Set the three contact form variables on the host.
+- Set the Resend variables and the booking link on the host.
+- Check the reply-time promise in `src/content/site.ts` against what the studio can keep.
+- Fill in the social links.
+- The Y Combinator mark is YC's trademark. Its terms ask for written permission before it is used.
+- The enquiry's collection notice has no privacy policy to link to yet.
 - The six service examples are illustrations. Add real projects alongside them as they finish.

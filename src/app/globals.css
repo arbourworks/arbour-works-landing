@@ -33,6 +33,8 @@
   --aw-display-lh: 84px;
   --aw-section: 48px;
   --aw-section-lh: 52px;
+  --aw-title: 36px;
+  --aw-title-lh: 40px;
   --aw-intro: 24px;
   --aw-intro-lh: 32px;
   --aw-body: 18px;
@@ -53,6 +55,8 @@
     --aw-display-lh: 46px;
     --aw-section: 32px;
     --aw-section-lh: 36px;
+    --aw-title: 28px;
+    --aw-title-lh: 32px;
     --aw-intro: 21px;
     --aw-intro-lh: 28px;
     --aw-body: 17px;
@@ -121,6 +125,12 @@
   letter-spacing: -0.04em;
 }
 
+/* Between a section heading and an introduction: the heading of one item in a section. */
+@utility text-title {
+  font: 400 var(--aw-title) / var(--aw-title-lh) var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
 @utility text-intro {
   font: 400 var(--aw-intro) / var(--aw-intro-lh) var(--font-sans);
   letter-spacing: -0.02em;
@@ -136,15 +146,20 @@
   letter-spacing: 0;
 }
 
-/* Twelve columns inside 1280 px on desktop, four below 768 px. */
-@utility page-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--aw-cols), minmax(0, 1fr));
-  column-gap: var(--aw-gap);
+/* The page's width: 1280 px at most, with the kit's margins. */
+@utility page-container {
   width: 100%;
   max-width: var(--container-page);
   margin-inline: auto;
   padding-inline: var(--aw-margin);
+}
+
+/* Twelve columns inside the page's width on desktop, four below 768 px. */
+@utility page-grid {
+  @apply page-container;
+  display: grid;
+  grid-template-columns: repeat(var(--aw-cols), minmax(0, 1fr));
+  column-gap: var(--aw-gap);
 }
 
 /* A dark band. Text, focus rings and the scrollbar flip to ivory. */
@@ -152,11 +167,6 @@
   background: var(--color-ink);
   color: var(--color-ivory);
   caret-color: var(--color-ivory);
-}
-
-/* A dark photographic plate with a soft pool of light on its bench. */
-@utility plate-ink {
-  background: radial-gradient(ellipse 62% 58% at 46% 56%, #33322d 0%, var(--color-ink) 100%);
 }
 
 /* The lemon button. One per view, with an ink outline so it holds on ivory. */
@@ -171,7 +181,7 @@
   font: 500 var(--aw-label) / var(--aw-label-lh) var(--font-sans);
   cursor: pointer;
 
-  &:disabled {
+  &[aria-disabled="true"] {
     cursor: progress;
     background: var(--color-line);
   }

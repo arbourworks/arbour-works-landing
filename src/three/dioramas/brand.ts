@@ -1,115 +1,136 @@
-import type { Part } from "../Diorama";
 import type { MaterialName } from "../materials";
-import { GAP, journey, leaningBoard, resting, SHEET } from "./kit";
+import type { Part } from "../model";
+import { appear, journey, leaningBoard, resting, riding, SHEET, topOf } from "./kit";
 
 /**
  * Brand identity and digital transformation.
- * Today: the letterhead, envelope, cards, phone screen and sign each carry
- * a different mark in a different place, and nothing lines up.
- * With us: one layout, and the same lemon detail in the same corner of all five.
+ * Today: the letterhead, envelope, card, phone screen and sign were made at
+ * different times. They differ in size and tone, each carries its own mark
+ * in its own place, and nothing lines up.
+ * With us: every piece is gathered, then replaced by one family on one
+ * grid, with the same lemon detail in the same corner.
  */
-const TOP_EDGE = -0.43;
-const INSET = 0.07;
-const DETAIL = [0.13, 0.008, 0.13] as const;
+type Triple = readonly [number, number, number];
 
-const SIGN = [1.1, 0.06, 0.62] as const;
-const SIGN_TILT = 80;
-const signLean = (SIGN_TILT * Math.PI) / 180;
-const signBoard = leaningBoard(
-  [1.55, (SIGN[2] / 2) * Math.sin(signLean) + 0.04, -0.35 - (SIGN[2] / 2) * Math.cos(signLean)],
-  SIGN_TILT,
-  SIGN[1],
-);
-
-type Item = {
-  size: readonly [number, number, number];
-  face: MaterialName;
-  /** Where it lies today: x, z and yaw. */
-  today: readonly [number, number, number];
-  /** Where it lies once laid out: x and z. */
-  laidOut: readonly [number, number];
-  /** Today's mark: its size, and its offset and extra yaw on the item. */
-  oldMark: { size: readonly [number, number]; offset: readonly [number, number]; yaw: number };
+type Piece = {
+  /** Where the piece ends up, old and new alike: x and z. */
+  cell: readonly [number, number];
+  old: {
+    size: Triple;
+    face: MaterialName;
+    /** Where it lies today: x, z and yaw. */
+    today: Triple;
+    /** Its mark: width and depth, where it sits on the piece, and its tone. */
+    mark: { size: readonly [number, number]; at: readonly [number, number]; face: MaterialName };
+  };
+  fresh: { size: Triple; face: MaterialName; edge?: MaterialName };
 };
 
-const FLAT_ITEMS: Item[] = [
+const TOP_EDGE = -0.7;
+
+const FLAT: Piece[] = [
   {
-    size: [0.62, SHEET, 0.86],
-    face: "ivory",
-    today: [-1.72, 0.22, -17],
-    laidOut: [-1.72, 0],
-    oldMark: { size: [0.26, 0.12], offset: [0.08, -0.26], yaw: 0 },
+    cell: [-1.42, TOP_EDGE + 0.63],
+    old: { size: [0.8, SHEET, 1.1], face: "ivory", today: [-1.3, 0.14, -12], mark: { size: [0.3, 0.1], at: [0.12, -0.36], face: "stone" } },
+    fresh: { size: [0.92, SHEET, 1.26], face: "ivory" },
   },
   {
-    size: [0.7, 0.016, 0.44],
-    face: "ivory",
-    today: [-0.74, -0.62, 11],
-    laidOut: [-0.9, TOP_EDGE + 0.22],
-    oldMark: { size: [0.16, 0.16], offset: [-0.2, 0.06], yaw: 20 },
+    cell: [-0.36, TOP_EDGE + 0.3],
+    old: { size: [0.9, 0.016, 0.5], face: "stone", today: [-0.3, -0.72, 9], mark: { size: [0.2, 0.2], at: [-0.25, 0.05], face: "ivory" } },
+    fresh: { size: [1.02, 0.016, 0.6], face: "ivory" },
   },
   {
-    size: [0.5, 0.03, 0.3],
-    face: "ink",
-    today: [-0.62, 0.74, -26],
-    laidOut: [-1, 0.28],
-    oldMark: { size: [0.34, 0.06], offset: [0, 0.07], yaw: 0 },
+    cell: [-0.52, 0.35],
+    old: { size: [0.6, 0.03, 0.36], face: "ivory", today: [-0.28, 0.62, -20], mark: { size: [0.4, 0.07], at: [0, 0.09], face: "stone" } },
+    fresh: { size: [0.7, 0.03, 0.42], face: "ink", edge: "lemon" },
   },
   {
-    size: [0.42, 0.04, 0.8],
-    face: "ink",
-    today: [0.36, 0.3, 19],
-    laidOut: [-0.16, TOP_EDGE + 0.4],
-    oldMark: { size: [0.3, 0.3], offset: [0, -0.1], yaw: 45 },
+    cell: [0.56, TOP_EDGE + 0.56],
+    old: { size: [0.5, 0.05, 1], face: "stone", today: [0.56, 0.2, 14], mark: { size: [0.34, 0.34], at: [0, -0.12], face: "ivory" } },
+    fresh: { size: [0.56, 0.05, 1.12], face: "ink", edge: "lemon" },
   },
 ];
 
-const flat: Part[] = FLAT_ITEMS.flatMap(({ size, face, today, laidOut, oldMark }, i) => {
-  const y = resting(size[1]);
-  const surface = size[1] + GAP;
-  const yaw = (today[2] * Math.PI) / 180;
-  // The old mark rides on the item, so its offset turns with the item's yaw.
-  const markX = today[0] + oldMark.offset[0] * Math.cos(yaw) + oldMark.offset[1] * Math.sin(yaw);
-  const markZ = today[1] - oldMark.offset[0] * Math.sin(yaw) + oldMark.offset[1] * Math.cos(yaw);
-  const markY = resting(DETAIL[1], surface);
-  const detailX = laidOut[0] - size[0] / 2 + INSET + DETAIL[0] / 2;
-  const detailZ = laidOut[1] - size[2] / 2 + INSET + DETAIL[2] / 2;
+const DETAIL = [0.14, 0.008, 0.14] as const;
+const INSET = 0.08;
+/** A new piece appears this far above the old one, then settles as the old one goes. */
+const HOVER = 0.16;
+
+const gatherAt = (i: number) => 0.06 + i * 0.03;
+const swapAt = (i: number) => 0.42 + i * 0.09;
+
+/** The old piece and its mark slide into line, then shrink away. */
+function retire(i: number, { cell, old }: Piece): Part[] {
+  const y = resting(old.size[1]);
+  const piece = journey(
+    { p: [old.today[0], y, old.today[1]], r: [0, old.today[2], 0] },
+    [gatherAt(i), gatherAt(i) + 0.24, { p: [cell[0], y, cell[1]] }],
+    [swapAt(i), swapAt(i) + 0.07, { p: [cell[0], y, cell[1]], s: 0 }],
+  );
+  return [
+    { size: old.size, face: old.face, keys: piece },
+    {
+      size: [old.mark.size[0], DETAIL[1], old.mark.size[1]],
+      face: old.mark.face,
+      keys: riding(piece, old.mark.at, old.size[1] / 2 + resting(DETAIL[1])),
+    },
+  ];
+}
+
+const flat: Part[] = FLAT.flatMap((piece, i) => {
+  const { cell, fresh } = piece;
+  const y = resting(fresh.size[1]);
+  const settled = { p: [cell[0], y, cell[1]] } as const;
+  const detail = [
+    cell[0] - fresh.size[0] / 2 + INSET + DETAIL[0] / 2,
+    resting(DETAIL[1], topOf(fresh.size[1])),
+    cell[1] - fresh.size[2] / 2 + INSET + DETAIL[2] / 2,
+  ] as const;
 
   return [
+    ...retire(i, piece),
     {
-      size,
-      face,
-      keys: journey({ p: [today[0], y, today[1]], r: [0, today[2], 0] }, [0.3 + i * 0.04, 0.56 + i * 0.04, { p: [laidOut[0], y, laidOut[1]] }]),
+      ...fresh,
+      keys: appear({ p: [cell[0], y + HOVER, cell[1]] }, swapAt(i), swapAt(i) + 0.07, [swapAt(i) + 0.07, swapAt(i) + 0.13, settled]),
     },
-    {
-      size: [oldMark.size[0], DETAIL[1], oldMark.size[1]],
-      face: "stone",
-      keys: journey({ p: [markX, markY, markZ], r: [0, today[2] + oldMark.yaw, 0] }, [0.08 + i * 0.04, 0.24 + i * 0.04, { p: [markX, markY, markZ], r: [0, today[2] + oldMark.yaw, 0], s: 0 }]),
-    },
-    {
-      size: DETAIL,
-      face: "lemon",
-      keys: journey({ p: [detailX, markY, detailZ], s: 0 }, [0.7 + i * 0.05, 0.8 + i * 0.05, { p: [detailX, markY, detailZ] }]),
-    },
-  ] satisfies Part[];
+    { size: DETAIL, face: "lemon", keys: appear({ p: detail }, swapAt(i) + 0.13, swapAt(i) + 0.19) },
+  ];
 });
 
-const signDetail = signBoard.face(-SIGN[0] / 2 + INSET + DETAIL[0] / 2, SIGN[2] / 2 - INSET - DETAIL[2] / 2, DETAIL[1]);
+/** The sign is the one piece that stands. Its old version lies flat with the rest. */
+const SIGN = FLAT.length;
+const SIGN_X = 1.52;
+const NEW_SIGN = [1.16, 0.06, 0.8] as const;
+const board = leaningBoard(NEW_SIGN, 80, [SIGN_X, -0.2]);
+const hovering = [board.centre[0], board.centre[1] + HOVER, board.centre[2]] as const;
 
 const sign: Part[] = [
+  ...retire(SIGN, {
+    cell: [SIGN_X, 0.16],
+    old: { size: [1, 0.06, 0.66], face: "stone", today: [1.5, 0.2, -10], mark: { size: [0.5, 0.2], at: [0, 0], face: "ivory" } },
+    fresh: { size: NEW_SIGN, face: "ink", edge: "lemon" },
+  }),
   {
-    size: SIGN,
+    size: NEW_SIGN,
     face: "ink",
-    keys: journey({ p: [1.5, resting(SIGN[1]), 0.5], r: [0, 23, 0] }, [0.44, 0.7, { p: signBoard.centre, r: signBoard.rotation, lift: 0.24 }]),
-  },
-  {
-    size: [0.5, DETAIL[1], 0.2],
-    face: "stone",
-    keys: journey({ p: [1.5, resting(DETAIL[1], SIGN[1] + GAP), 0.5], r: [0, 23, 0] }, [0.24, 0.4, { p: [1.5, resting(DETAIL[1], SIGN[1] + GAP), 0.5], r: [0, 23, 0], s: 0 }]),
+    edge: "lemon",
+    keys: appear({ p: hovering, r: board.rotation }, swapAt(SIGN), swapAt(SIGN) + 0.07, [
+      swapAt(SIGN) + 0.07,
+      swapAt(SIGN) + 0.13,
+      { p: board.centre, r: board.rotation },
+    ]),
   },
   {
     size: DETAIL,
     face: "lemon",
-    keys: journey({ p: signDetail, r: signBoard.rotation, s: 0 }, [0.9, 0.98, { p: signDetail, r: signBoard.rotation }]),
+    keys: appear(
+      {
+        p: board.face(-NEW_SIGN[0] / 2 + INSET + DETAIL[0] / 2, NEW_SIGN[2] / 2 - INSET - DETAIL[2] / 2, DETAIL[1]),
+        r: board.rotation,
+      },
+      swapAt(SIGN) + 0.13,
+      swapAt(SIGN) + 0.19,
+    ),
   },
 ];
 

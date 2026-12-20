@@ -24,3 +24,14 @@ export function useFrameAspect() {
 
   return aspect;
 }
+
+type Measure = (box: DOMRect, viewportHeight: number) => number;
+
+/**
+ * How far the scene's own frame has scrolled, by `measure`. It is read from
+ * the page when asked, so a scene that reads it while drawing is never behind.
+ */
+export function useFrameProgress(measure: Measure) {
+  const host = useHost();
+  return () => measure(host.getBoundingClientRect(), window.innerHeight);
+}

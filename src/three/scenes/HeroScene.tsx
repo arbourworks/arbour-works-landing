@@ -1,23 +1,24 @@
-import { PerspectiveCamera } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { type Group, MathUtils, Vector3 } from "three";
-import { readProgress } from "@/lib/progress";
+import { progressThroughViewport } from "@/lib/scroll";
 import { Bench } from "../Bench";
-import { type Shot, towardsCamera } from "../camera";
-import { markPieceGeometry } from "../geometry";
-import { useFrameAspect } from "../host";
+import { cameraBasis, cameraPosition, type Shot } from "../camera";
+import { markPieceGeometries } from "../geometry";
+import { useFrameAspect, useFrameProgress } from "../host";
 import { MATERIAL } from "../materials";
+import { ShotCamera } from "../Rig";
 import { useFollow } from "../useFollow";
 
-const SHOT: Shot = { elevation: 56, azimuth: 10, fov: 22, margin: 1 };
+const SHOT: Shot = { elevation: 56, azimuth: 10, fov: 22 };
 const DISTANCE = 12;
+const EYE = cameraPosition(SHOT, new Vector3(), DISTANCE);
 const MARK_SIZE = 2;
 const THICKNESS = 0.03;
 /** The mark is cropped by the frame on purpose. This is how far it overshoots. */
 const OVERSHOOT = 1.08;
 /** The key stands behind and to the left, so the raised sheet shadows the channel. */
-const KEY_FROM = [-6, 7, -5] as const;
+const KEY_FROM = [-7, 6, -6] as const;
 
 /** How far the two sheets start pushed together along the mark's diagonal, and how far scrolling parts them. */
 const CLOSED = 0.2;
@@ -28,7 +29,7 @@ const UPPER_RISE = 0.14;
 /** The upper sheet lifts along its curved edge, like a page being turned back. */
 const UPPER_TILT = MathUtils.degToRad(4);
 
-const pieces = [markPieceGeometry(0, MARK_SIZE, THICKNESS), markPieceGeometry(1, MARK_SIZE, THICKNESS)];
+const pieces = markPieceGeometries(MARK_SIZE, THICKNESS);
 const lemon = [MATERIAL.lemon, MATERIAL.lemon];
 
 /**
@@ -37,11 +38,7 @@ const lemon = [MATERIAL.lemon, MATERIAL.lemon];
  */
 function coveredHalfSide(aspect: number) {
   const tanVertical = Math.tan(MathUtils.degToRad(SHOT.fov) / 2);
-  const back = towardsCamera(SHOT);
-  const azimuth = MathUtils.degToRad(SHOT.azimuth);
-  const right = new Vector3(Math.cos(azimuth), 0, -Math.sin(azimuth));
-  const up = new Vector3().crossVectors(back, right);
-  const eye = back.clone().multiplyScalar(DISTANCE);
+  const { back, right, up } = cameraBasis(SHOT);
 
   let reach = 0;
   for (const x of [-1, 1]) {
@@ -51,7 +48,7 @@ function coveredHalfSide(aspect: number) {
         .negate()
         .addScaledVector(right, x * tanVertical * aspect)
         .addScaledVector(up, y * tanVertical);
-      const hit = eye.clone().addScaledVector(ray, -eye.y / ray.y);
+      const hit = EYE.clone().addScaledVector(ray, -EYE.y / ray.y);
       reach = Math.max(reach, Math.abs(hit.x), Math.abs(hit.z));
     }
   }
@@ -65,11 +62,10 @@ function coveredHalfSide(aspect: number) {
 export function HeroScene() {
   const aspect = useFrameAspect();
   const scale = useMemo(() => (coveredHalfSide(aspect) * OVERSHOOT) / (MARK_SIZE / 2), [aspect]);
-  const eye = useMemo(() => towardsCamera(SHOT).multiplyScalar(DISTANCE), []);
 
   const upper = useRef<Group>(null);
   const lower = useRef<Group>(null);
-  const progress = useFollow(() => readProgress("hero"));
+  const progress = useFollow(useFrameProgress(progressThroughViewport));
 
   useFrame(() => {
     const open = progress();
@@ -80,15 +76,8 @@ export function HeroScene() {
 
   return (
     <>
-      <PerspectiveCamera
-        makeDefault
-        fov={SHOT.fov}
-        near={1}
-        far={60}
-        position={eye}
-        rotation={[-MathUtils.degToRad(SHOT.elevation), MathUtils.degToRad(SHOT.azimuth), 0, "YXZ"]}
-      />
-      <Bench shadow={0.6} keyFrom={KEY_FROM} />
+      <ShotCamera shot={SHOT} position={EYE} />
+      <Bench surface="page" keyFrom={KEY_FROM} />
       <group scale={scale}>
         <group ref={upper} rotation={[UPPER_TILT, 0, -UPPER_TILT]}>
           <mesh geometry={pieces[0]} material={lemon} castShadow receiveShadow />

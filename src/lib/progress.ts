@@ -1,11 +1,19 @@
+import type { ServiceId } from "@/content/services";
+
 /**
- * Scroll progress of each tracked part of the page, 0..1.
- * The page writes it once per scroll frame. The 3D scenes read it when they draw.
+ * How far each service block has scrolled, 0..1. The block on the page says
+ * how to measure itself, and the 3D bench measures when it draws, so the two
+ * are never a frame apart.
  */
-const tracks = new Map<string, number>();
+const readers = new Map<ServiceId, () => number>();
 
-export const writeProgress = (id: string, value: number) => {
-  tracks.set(id, value);
-};
+/** Registers how to read a service block's progress. Returns the function that removes it. */
+export function trackProgress(id: ServiceId, read: () => number) {
+  readers.set(id, read);
+  return () => {
+    readers.delete(id);
+  };
+}
 
-export const readProgress = (id: string) => tracks.get(id) ?? 0;
+/** A service block's progress now. 0 while the block is not on the page. */
+export const readProgress = (id: ServiceId) => readers.get(id)?.() ?? 0;

@@ -3,9 +3,8 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { MARK_PATH, MARK_UNITS } from "@/content/mark";
-import { progressThroughViewport } from "@/lib/scroll";
-import { useScrollProgress } from "@/lib/useScrollProgress";
 import type { SceneName } from "@/three/SceneView";
+import { Without3D } from "./Without3D";
 
 const SceneView = dynamic(() => import("@/three/SceneView"), { ssr: false });
 
@@ -18,19 +17,16 @@ type Props = {
 
 /**
  * The frame a 3D scene is shown in, seven by five unless `className` gives it
- * a height. It reports its trip through the viewport under the scene's name,
- * which is what the scene plays to. Until the scene has drawn, and for anyone
- * without WebGL, it holds a crop of the mark.
+ * a height. Until the scene has drawn, and for anyone whose browser cannot
+ * run it, the frame holds a crop of the mark.
  */
 export function Plate({ scene, surface, className = "" }: Props) {
   const [drawn, setDrawn] = useState(false);
-  const ref = useScrollProgress<HTMLDivElement>(scene, progressThroughViewport);
 
   return (
     <div
-      ref={ref}
       aria-hidden
-      className={`relative aspect-7/5 w-full overflow-hidden ${surface === "plate" ? "plate-ink text-lemon" : ""} ${className}`}
+      className={`relative aspect-7/5 w-full overflow-hidden ${surface === "plate" ? "bg-ink text-lemon" : ""} ${className}`}
     >
       {!drawn && (
         <svg
@@ -41,7 +37,9 @@ export function Plate({ scene, surface, className = "" }: Props) {
           <path d={MARK_PATH} fill="currentColor" />
         </svg>
       )}
-      <SceneView scene={scene} onDraw={() => setDrawn(true)} />
+      <Without3D>
+        <SceneView scene={scene} onDraw={() => setDrawn(true)} />
+      </Without3D>
     </div>
   );
 }

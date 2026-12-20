@@ -1,21 +1,18 @@
-import { Header } from "@/components/Header";
-import { Contact } from "@/components/sections/Contact";
+import type { Metadata } from "next";
 import { Hero } from "@/components/sections/Hero";
-import { Process } from "@/components/sections/Process";
+import { Invitation } from "@/components/sections/Invitation";
 import { Studio } from "@/components/sections/Studio";
 import { Work } from "@/components/sections/Work";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <>
-      <Header />
-      <main>
-        <Hero />
-        <Work />
-        <Process />
-        <Studio />
-        <Contact />
-      </main>
+      <Hero />
+      <Work />
+      <Studio />
+      <Invitation />
     </>
   );
 }

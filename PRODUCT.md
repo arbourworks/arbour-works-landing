@@ -43,10 +43,13 @@ Six services, in this order:
 
 Constraints:
 
-- No pricing anywhere on the page.
-- Contact is a form (name, email, message). It needs an email service connected before it can send.
+- Three pages: home (what the studio does, and briefly who it is), about, and contact.
+- No pricing or budget figures anywhere on the site.
+- Contact is an enquiry in five short steps: what they need, when, their part in the decision, the problem in their own words, then contact details. It ends with a Google Calendar booking embed when a booking link is configured, and a reply by email either way. It needs an email service connected before it can send.
+- The office is at 11 Wilson St, South Yarra VIC 3141.
 - No individual team member is named.
-- Every section carries a three-dimensional visual built with three.js. Models must not clip or z-fight, on desktop or mobile.
+- Every section carries a three-dimensional visual built with three.js. Models must not clip or z-fight, on desktop or mobile, and rendering must stay smooth.
+- The footer lists the studio's social profiles. Their links may be empty for now.
 
 ## Brand Commitments
 
@@ -58,6 +61,7 @@ Brand kit edition 1.1 (December 2026) is binding.
 - Type: Geist only. Regular 400 for headlines and reading, medium 500 for labels and buttons. Scale, tracking, grid and spacing come from the kit's tokens.
 - Imagery: materials carry the colour. A curve, fold or edge that echoes the gap in the mark, lit from the side so texture shows.
 - Interface motion: 180 ms fades, up to 4 px of travel, off under reduced motion.
+- Y Combinator is named with its own mark wherever the site refers to it. This is the one place a fourth colour appears.
 - Voice: upbeat, dry, human. Australian English. Short sentences, concrete nouns, the language of the client's job. No em dashes, no stacked exclamation marks, no sales jargon (the kit's copy checker lists the banned words). No fake urgency. Declining is as easy as accepting.
 
 ## Evidence on Hand

@@ -1,75 +1,122 @@
-import type { Part } from "../Diorama";
-import { GAP, journey, piled, pileTop, resting, SHEET } from "./kit";
+import type { Part } from "../model";
+import { appear, GAP, journey, piled, resting, SHEET, topOf } from "./kit";
 
 /**
  * AI and business process automation, shown as quoting.
- * Today: quote requests of every shape sit in one untidy pile.
- * With us: each passes the pricing and margin rules, waits at the approval
- * bar, and leaves as a standard quote once the bar lifts.
+ * Today: quote requests of every shape pile up beside the price list.
+ * With us: each request is drafted from the price list into the same quote,
+ * with its price marked in lemon, waits at the approval bar, and goes out
+ * once the bar lifts.
  */
 const REQUESTS = [
-  { size: [0.5, SHEET, 0.36], at: [-1.62, 0.04], yaw: -22 },
-  { size: [0.34, SHEET, 0.46], at: [-1.52, -0.06], yaw: 14 },
-  { size: [0.44, SHEET, 0.3], at: [-1.66, -0.02], yaw: 31 },
-  { size: [0.3, SHEET, 0.4], at: [-1.55, 0.08], yaw: -9 },
-  { size: [0.52, SHEET, 0.4], at: [-1.6, -0.08], yaw: 7 },
-  { size: [0.38, SHEET, 0.5], at: [-1.57, 0.02], yaw: -28 },
+  { size: [0.62, SHEET, 0.44], at: [-1.56, 0.36], yaw: -22 },
+  { size: [0.42, SHEET, 0.56], at: [-1.5, 0.26], yaw: 14 },
+  { size: [0.54, SHEET, 0.38], at: [-1.6, 0.3], yaw: 31 },
+  { size: [0.46, SHEET, 0.6], at: [-1.53, 0.37], yaw: -9 },
 ] as const;
-
-const QUOTE = [0.4, 0.5] as const;
-const WAITING_X = 0.6;
-const DONE_X = 1.86;
-const HOP = 0.2;
-
-const GATE_X = [-0.72, 0, 1.22];
-const POST = [0.07, 0.5, 0.07] as const;
-const POST_Z = 0.64;
-/** The two rule gates carry a fixed bar across the top of their posts. */
-const LINTEL = [0.07, 0.07, POST_Z * 2 + POST[2]] as const;
-const LINTEL_Y = resting(LINTEL[1], POST[1] + GAP);
-/** The approval bar slides between its posts: down is shut, up is open. */
-const BAR = [0.07, 0.07, POST_Z * 2 - POST[2] - GAP * 2] as const;
-const BAR_SHUT_Y = 0.2;
-const BAR_OPEN_Y = POST[1] - BAR[1] / 2;
-
 const last = REQUESTS.length - 1;
 
-const requests: Part[] = REQUESTS.map(({ size, at, yaw }, i) => {
-  // The top sheet leaves first and lands at the bottom of the next pile.
-  const turn = last - i;
-  const drafted = [0.08 + turn * 0.05, 0.3 + turn * 0.05] as const;
-  const approved = [0.72 + i * 0.03, 0.84 + i * 0.03] as const;
-  return {
+/** Every drafted quote is this size and carries two printed rows and a price. */
+const QUOTE = [0.5, 0.64] as const;
+const ROW = [0.36, 0.008, 0.07] as const;
+const PRICE = [0.2, 0.008, 0.07] as const;
+const PRINT = [
+  { size: ROW, face: "stone", offset: [-0.02, -0.17] },
+  { size: ROW, face: "stone", offset: [-0.02, -0.02] },
+  { size: PRICE, face: "lemon", offset: [0.1, 0.17] },
+] as const;
+/** Height one quote takes up in a stack, print included. */
+const QUOTE_PITCH = topOf(ROW[1], topOf(SHEET));
+
+const DRAFT = [-0.2, 0.3] as const;
+const SENT = [1.6, 0.3] as const;
+const HOP = 0.24;
+
+/** The top request leaves first, so it lands at the bottom of the drafts. */
+const draftedAt = (i: number) => 0.26 + (last - i) * 0.07;
+/** The top draft leaves first, so the sent stack ends in the order the requests arrived. */
+const sentAt = (i: number) => 0.8 + i * 0.045;
+const allSent = sentAt(last);
+
+const quotes: Part[] = REQUESTS.flatMap(({ size, at, yaw }, i) => {
+  const drafted = (last - i) * QUOTE_PITCH;
+  const sent = i * QUOTE_PITCH;
+  const toDraft = [draftedAt(i) - 0.18, draftedAt(i)] as const;
+  const toSent = [sentAt(i) - 0.14, sentAt(i)] as const;
+
+  const sheet: Part = {
     size,
     face: "ivory",
     keys: journey(
       { p: [at[0], piled(i), at[1]], r: [0, yaw, 0] },
-      [...drafted, { p: [WAITING_X, piled(turn), 0], r: [0, yaw / 6, 0], lift: HOP }],
-      [...approved, { p: [DONE_X, piled(i), 0], s: [QUOTE[0] / size[0], 1, QUOTE[1] / size[2]], lift: HOP }],
+      [...toDraft, { p: [DRAFT[0], resting(SHEET, drafted), DRAFT[1]], s: [QUOTE[0] / size[0], 1, QUOTE[1] / size[2]], lift: HOP }],
+      [...toSent, { p: [SENT[0], resting(SHEET, sent), SENT[1]], s: [QUOTE[0] / size[0], 1, QUOTE[1] / size[2]], lift: HOP }],
     ),
   };
+  const print: Part[] = PRINT.map(({ size: printSize, face, offset }, line) => {
+    const on = (stack: readonly [number, number], surface: number) =>
+      [stack[0] + offset[0], resting(printSize[1], topOf(SHEET, surface)), stack[1] + offset[1]] as const;
+    const printedAt = draftedAt(i) + line * 0.015;
+    return {
+      size: printSize,
+      face,
+      keys: appear({ p: on(DRAFT, drafted) }, printedAt, printedAt + 0.05, [...toSent, { p: on(SENT, sent), lift: HOP }]),
+    };
+  });
+  return [sheet, ...print];
 });
 
-const gates: Part[] = GATE_X.flatMap((x, gate) => {
-  const isApproval = gate === GATE_X.length - 1;
-  const posts: Part[] = [-POST_Z, POST_Z].map((z) => ({
-    size: POST,
+/** The price list the business already has, with a lemon lead to where quotes are drafted. */
+const PRICE_LIST = [0.86, 0.1, 0.6] as const;
+const PRICE_LIST_Z = -0.7;
+const priceList: Part[] = [
+  { size: PRICE_LIST, face: "stone", keys: journey({ p: [DRAFT[0], resting(PRICE_LIST[1]), PRICE_LIST_Z] }) },
+  ...[-0.17, 0, 0.17].map(
+    (z): Part => ({
+      size: [0.66, 0.008, 0.09],
+      face: "ivory",
+      keys: journey({ p: [DRAFT[0], resting(0.008, topOf(PRICE_LIST[1])), PRICE_LIST_Z + z] }),
+    }),
+  ),
+];
+
+const LEAD_FROM = PRICE_LIST_Z + PRICE_LIST[2] / 2 + GAP;
+const LEAD_TO = DRAFT[1] - QUOTE[1] / 2 - 0.03;
+const LEAD = [0.12, 0.02, LEAD_TO - LEAD_FROM] as const;
+const lead: Part = {
+  size: LEAD,
+  face: "lemon",
+  keys: journey({ p: [DRAFT[0], resting(LEAD[1]), LEAD_FROM], s: [1, 1, 0] }, [
+    0.1,
+    0.22,
+    { p: [DRAFT[0], resting(LEAD[1]), (LEAD_FROM + LEAD_TO) / 2] },
+  ]),
+};
+
+/** The approval bar slides between its posts: down is shut, up is open. */
+const GATE_X = 0.72;
+const POST = [0.08, 0.56, 0.08] as const;
+const POST_Z = 0.62;
+const BAR = [0.08, 0.08, POST_Z * 2 - POST[2] - GAP * 2] as const;
+const BAR_SHUT_Y = 0.2;
+const BAR_OPEN_Y = POST[1] - BAR[1] / 2;
+
+const gate: Part[] = [
+  ...[-POST_Z, POST_Z].map(
+    (z): Part => ({ size: POST, face: "stone", keys: journey({ p: [GATE_X, resting(POST[1]), DRAFT[1] + z] }) }),
+  ),
+  {
+    size: BAR,
     face: "stone",
-    keys: journey({ p: [x, resting(POST[1]), z] }),
-  }));
-  const bar: Part = isApproval
-    ? { size: BAR, face: "lemon", keys: journey({ p: [x, BAR_SHUT_Y, 0] }, [0.6, 0.7, { p: [x, BAR_OPEN_Y, 0] }]) }
-    : { size: LINTEL, face: "stone", keys: journey({ p: [x, LINTEL_Y, 0] }) };
-  return [...posts, bar];
-});
+    keys: journey({ p: [GATE_X, BAR_SHUT_Y, DRAFT[1]] }, [0.56, 0.64, { p: [GATE_X, BAR_OPEN_Y, DRAFT[1]] }]),
+  },
+];
 
-const TICK = [0.2, 0.02, 0.2] as const;
-const TICK_Y = resting(TICK[1], pileTop(REQUESTS.length));
-
+const TICK = [0.22, 0.02, 0.22] as const;
 const tick: Part = {
   size: TICK,
   face: "lemon",
-  keys: journey({ p: [DONE_X, TICK_Y, 0], s: 0 }, [0.95, 1, { p: [DONE_X, TICK_Y, 0] }]),
+  keys: appear({ p: [SENT[0], resting(TICK[1], REQUESTS.length * QUOTE_PITCH), SENT[1] - 0.05] }, allSent, 1),
 };
 
-export const quoting: Part[] = [...requests, ...gates, tick];
+export const quoting: Part[] = [...quotes, ...priceList, lead, ...gate, tick];

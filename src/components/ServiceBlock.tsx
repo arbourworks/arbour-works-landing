@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import type { Service } from "@/content/services";
-import { morphOf, progressPastLine, stepAt } from "@/lib/scroll";
-import { useScrollProgress } from "@/lib/useScrollProgress";
-
-const NOT_STARTED = -1;
+import { morphOf, stepAt } from "@/lib/scroll";
+import { useServiceProgress } from "@/lib/useServiceProgress";
 
 /**
  * One service: the job, an example of it today, what the studio builds, and
@@ -13,16 +11,16 @@ const NOT_STARTED = -1;
  * "With us" and lights each step as the model reaches it.
  */
 export function ServiceBlock({ service }: { service: Service }) {
-  const [step, setStep] = useState(NOT_STARTED);
-  const ref = useScrollProgress<HTMLElement>(service.id, progressPastLine, (progress, block) => {
+  const [step, setStep] = useState(() => stepAt(0, service.steps.length));
+  const ref = useServiceProgress<HTMLElement>(service.id, (progress, block) => {
     const morph = morphOf(progress);
     block.style.setProperty("--morph", String(morph));
-    setStep(morph > 0 ? stepAt(morph, service.steps.length) : NOT_STARTED);
+    setStep(stepAt(morph, service.steps.length));
   });
 
   return (
     <article ref={ref} className="flex min-h-[92svh] flex-col justify-center py-16 md:min-h-svh">
-      <h3 className="text-section">{service.title}</h3>
+      <h3 className="text-title">{service.title}</h3>
 
       <dl className="mt-8 grid gap-6">
         <div>

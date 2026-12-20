@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/content/site";
+import { ROUTE, SITE } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: SITE.url }];
+  return [ROUTE.home, ROUTE.about, ROUTE.contact].map((path) => ({ url: new URL(path, SITE.url).href }));
 }

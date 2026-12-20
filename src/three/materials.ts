@@ -1,4 +1,4 @@
-import { CanvasTexture, MeshStandardMaterial, RepeatWrapping } from "three";
+import { CanvasTexture, Color, MeshStandardMaterial, RepeatWrapping } from "three";
 
 /**
  * Brand colours, read from the CSS tokens in globals.css so the 3D scenes and
@@ -83,3 +83,15 @@ export const MATERIAL = {
 } as const;
 
 export type MaterialName = keyof typeof MATERIAL;
+
+/**
+ * The bench under a dark plate: ink card, lifted a fifth of the way to
+ * stone so the pool of the key light and the shadows in it can be seen.
+ */
+const BENCH_LIFT = 0.2;
+export const BENCH_MATERIAL = new MeshStandardMaterial({
+  color: new Color(brandColour("ink")).lerp(new Color(brandColour("muted")), BENCH_LIFT),
+  roughness: 1,
+  bumpMap: tooth,
+  bumpScale: 1.2,
+});

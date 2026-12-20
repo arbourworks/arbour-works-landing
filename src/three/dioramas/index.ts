@@ -1,19 +1,20 @@
-import { Box3 } from "three";
 import type { ServiceId } from "@/content/services";
+import { type Model, model } from "../model";
 import { brand } from "./brand";
 import { integration } from "./integration";
-import { BENCH_SHOT, type Model, model } from "./kit";
+import { BENCH_SHOT } from "./kit";
 import { orders } from "./orders";
 import { portal } from "./portal";
 import { quoting } from "./quoting";
 import { saas } from "./saas";
 
 export { cards } from "./cards";
-export { handover } from "./handover";
-export type { Model } from "./kit";
+export { enquiry } from "./enquiry";
+export { BENCH_SHOT } from "./kit";
 export { letter } from "./letter";
+export { process } from "./process";
 
-/** The model that plays beside each service. */
+/** The model that plays beside each service. Each is framed on its own, so each fills the plate. */
 export const SERVICE_MODELS: Record<ServiceId, Model> = {
   integration: model(integration, BENCH_SHOT),
   quoting: model(quoting, BENCH_SHOT),
@@ -22,13 +23,3 @@ export const SERVICE_MODELS: Record<ServiceId, Model> = {
   brand: model(brand, BENCH_SHOT),
   saas: model(saas, BENCH_SHOT),
 };
-
-/**
- * The service models share one bench and one camera, so that camera is
- * fitted to a box holding all six.
- */
-export const BENCH_ENVELOPE = Object.values(SERVICE_MODELS).reduce(
-  (all, { envelope }) => all.union(envelope),
-  new Box3(),
-);
-export { BENCH_SHOT };

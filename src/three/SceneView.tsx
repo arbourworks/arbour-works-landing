@@ -3,19 +3,20 @@
 import { View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef, useState } from "react";
-import { cards, handover, letter } from "./dioramas";
+import { cards, letter, process } from "./dioramas";
 import { HostContext } from "./host";
 import { HeroScene } from "./scenes/HeroScene";
-import { ModelScene } from "./scenes/ModelScene";
+import { EnquiryModel, ScrolledModel } from "./scenes/ModelScene";
 import { WorkScene } from "./scenes/WorkScene";
 
 /** Every scene on the page, by the name its plate asks for it with. */
 const SCENES = {
   hero: () => <HeroScene />,
   work: () => <WorkScene />,
-  process: () => <ModelScene model={handover} track="process" shadow={0.55} />,
-  studio: () => <ModelScene model={cards} track="studio" shadow={0.22} />,
-  contact: () => <ModelScene model={letter} track="contact" shadow={0.55} />,
+  process: () => <ScrolledModel model={process} surface="ink" />,
+  studio: () => <ScrolledModel model={cards} surface="page" />,
+  invitation: () => <ScrolledModel model={letter} surface="page" />,
+  enquiry: () => <EnquiryModel />,
 } satisfies Record<string, () => ReactNode>;
 
 export type SceneName = keyof typeof SCENES;

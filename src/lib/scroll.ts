@@ -1,6 +1,6 @@
 /**
  * Scroll maths shared by the page and the 3D scenes.
- * Everything here is pure so the two sides cannot drift apart.
+ * Everything here is pure, so the two sides cannot drift apart.
  */
 
 export const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -15,46 +15,56 @@ export const smoothstep = (value: number, start: number, end: number) => {
 };
 
 type Box = Pick<DOMRect, "top" | "height">;
-
-/**
- * Fraction of the viewport height, from the top, where reading happens.
- * A block starts playing when its top crosses this line.
- */
-const READ_LINE = 0.66;
-
-/** 0 when the box's top reaches the read line, 1 when its bottom does. */
-export const progressPastLine = (box: Box, viewportHeight: number) =>
-  clamp01((viewportHeight * READ_LINE - box.top) / box.height);
+export type Viewport = { width: number; height: number };
 
 /** 0 when the box enters the bottom of the viewport, 1 when it has left the top. */
 export const progressThroughViewport = (box: Box, viewportHeight: number) =>
   clamp01((viewportHeight - box.top) / (viewportHeight + box.height));
 
 /**
- * The part of a service block's scroll during which its model moves from
- * "today" to "with us". Before it the model rests, after it the bench pans on.
+ * How many of its own heights a box has risen into the viewport: 0 as its top
+ * enters, 1 once it is wholly in view, more as it climbs. It reaches past 1
+ * even for a box near the end of the page, which can never reach the top.
  */
-const MORPH_START = 0.14;
-const MORPH_END = 0.74;
-const PAN_START = 0.86;
+export const heightsIntoViewport = (box: Box, viewportHeight: number) =>
+  (viewportHeight - box.top) / box.height;
 
-export const morphOf = (blockProgress: number) =>
-  remap(blockProgress, MORPH_START, MORPH_END);
+/** The brand kit's mobile breakpoint. Below it the model is pinned above the text, not beside it. */
+const NARROW_BELOW = 768;
+/** How far down the viewport the eye reads. Lower on a narrow screen, where the pinned model takes the top. */
+const READ_LINE = { narrow: 0.7, wide: 0.5 };
 
-/**
- * Position of the bench, in models, for the summed progress of all blocks.
- * It rests on a whole number while a model plays, then slides to the next.
- */
-export const benchPosition = (summedProgress: number, modelCount: number) => {
-  const index = Math.min(Math.floor(summedProgress), modelCount - 1);
-  const within = summedProgress - index;
-  return Math.min(index + smoothstep(within, PAN_START, 1), modelCount - 1);
+/** A service block's progress: 0 when its top reaches the reading line, 1 when its bottom does. */
+export const progressPastReadLine = (box: Box, viewport: Viewport) => {
+  const line = viewport.width < NARROW_BELOW ? READ_LINE.narrow : READ_LINE.wide;
+  return clamp01((viewport.height * line - box.top) / box.height);
 };
 
-/** Index of the step a model is on, for `stepCount` steps. */
-export const stepAt = (morph: number, stepCount: number) =>
-  Math.min(Math.floor(morph * stepCount), stepCount - 1);
+/**
+ * What a service block's progress drives, in order. As the block arrives the
+ * bench slides its model in. The model rests in its "today" state while the
+ * example is read, plays while the steps are read, then rests finished.
+ */
+const ARRIVED = 0.15;
+const PLAY_FROM = 0.42;
+const PLAY_TO = 0.9;
 
-/** Snap a morph value to its step. Used when motion is reduced. */
-export const snapToStep = (morph: number, stepCount: number) =>
-  Math.round(morph * stepCount) / stepCount;
+/** The moment of a model's story, 0 (today) to 1 (with us), for its block's progress. */
+export const morphOf = (blockProgress: number) => remap(blockProgress, PLAY_FROM, PLAY_TO);
+
+/**
+ * Position of the bench, in models, for the progress of every block in order.
+ * Each block after the first slides the bench on by one as it arrives.
+ */
+export const benchPosition = (blockProgress: readonly number[]) =>
+  blockProgress.slice(1).reduce((position, progress) => position + smoothstep(progress, 0, ARRIVED), 0);
+
+/** Index of the step a model is on, or -1 before it has started. */
+export const stepAt = (morph: number, stepCount: number) =>
+  morph > 0 ? Math.min(Math.floor(morph * stepCount), stepCount - 1) : -1;
+
+/**
+ * The moment a model holds while it is on a step: the end of that step.
+ * Used when motion is reduced, so the model jumps from step to step.
+ */
+export const snapToStep = (morph: number, stepCount: number) => (stepAt(morph, stepCount) + 1) / stepCount;

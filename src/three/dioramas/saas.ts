@@ -1,5 +1,5 @@
-import type { Part } from "../Diorama";
-import { GAP, journey, resting, SHEET } from "./kit";
+import type { Part } from "../model";
+import { appear, journey, resting, riding, SHEET, topOf } from "./kit";
 
 /**
  * End-to-end SaaS development.
@@ -7,19 +7,22 @@ import { GAP, journey, resting, SHEET } from "./kit";
  * With us: the data and the logic are built under it, the sketch becomes
  * the interface on top, and it ships.
  */
-const SKETCH = [1.2, SHEET, 0.86] as const;
-const SKETCH_AT = [-1.3, 0.25] as const;
+const SKETCH = [1.3, SHEET, 0.92] as const;
+const SKETCH_AT = [-1, 0.24] as const;
 const SKETCH_YAW = -8;
 
-const STACK_X = 0.72;
-const DATA = [1.5, 0.1, 1.06] as const;
-const LOGIC = [1.4, 0.08, 0.96] as const;
+const STACK_X = 0.66;
+const DATA = [1.62, 0.12, 1.14] as const;
+const LOGIC = [1.5, 0.09, 1.04] as const;
 /** Air between the layers while they hang apart, before they close up. */
 const APART = 0.16;
 
-const dataTop = DATA[1] + GAP;
-const logicTop = dataTop + LOGIC[1] + GAP;
-const sketchTop = logicTop + SHEET + GAP;
+const RULE = [1.1, 0.006, 0.05] as const;
+const dataTop = topOf(DATA[1]);
+const logicTop = topOf(LOGIC[1], dataTop);
+const rulesTop = topOf(RULE[1], logicTop);
+/** The sketch lifts clear of everything before it crosses to the stack. */
+const CLEAR = 0.62;
 
 /** A layer grows out of the sketch, hangs above its place, then settles. */
 const layer = (size: readonly [number, number, number], surface: number, apart: number, start: number) =>
@@ -31,40 +34,44 @@ const layer = (size: readonly [number, number, number], surface: number, apart: 
 
 const data: Part = { size: DATA, face: "ink", edge: "lemon", keys: layer(DATA, 0, 0, 0.1) };
 const logic: Part = { size: LOGIC, face: "stone", keys: layer(LOGIC, dataTop, APART, 0.24) };
+/** Rows on the logic layer, so it reads as rules and not a blank slab. */
+const rules: Part[] = [-0.3, 0, 0.3].map((z) => ({
+  size: RULE,
+  face: "ink",
+  keys: riding(logic.keys, [0, z], LOGIC[1] / 2 + resting(RULE[1])),
+}));
 
-/** The sketch and its three pencil strokes travel together onto the stack. */
+const sketch: Part = {
+  size: SKETCH,
+  face: "ivory",
+  keys: journey(
+    { p: [SKETCH_AT[0], resting(SHEET), SKETCH_AT[1]], r: [0, SKETCH_YAW, 0] },
+    [0.42, 0.52, { p: [SKETCH_AT[0], CLEAR, SKETCH_AT[1]], r: [0, SKETCH_YAW, 0] }],
+    [0.52, 0.72, { p: [STACK_X, CLEAR, 0] }],
+    [0.78, 0.9, { p: [STACK_X, resting(SHEET, rulesTop), 0] }],
+  ),
+};
+
+/** The pencil strokes of the sketch, which travel with it and end up as the interface. */
 const STROKES = [
-  { size: [0.86, 0.008, 0.09], offset: [-0.08, -0.24] },
-  { size: [0.5, 0.008, 0.3], offset: [-0.26, 0.08] },
-  { size: [0.4, 0.008, 0.09], offset: [0.26, -0.02] },
+  { size: [0.92, 0.008, 0.09], offset: [-0.1, -0.27] },
+  { size: [0.52, 0.008, 0.34], offset: [-0.3, 0.06] },
+  { size: [0.44, 0.008, 0.09], offset: [0.28, -0.06] },
+  { size: [0.44, 0.008, 0.09], offset: [0.28, 0.1] },
 ] as const;
+const onSketch = SHEET / 2 + resting(0.008);
 
-const yaw = (SKETCH_YAW * Math.PI) / 180;
-const onSketch = (offset: readonly [number, number], centre: readonly [number, number], turned: number) =>
-  [
-    centre[0] + offset[0] * Math.cos(turned) + offset[1] * Math.sin(turned),
-    centre[1] - offset[0] * Math.sin(turned) + offset[1] * Math.cos(turned),
-  ] as const;
-
-const sketchParts: Part[] = [{ size: SKETCH, offset: [0, 0] as const, face: "ivory" as const, raise: 0 }, ...STROKES.map((stroke) => ({ ...stroke, face: "stone" as const, raise: SHEET + GAP }))].map(
-  ({ size, offset, face, raise }) => {
-    const [fromX, fromZ] = onSketch(offset, SKETCH_AT, yaw);
-    const [toX, toZ] = onSketch(offset, [STACK_X, 0], 0);
-    const height = (surface: number) => resting(size[1], surface + raise);
-    return {
-      size,
-      face,
-      keys: journey(
-        { p: [fromX, height(0), fromZ], r: [0, SKETCH_YAW, 0] },
-        [0.42, 0.7, { p: [toX, height(logicTop) + APART * 2, toZ], lift: 0.32 }],
-        [0.78, 0.9, { p: [toX, height(logicTop), toZ] }],
-      ),
-    };
-  },
-);
+const strokes: Part[] = STROKES.map(({ size, offset }) => ({
+  size,
+  face: "stone",
+  keys: riding(sketch.keys, offset, onSketch),
+}));
 
 const SHIP = [0.3, 0.02, 0.16] as const;
-const SHIP_AT = [STACK_X + 0.3, resting(SHIP[1], sketchTop), 0.26] as const;
-const ship: Part = { size: SHIP, face: "lemon", keys: journey({ p: SHIP_AT, s: 0 }, [0.92, 1, { p: SHIP_AT }]) };
+const ship: Part = {
+  size: SHIP,
+  face: "lemon",
+  keys: appear({ p: [STACK_X + 0.35, resting(SHIP[1], topOf(SHEET, rulesTop)), 0.28] }, 0.92, 1),
+};
 
-export const saas: Part[] = [data, logic, ...sketchParts, ship];
+export const saas: Part[] = [data, logic, ...rules, sketch, ...strokes, ship];
