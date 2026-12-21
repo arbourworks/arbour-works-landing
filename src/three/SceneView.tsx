@@ -91,7 +91,7 @@ function DrawnOnPlate({ plate }: OnPlate) {
     if (!picture || state.gl.getContext().isContextLost()) return;
 
     drawOnPlate(state, plate, picture, box);
-    // Hide the poster in the same paint as the first picture, including on transparent scenes.
+    // Only hand over from the still once the canvas holds a complete picture.
     if (!drawn) plate.setAttribute("data-ready", "");
   }, AFTER_POSING);
 

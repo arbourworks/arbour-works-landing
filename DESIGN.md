@@ -254,8 +254,8 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 
 ### Plate
 - The frame a 3D scene is drawn in. Hidden from assistive technology.
-- Until the scene has drawn, or if WebGL cannot run, it holds a crop of the mark: lemon on a dark plate, ink or lemon when drawn on the page.
-- Each plate holds a canvas of its own, so its picture scrolls with the page and passes under the header like any other content. One WebGL canvas, never shown, draws every scene and copies it into its plate. Each poster disappears in the same paint as its first picture. Offscreen plates keep that picture until they return. The canvases ignore the pointer.
+- Each plate starts with a still of its own scene. The hero still matches the shape of its frame and fades out over 180 ms when the first frame is ready. Other plates and visitors who prefer reduced motion switch immediately. The still stays if WebGL cannot run.
+- Each plate holds a canvas of its own, so its picture scrolls with the page and passes under the header like any other content. One WebGL canvas, never shown, draws every scene and copies it into its plate. Offscreen plates keep their last picture until they return. The canvases ignore the pointer.
 
 ### Service block
 - A title, then two labelled paragraphs: "Today, for example" and "With us". The second opens with the service name in medium weight.

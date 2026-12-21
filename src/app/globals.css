@@ -115,6 +115,40 @@
   }
 }
 
+/* Home and About crop the mark differently. Match the frame, including on tall screens. */
+.hero-still {
+  background-image: url("/scenes/hero-portrait.webp");
+
+  @container (aspect-ratio >= 9/10) {
+    background-image: url("/scenes/hero-square.webp");
+  }
+
+  @container (aspect-ratio >= 7/5) {
+    background-image: url("/scenes/hero-tablet.webp");
+  }
+
+  @container (aspect-ratio >= 9/5) {
+    background-image: url("/scenes/hero.webp");
+  }
+
+  /* Short screens show less of the hero at the top of the page, so the sheets start closer together. */
+  @container (aspect-ratio >= 9/5) and (height < 480px) {
+    background-image: url("/scenes/hero-compact.webp");
+  }
+
+  @container (aspect-ratio >= 12/5) {
+    background-image: url("/scenes/hero-laptop.webp");
+  }
+
+  @container (aspect-ratio >= 11/4) {
+    background-image: url("/scenes/hero-wide.webp");
+  }
+
+  @container (aspect-ratio >= 13/4) {
+    background-image: url("/scenes/hero-panoramic.webp");
+  }
+}
+
 /* Type roles. Sizes and tracking are the kit's. */
 @utility text-display {
   font: 400 var(--aw-display) / var(--aw-display-lh) var(--font-sans);

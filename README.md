@@ -111,6 +111,8 @@ Every page shares one WebGL canvas, and so one graphics context (`src/three/Stag
 
 The picture is in the plate so that the browser moves it. A browser scrolls the page without waiting for the page's code. One WebGL canvas fixed over the screen, with each scene drawn where its plate is, looks the same at rest. But by the time a drawn frame reaches the screen the page has moved on, so every scene trails its plate for as long as the page scrolls. A canvas inside the plate scrolls with the rest of the page. A scene's pose can still be a frame behind the scroll, which nobody can see. Its picture cannot be out of place, because the browser places it.
 
+Each plate starts with a still in `public/scenes`. To refresh a still after changing a scene, open the page at the top and save the plate canvas as WebP with `canvas.toDataURL("image/webp", 0.76)`. Use the scene name for the filename. The hero has several crops for the frame sizes in `globals.css`.
+
 A frame is drawn only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up. Every plate gets a first picture before its poster disappears. Only plates on screen are redrawn. A fast scroll can reveal a cached picture even before the next frame runs. The WebGL canvas starts at one pixel and grows to the largest plate it has drawn. If the browser loses the graphics context, each plate keeps its last picture until the context comes back.
 
 A plate's scene is written in the page's React tree and rendered in the canvas's. `src/three/tunnel.ts` carries it across.
