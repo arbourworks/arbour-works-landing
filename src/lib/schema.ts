@@ -33,6 +33,8 @@ export const STUDIO_GRAPH = {
       "@type": "LocalBusiness",
       "@id": STUDIO_ID,
       name: SITE.name,
+      legalName: SITE.legalName,
+      taxID: SITE.abn.replaceAll(" ", ""),
       description: SITE.description,
       url: HOME,
       logo: LOGO,

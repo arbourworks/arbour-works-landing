@@ -5,6 +5,8 @@ const ADDRESS_LINES = [ADDRESS.street, `${ADDRESS.locality} ${ADDRESS.region} ${
 /** Facts about the studio. Wording follows the brand kit, edition 1.1. */
 export const SITE = {
   name: "Arbour Works",
+  legalName: "Arbour Group Pty Ltd",
+  abn: "81 701 728 234",
   /** The language the site is written in, as a BCP 47 tag. */
   language: "en-AU",
   descriptor: "An independent design and software studio",

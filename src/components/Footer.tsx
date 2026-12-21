@@ -22,6 +22,10 @@ export function Footer() {
         <div className="col-span-full md:col-span-5">
           <Logo tone="reverse" className="h-auto w-[140px] md:w-[168px]" />
           <p className="mt-6 max-w-[28ch] text-ivory/80">{SITE.descriptor}.</p>
+          <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-label text-ivory/60">
+            <span>{SITE.legalName}</span>
+            <span className="whitespace-nowrap">ABN {SITE.abn}</span>
+          </p>
         </div>
 
         <div className={RIGHT}>
