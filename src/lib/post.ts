@@ -8,7 +8,7 @@ export type PostFacts = {
   description: string;
   /** The day it was first published, as YYYY-MM-DD. */
   published: string;
-  /** The day it last changed in substance, as YYYY-MM-DD. */
+  /** The day it last changed in substance, as YYYY-MM-DD. A later day than `published`. */
   updated?: string;
   /** The service it explains. Its plate is drawn with the post. */
   service?: ServiceId;
@@ -63,7 +63,12 @@ export function checkPost(path: string, post: unknown): PostFacts {
       fail(`post.${name} should be ${want}.`);
     }
   }
-  return facts as PostFacts;
+  const checked = facts as PostFacts;
+  // Both are YYYY-MM-DD by now, so they compare as text.
+  if (checked.updated !== undefined && checked.updated <= checked.published) {
+    fail("post.updated should be after post.published.");
+  }
+  return checked;
 }
 
 /** A comfortable reading pace on a screen. */

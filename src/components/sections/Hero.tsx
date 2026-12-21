@@ -10,10 +10,7 @@ export function Hero() {
         Which bit of the job still involves copying and pasting?
       </h1>
       <div className="col-span-full mt-8 md:col-span-4 md:mt-0 md:self-end">
-        <p className="text-intro md:text-body">
-          We’ll start there. {SITE.name} is an independent design and software studio in Melbourne. We connect the
-          tools you already use, automate the paperwork between them, and build what’s missing.
-        </p>
+        <p className="text-intro md:text-body">We’ll start there. {SITE.description}</p>
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Link href={ROUTE.contact} className="action link-arrow">
             {INVITATION} <Arrow />

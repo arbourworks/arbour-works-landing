@@ -44,6 +44,8 @@
   --aw-duration: 180ms;
   --aw-travel: 4px;
   --aw-header: 88px;
+  /* The most height a pinned plate may take: the view under the header, less 24 px above and below. */
+  --aw-pinned-room: calc(100svh - var(--aw-header) - 48px);
 }
 
 @media (max-width: 767px) {
@@ -173,7 +175,12 @@
 }
 
 @utility max-h-pinned {
-  max-height: calc(100svh - var(--aw-header) - 48px);
+  max-height: var(--aw-pinned-room);
+}
+
+/* Room for a phone's pinned seven-by-five plate above a block, at the plate's height as max-h-pinned caps it. */
+@utility scroll-mt-pinned-plate {
+  scroll-margin-top: calc(min((100vw - 2 * var(--aw-margin)) * 5 / 7, var(--aw-pinned-room)) + 1rem);
 }
 
 /* Pads a one-line label link out to a 44 px target, and takes the padding back so nothing around it moves. */

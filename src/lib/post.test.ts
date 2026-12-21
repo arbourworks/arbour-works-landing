@@ -35,10 +35,17 @@ describe("checkPost", () => {
   it("rejects empty text, a date that is not a real day, and a service that does not exist", () => {
     expect(() => checkPost("a.mdx", { ...facts, title: " " })).toThrow("post.title should be text.");
     expect(() => checkPost("a.mdx", { ...facts, published: "21/12/2026" })).toThrow("post.published should be");
-    expect(() => checkPost("a.mdx", { ...facts, updated: "2026-02-30" })).toThrow("post.updated should be");
+    expect(() => checkPost("a.mdx", { ...facts, updated: "2027-02-30" })).toThrow("post.updated should be");
     expect(() => checkPost("a.mdx", { ...facts, service: "plumbing" })).toThrow(
       "post.service should be one of integration, quoting, portal, orders, brand, saas.",
     );
+  });
+
+  it("rejects an updated day on or before the published day", () => {
+    expect(() => checkPost("a.mdx", { ...facts, updated: "2026-01-04" })).toThrow(
+      "a.mdx: post.updated should be after post.published.",
+    );
+    expect(() => checkPost("a.mdx", { ...facts, updated: facts.published })).toThrow("post.updated should be after");
   });
 
   it("rejects a description search results would cut short or leave half empty", () => {

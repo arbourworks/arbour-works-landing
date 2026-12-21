@@ -5,11 +5,13 @@ import { SERVICES } from "@/content/services";
 import { absolute, isSearchDescription, postTitle } from "./metadata";
 import { STUDIO_GRAPH } from "./schema";
 
-// The real posts are MDX files, which only the build can read. Two stand in for them.
+// The real posts are MDX files, which only the build can read. Three stand in for them.
 vi.mock("./blog", () => ({
   POSTS: [
-    { path: "/blog/newer", modified: "2027-02-03" },
-    { path: "/blog/older", modified: "2026-12-21" },
+    // Newest published first. The middle one changed last, so the blog's date is neither the first's nor the last's.
+    { path: "/blog/newer", modified: "2026-12-21" },
+    { path: "/blog/older", modified: "2027-02-03" },
+    { path: "/blog/oldest", modified: "2026-11-30" },
   ],
 }));
 
@@ -55,8 +57,9 @@ describe("the sitemap", () => {
       page("/about"),
       page("/contact"),
       page("/blog", "2027-02-03"),
-      page("/blog/newer", "2027-02-03"),
-      page("/blog/older", "2026-12-21"),
+      page("/blog/newer", "2026-12-21"),
+      page("/blog/older", "2027-02-03"),
+      page("/blog/oldest", "2026-11-30"),
       page("/privacy", META.privacy.updated),
       page("/terms", META.terms.updated),
     ]);

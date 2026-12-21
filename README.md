@@ -80,10 +80,10 @@ The first paragraph. Write the rest in markdown, with `##` for headings. The tit
 | `title` | The heading, the browser tab, the share card and the title in search results. Search results add " / Arbour Works" if the whole still fits in 60 characters |
 | `description` | The introduction under the heading, and the summary in search results, the blog list and the feed. 140 to 160 characters, so search results show it whole |
 | `published` | The day it went live, as YYYY-MM-DD. Posts are listed newest first, and posts from the same day in the order of their services |
-| `updated` | Optional. The day it last changed in substance, as YYYY-MM-DD. Search engines are told it changed |
+| `updated` | Optional. The day it last changed in substance, as YYYY-MM-DD, after `published`. Search engines are told it changed |
 | `service` | Optional. One of `integration`, `quoting`, `portal`, `orders`, `brand` or `saas`. The post shows that service's model |
 
-Reading time is worked out from the word count. A missing or misspelt field, or a description of the wrong length, stops the build with a message naming the file and the field. Run `make check` and `make build` before publishing.
+Reading time is worked out from the word count. A missing or misspelt field, a description of the wrong length, or an `updated` day not after `published` stops the build with a message naming the file and the field. Run `make check` and `make build` before publishing.
 
 Each post gets its own share card, structured data and a place in the sitemap, the feed and `/llms.txt`. It ends with a link to its service on the home page and links to three other posts. To point a reader to another post in the text, link to its address, for example `[order entry automation](/blog/manual-labour-automation)`.
 
