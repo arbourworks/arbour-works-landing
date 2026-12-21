@@ -29,9 +29,11 @@ import { Booking } from "./Booking";
 import { headingOf, StepBody } from "./steps";
 
 /**
- * One enquiry after another. The page stays mounted while the visitor is
- * elsewhere on the site, so a sent enquiry is cleared as they leave and they
- * come back to an empty form. One that is half filled in is kept.
+ * One enquiry after another. Next keeps the last three pages mounted and
+ * hides the ones the visitor has left, so a sent enquiry is cleared as they
+ * leave and they come back to an empty form. One that is half filled in is
+ * kept: on the step they left, or, once the page has dropped out of those
+ * three and mounts afresh, restored from the saved draft.
  */
 export function EnquiryFunnel() {
   const [round, startAfresh] = useReducer((count: number) => count + 1, 0);

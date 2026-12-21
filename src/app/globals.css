@@ -167,6 +167,15 @@
   max-width: 47.5rem;
 }
 
+/* A pinned plate sticks 24 px under the header, and is never too tall to leave 24 px clear above and below it. */
+@utility top-pinned {
+  top: calc(var(--aw-header) + 24px);
+}
+
+@utility max-h-pinned {
+  max-height: calc(100svh - var(--aw-header) - 48px);
+}
+
 /* Pads a one-line label link out to a 44 px target, and takes the padding back so nothing around it moves. */
 @utility hit-area {
   margin-block: -12px;

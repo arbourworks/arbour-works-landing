@@ -2,13 +2,13 @@ import { SERVICES, type ServiceId, serviceHref } from "@/content/services";
 import { BLOG, ELSEWHERE, ROUTE, SITE } from "@/content/site";
 import type { Post } from "./blog";
 import { absolute } from "./metadata";
-import { serviceOf } from "./post";
 
 /**
  * The site as schema.org structured data, built from the same facts as the
  * pages so the two cannot disagree. Things refer to each other by `@id`.
- * Google does not join `@id`s across pages, so anything that names the studio
- * gives its name and address too.
+ * Google does not join `@id`s across pages, so STUDIO_GRAPH, with the studio's
+ * address, is on every page, and STUDIO repeats the studio's name and url so
+ * each page's things stand alone.
  */
 
 const HOME = absolute(ROUTE.home);
@@ -94,7 +94,6 @@ export const studioPage = (
 
 /** A post, on its own page and in the blog's list. */
 export function blogPosting(post: Post) {
-  const service = serviceOf(post);
   return {
     "@type": "BlogPosting",
     "@id": absolute(`${post.path}#article`),
@@ -108,7 +107,7 @@ export function blogPosting(post: Post) {
     inLanguage: SITE.language,
     author: STUDIO,
     publisher: { ...STUDIO, logo: LOGO },
-    ...(service ? { about: { "@type": "Service", "@id": serviceId(service.id), name: service.name } } : {}),
+    ...(post.service ? { about: { "@type": "Service", "@id": serviceId(post.service.id), name: post.service.name } } : {}),
     isPartOf: BLOG_IN_BRIEF,
   };
 }

@@ -3,7 +3,7 @@ import { Arrow } from "../Arrow";
 import { Plate } from "../Plate";
 
 /** The address as a Google Maps search, so the map opens on the office. */
-const GOOGLE_MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.addressLines.join(", "))}`;
+const GOOGLE_MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.addressLine)}`;
 
 /** Where the studio is: the address, how to get there, and the neighbourhood as a model. */
 export function Location() {

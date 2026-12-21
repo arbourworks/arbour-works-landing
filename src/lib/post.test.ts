@@ -21,14 +21,14 @@ describe("checkPost", () => {
   });
 
   it("names the file and the field that is missing", () => {
-    expect(() => checkPost("orders.mdx", { ...facts, published: undefined })).toThrow(
-      "src/content/blog/orders.mdx: post.published is missing. It should be a date written YYYY-MM-DD.",
+    expect(() => checkPost("posts/orders.mdx", { ...facts, published: undefined })).toThrow(
+      "posts/orders.mdx: post.published is missing. It should be a date written YYYY-MM-DD.",
     );
   });
 
   it("names a misspelt field", () => {
-    expect(() => checkPost("orders.mdx", { ...facts, updatd: "2027-01-04" })).toThrow(
-      "src/content/blog/orders.mdx: post.updatd is not a field.",
+    expect(() => checkPost("posts/orders.mdx", { ...facts, updatd: "2027-01-04" })).toThrow(
+      "posts/orders.mdx: post.updatd is not a field.",
     );
   });
 
@@ -49,7 +49,7 @@ describe("checkPost", () => {
   });
 
   it("asks for the export when the file has none", () => {
-    expect(() => checkPost("a.mdx", undefined)).toThrow("src/content/blog/a.mdx: start the file with export const post");
+    expect(() => checkPost("posts/a.mdx", undefined)).toThrow("posts/a.mdx: start the file with export const post");
   });
 });
 

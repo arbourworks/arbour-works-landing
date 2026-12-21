@@ -1,4 +1,4 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/Arrow";
@@ -9,8 +9,7 @@ import { Invitation } from "@/components/sections/Invitation";
 import { serviceHref } from "@/content/services";
 import { BLOG, ROUTE, SITE } from "@/content/site";
 import { findPost, otherPosts, postParams } from "@/lib/blog";
-import { pageMetadata, postTitle } from "@/lib/metadata";
-import { serviceOf } from "@/lib/post";
+import { pageMetadata, postTitle, SITE_OPEN_GRAPH } from "@/lib/metadata";
 import { blogPosting, breadcrumbs } from "@/lib/schema";
 import { Byline } from "../Byline";
 
@@ -23,24 +22,20 @@ async function postFor({ params }: PageProps<"/blog/[slug]">) {
   return findPost((await params).slug) ?? notFound();
 }
 
-export async function generateMetadata(props: PageProps<"/blog/[slug]">, parent: ResolvingMetadata): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = await postFor(props);
-  // An article's Open Graph replaces the site's, so it carries over the site's name and locale. Its share card is
-  // the opengraph-image beside this page.
-  const { siteName, locale } = (await parent).openGraph ?? {};
+  // Its share card is the opengraph-image beside this page. Open Graph takes the description from the page's own.
   return {
     ...pageMetadata({ title: postTitle(post.title), description: post.description, path: post.path }),
     openGraph: {
-      siteName,
-      locale,
+      ...SITE_OPEN_GRAPH,
       type: "article",
       title: post.title,
-      description: post.description,
       url: post.path,
       publishedTime: post.published,
       modifiedTime: post.modified,
       authors: [BLOG.author],
-      section: serviceOf(post)?.name,
+      section: post.service?.name,
     },
   };
 }
@@ -51,7 +46,6 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">, parent:
  */
 export default async function BlogPost(props: PageProps<"/blog/[slug]">) {
   const post = await postFor(props);
-  const service = serviceOf(post);
   // The visible trail stops at the blog: the title follows it.
   const trail = [
     { name: "Home", path: ROUTE.home },
@@ -88,19 +82,16 @@ export default async function BlogPost(props: PageProps<"/blog/[slug]">) {
           // From 1024 px the track runs beside the title and the text, and the plate sticks under the header for the
           // length of it, never taller than the space there. Below that the plate sits in the flow and fills its track.
           <PlateTrack className="reading-column mt-12 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mt-0">
-            <Plate
-              scene={post.service}
-              className="lg:sticky lg:top-[calc(var(--aw-header)+24px)] lg:max-h-[calc(100svh-var(--aw-header)-48px)]"
-            />
+            <Plate scene={post.service.id} className="lg:sticky lg:top-pinned lg:max-h-pinned" />
           </PlateTrack>
         )}
         <div className="reading-column mt-12 md:mt-16 lg:col-span-7">
           <post.Content />
         </div>
         <div className="reading-column mt-16 border-t border-line pt-6 md:mt-20 lg:col-span-7">
-          {service && (
-            <Link href={serviceHref(service.id)} className="link-arrow inline-flex items-center gap-1 text-label underline">
-              {service.name} at {SITE.name} <Arrow />
+          {post.service && (
+            <Link href={serviceHref(post.service.id)} className="link-arrow inline-flex items-center gap-1 text-label underline">
+              {post.service.name} at {SITE.name} <Arrow />
             </Link>
           )}
           <h2 className="mt-16 text-label text-muted first:mt-0">Other notes</h2>

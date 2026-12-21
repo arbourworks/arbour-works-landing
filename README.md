@@ -129,7 +129,7 @@ Parts that rest on each other keep a small gap (`GAP` in `kit.ts`), so no two fa
 
 `src/lib/enquiry.ts` describes the enquiry once: the steps, the choices, who is asked what, and what counts as a complete answer. The form checks each step against it, the Server Action (`src/app/actions.ts`) checks the whole enquiry against it again, and the email is written from it.
 
-The order follows the research behind it: three one-tap choices first, then the one answer that takes typing, then contact details last. Someone with a plain question skips the project questions and is not offered a call. Answers are kept in the browser tab until the enquiry is sent, and nothing is sent before then. A sent enquiry is cleared when the visitor leaves the page, so they come back to an empty form.
+The order follows the research behind it: three one-tap choices first, then the one answer that takes typing, then contact details last. Someone with a plain question skips the project questions and is not offered a call. Answers are kept in the browser tab until the enquiry is sent, and nothing is sent before then. Next keeps the last three pages a visitor opened, so after one or two other pages they come back to the form on the step they left. After more than that the page is mounted afresh, and the form opens on its first step with their answers restored. A sent enquiry is cleared when the visitor leaves the page, so they come back to an empty form.
 
 ### Brand
 

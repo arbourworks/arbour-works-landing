@@ -15,6 +15,9 @@ export function pageMetadata({ title, description, path }: { title?: Metadata["t
   return { ...(title ? { title } : {}), description, alternates: { canonical: path, types: FEED } } satisfies Metadata;
 }
 
+/** The site's name and locale in Open Graph. A page that sets its own Open Graph replaces the layout's whole, so it spreads these in. */
+export const SITE_OPEN_GRAPH = { siteName: SITE.name, locale: SITE.language.replace("-", "_") };
+
 /** How the layout writes a page's title, with the studio's name last. */
 export const TITLE_TEMPLATE = `%s / ${SITE.name}`;
 

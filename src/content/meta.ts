@@ -48,3 +48,6 @@ export const META = {
     description: "This page isn’t here. It may have moved, or the address may have a typo.",
   },
 } as const;
+
+/** The legal pages, as the footer and llms.txt list them. */
+export const LEGAL_PAGES = [META.privacy, META.terms];

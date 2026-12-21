@@ -1,4 +1,5 @@
 import { createContext, use, useEffect, useMemo, useState } from "react";
+import { plateMoment } from "@/lib/scroll";
 import { PLATE_TRACK } from "./surface";
 
 /** The page element a scene is drawn into. */
@@ -37,8 +38,20 @@ export function useFrameProgress(measure: Measure) {
   return () => measure(host.getBoundingClientRect(), window.innerHeight);
 }
 
-/** The track the page marks for the scene's frame to travel down, if it marks one. Found once, not on every frame. */
-export function useFrameTrack() {
+/**
+ * The moment of a model on a plate, read from the page when asked: from the
+ * frame's travel down the track the page marks for it, or else from the
+ * page's scroll. The track is found once, not on every frame.
+ */
+export function usePlateMoment() {
   const host = useHost();
-  return useMemo(() => host.closest(`[${PLATE_TRACK}]`), [host]);
+  const track = useMemo(() => host.closest(`[${PLATE_TRACK}]`), [host]);
+  return () => {
+    const viewportHeight = window.innerHeight;
+    return plateMoment(host.getBoundingClientRect(), track?.getBoundingClientRect() ?? null, {
+      viewportHeight,
+      scrolled: window.scrollY,
+      scrollable: document.documentElement.scrollHeight - viewportHeight,
+    });
+  };
 }

@@ -1,5 +1,6 @@
 /** The office, in the parts search engines and maps ask for. */
 const ADDRESS = { street: "11 Wilson St", locality: "South Yarra", region: "VIC", postcode: "3141", country: "AU" } as const;
+const ADDRESS_LINES = [ADDRESS.street, `${ADDRESS.locality} ${ADDRESS.region} ${ADDRESS.postcode}`] as const;
 
 /** Facts about the studio. Wording follows the brand kit, edition 1.1. */
 export const SITE = {
@@ -15,7 +16,9 @@ export const SITE = {
   location: "Melbourne, AU",
   address: ADDRESS,
   /** The office address as it is written, a line at a time. */
-  addressLines: [ADDRESS.street, `${ADDRESS.locality} ${ADDRESS.region} ${ADDRESS.postcode}`],
+  addressLines: ADDRESS_LINES,
+  /** The same address on one line. */
+  addressLine: ADDRESS_LINES.join(", "),
   /** The building at 11 Wilson St (The Commons), from OpenStreetMap. Five decimal places, as Google asks. */
   geo: { latitude: -37.84366, longitude: 144.99609 },
   domain: "arbourworks.com.au",
@@ -61,12 +64,6 @@ export const PAGES = [
   { label: "About", href: ROUTE.about },
   { label: "Contact", href: ROUTE.contact },
   { label: "Blog", href: ROUTE.blog },
-] as const;
-
-/** The legal pages, listed in the footer's bottom line. */
-export const LEGAL = [
-  { label: "Privacy policy", href: ROUTE.privacy },
-  { label: "Terms of use", href: ROUTE.terms },
 ] as const;
 
 /** Where else the studio is. A profile with no address yet is listed without a link. */

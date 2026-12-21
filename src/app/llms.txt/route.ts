@@ -1,3 +1,4 @@
+import { LEGAL_PAGES } from "@/content/meta";
 import { SERVICES, serviceHref } from "@/content/services";
 import { ROUTE, SITE } from "@/content/site";
 import { POSTS } from "@/lib/blog";
@@ -14,7 +15,7 @@ export function GET() {
   const text = [
     `# ${SITE.name}`,
     "",
-    `> ${SITE.descriptor} at ${SITE.addressLines.join(", ")}, Melbourne, Australia. One studio does the design and the engineering. Every engineer built product at a Y Combinator startup in Silicon Valley before building it here.`,
+    `> ${SITE.descriptor} at ${SITE.addressLine}, Melbourne, Australia. One studio does the design and the engineering. Every engineer built product at a Y Combinator startup in Silicon Valley before building it here.`,
     "",
     "We work with established businesses (construction, manufacturing, wholesale supply) and with founders, mostly in Australia. We connect the tools a business already uses, automate the paperwork between them, and build what’s missing. A person keeps the final say. No prices are published. A project starts with an enquiry.",
     "",
@@ -30,7 +31,7 @@ export function GET() {
     ...SERVICES.map((service) =>
       item(
         service.name,
-        POSTS.find((post) => post.service === service.id)?.path ?? serviceHref(service.id),
+        POSTS.find((post) => post.service === service)?.path ?? serviceHref(service.id),
         `${service.title}. ${service.withUs}`,
       ),
     ),
@@ -41,8 +42,7 @@ export function GET() {
     "",
     "## Optional",
     "",
-    `- [Privacy policy](${absolute(ROUTE.privacy)})`,
-    `- [Terms of use](${absolute(ROUTE.terms)})`,
+    ...LEGAL_PAGES.map(({ title, path }) => `- [${title}](${absolute(path)})`),
     "",
   ].join("\n");
 

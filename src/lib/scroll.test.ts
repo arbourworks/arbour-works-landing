@@ -3,6 +3,7 @@ import {
   benchPosition,
   morphOf,
   passingPlateMoment,
+  plateMoment,
   progressPastReadLine,
   progressThroughViewport,
   stepAt,
@@ -91,6 +92,22 @@ describe("travelDownTrack", () => {
 
   it("has no answer for a track with no room to travel", () => {
     expect(travelDownTrack({ top: 100, height: 400 }, { top: 100, height: 400 })).toBeUndefined();
+  });
+});
+
+describe("plateMoment", () => {
+  // Half played by the rule for a plate the page scrolls past, so each rule gives a different answer.
+  const frame = { top: 670, height: 400 };
+  const page = { viewportHeight: 1000, scrolled: 1000, scrollable: 3000 };
+
+  it("plays by the travel down a track with room, from unplayed at its top", () => {
+    expect(plateMoment(frame, { top: 670, height: 2400 }, page)).toBe(0);
+    expect(plateMoment(frame, { top: 470, height: 2400 }, page)).toBeCloseTo(0.1);
+  });
+
+  it("plays as the page scrolls past where the track has no room, or there is none", () => {
+    expect(plateMoment(frame, { top: 670, height: 400 }, page)).toBeCloseTo(0.5);
+    expect(plateMoment(frame, null, page)).toBeCloseTo(0.5);
   });
 });
 

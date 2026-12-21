@@ -75,6 +75,10 @@ export const travelDownTrack = (frame: Box, track: Box) => {
   return room > 0 ? remap(frame.top - track.top, 0, room) : undefined;
 };
 
+/** The moment of the model on a plate: by its travel down a track with room, otherwise as the page scrolls it past. */
+export const plateMoment = (frame: Box, track: Box | null, page: PageScroll) =>
+  (track && travelDownTrack(frame, track)) ?? passingPlateMoment(frame, page);
+
 /**
  * Position of the bench, in models, for the progress of every block in order.
  * Each block after the first slides the bench on by one as it arrives.

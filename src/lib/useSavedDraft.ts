@@ -1,13 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { type Enquiry, readEnquiry } from "./enquiry";
 
 const KEY = "arbour-works-enquiry";
 const never = () => () => {};
-
-/** What was saved when the page loaded. Read once, so later saves do not change it under the form. */
-let onLoad: Enquiry | null | undefined;
 
 /** A saved draft comes back through the same reading as the form, so whatever was stored ends up a well-formed enquiry. */
 function restore(saved: string) {
@@ -20,22 +17,27 @@ function restore(saved: string) {
   return readEnquiry(form);
 }
 
-function read() {
-  if (onLoad !== undefined) return onLoad;
+function readStored() {
   try {
     const saved = window.sessionStorage.getItem(KEY);
-    onLoad = saved ? restore(saved) : null;
+    return saved ? restore(saved) : null;
   } catch {
     // Storage can be switched off, and what is in it can be unreadable. Either way there is no draft.
-    onLoad = null;
+    return null;
   }
-  return onLoad;
+}
+
+/**
+ * Reads the saved draft on its first call and gives that answer from then on,
+ * so later saves do not change it under the form.
+ */
+export function draftReader() {
+  let read: Enquiry | null | undefined;
+  return () => (read === undefined ? (read = readStored()) : read);
 }
 
 /** Keeps the visitor's answers for this tab, so a reload does not lose them. Pass null once they are sent. */
 export function saveDraft(draft: Enquiry | null) {
-  // A sent enquiry leaves nothing to restore, in storage or in what was read at load.
-  if (!draft) onLoad = null;
   try {
     if (draft) window.sessionStorage.setItem(KEY, JSON.stringify(draft));
     else window.sessionStorage.removeItem(KEY);
@@ -44,5 +46,13 @@ export function saveDraft(draft: Enquiry | null) {
   }
 }
 
-/** The answers saved in this tab before the page loaded, if any. Empty on the server and until the page has hydrated. */
-export const useSavedDraft = () => useSyncExternalStore(never, read, () => null) ?? undefined;
+/**
+ * The answers saved in this tab when the form mounted, if any. Empty on the
+ * server and until the page has hydrated. Each form has its own reader: Next
+ * keeps only the last three pages alive, and a form mounted afresh after that
+ * must read what is saved now, not what an earlier form read.
+ */
+export function useSavedDraft() {
+  const [read] = useState(draftReader);
+  return useSyncExternalStore(never, read, () => null) ?? undefined;
+}

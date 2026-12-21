@@ -1,4 +1,4 @@
-import { SERVICE_IDS, SERVICES, type ServiceId } from "@/content/services";
+import { SERVICE_IDS, type ServiceId } from "@/content/services";
 import { isSearchDescription } from "./metadata";
 
 /** What each post's MDX file exports as `post`, above its text. */
@@ -40,13 +40,13 @@ const FIELDS: Record<keyof PostFacts, { valid: (value: unknown) => boolean; want
 };
 
 /**
- * Checks the `post` export of the file named `file`, and returns it typed.
+ * Checks the `post` export of the file at `path`, and returns it typed.
  * Throws an error naming the file and the field when a field is missing, wrong
  * or not one of the fields, so a mistake in a post fails the build.
  */
-export function checkPost(file: string, post: unknown): PostFacts {
+export function checkPost(path: string, post: unknown): PostFacts {
   function fail(problem: string): never {
-    throw new Error(`src/content/blog/${file}: ${problem}`);
+    throw new Error(`${path}: ${problem}`);
   }
 
   if (typeof post !== "object" || post === null) fail("start the file with export const post = { … }.");
@@ -88,6 +88,3 @@ const serviceOrder = (post: PostFacts) => (post.service ? SERVICE_IDS.indexOf(po
  */
 export const newestFirst = (a: PostFacts, b: PostFacts) =>
   b.published.localeCompare(a.published) || serviceOrder(a) - serviceOrder(b) || a.title.localeCompare(b.title);
-
-/** The service a post explains, if it names one. */
-export const serviceOf = (post: PostFacts) => SERVICES.find(({ id }) => id === post.service);

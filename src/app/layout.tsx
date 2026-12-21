@@ -7,7 +7,7 @@ import { Stage } from "@/components/Stage";
 import { COLOUR } from "@/content/colours";
 import { META } from "@/content/meta";
 import { SITE } from "@/content/site";
-import { TITLE_TEMPLATE } from "@/lib/metadata";
+import { SITE_OPEN_GRAPH, TITLE_TEMPLATE } from "@/lib/metadata";
 import { STUDIO_GRAPH } from "@/lib/schema";
 import "./globals.css";
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   // The page first, so the words that differ between pages survive when a search result cuts the title short.
   title: { default: `${SITE.name} / Design and software studio in Melbourne`, template: TITLE_TEMPLATE },
   description: META.home.description,
-  openGraph: { type: "website", siteName: SITE.name, locale: SITE.language.replace("-", "_") },
+  openGraph: { ...SITE_OPEN_GRAPH, type: "website" },
   robots: { "max-image-preview": "large" },
   verification: {
     google: GOOGLE_SITE_VERIFICATION,

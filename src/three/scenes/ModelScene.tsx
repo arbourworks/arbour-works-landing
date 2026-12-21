@@ -1,11 +1,10 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
-import { passingPlateMoment, travelDownTrack } from "@/lib/scroll";
 import { Bench } from "../Bench";
 import { Diorama } from "../Diorama";
 import { STANDALONE_MODELS } from "../dioramas";
-import { useFrameProgress, useFrameTrack } from "../host";
+import { usePlateMoment } from "../host";
 import type { Model } from "../model";
 import { Rig } from "../Rig";
 import type { Surface } from "../surface";
@@ -32,14 +31,6 @@ function ModelScene({ model, surface, moment, still }: Staging & Playing) {
   );
 }
 
-/** The moment of a model whose frame the page scrolls past, with the page's scroll read as it is now. */
-const scrolledPast = (frame: DOMRect, viewportHeight: number) =>
-  passingPlateMoment(frame, {
-    viewportHeight,
-    scrolled: window.scrollY,
-    scrollable: document.documentElement.scrollHeight - viewportHeight,
-  });
-
 /**
  * A model played by the scroll. Pinned in a track with room to travel, it
  * plays as its frame travels down the track. Anywhere else it plays as the
@@ -47,13 +38,7 @@ const scrolledPast = (frame: DOMRect, viewportHeight: number) =>
  * finished.
  */
 export function ScrolledModel(staging: Staging) {
-  const track = useFrameTrack();
-  const moment = useFrameProgress((frame, viewportHeight) => {
-    const travel = track && travelDownTrack(frame, track.getBoundingClientRect());
-    return travel ?? scrolledPast(frame, viewportHeight);
-  });
-
-  return <ModelScene {...staging} moment={moment} still={Math.round} />;
+  return <ModelScene {...staging} moment={usePlateMoment()} still={Math.round} />;
 }
 
 /** The enquiry letter, played by the visitor's progress through the form. */

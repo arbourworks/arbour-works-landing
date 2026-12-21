@@ -26,7 +26,7 @@ export default function Blog() {
               key={post.slug}
               className="group relative col-span-full grid grid-cols-subgrid gap-y-6 border-t border-line py-8 last:border-b md:py-10"
             >
-              {post.service && <Plate scene={post.service} className="col-span-full md:col-span-4" />}
+              {post.service && <Plate scene={post.service.id} className="col-span-full md:col-span-4" />}
               <div className="col-span-full md:col-span-7 md:col-start-6">
                 <h2 className="text-title">
                   <Link

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ELSEWHERE, LEGAL, PAGES, SITE } from "@/content/site";
+import { LEGAL_PAGES } from "@/content/meta";
+import { ELSEWHERE, PAGES, SITE } from "@/content/site";
 import { Logo } from "./Logo";
 
 /** The two lists, and the legal links under them, share the last four columns, two each. */
@@ -53,9 +54,9 @@ export function Footer() {
             <span>{SITE.domain}</span>
           </p>
           <nav aria-label="Legal" className={RIGHT}>
-            {LEGAL.map((page) => (
-              <Link key={page.href} href={page.href} className="hit-area col-span-2 hover:underline">
-                {page.label}
+            {LEGAL_PAGES.map((page) => (
+              <Link key={page.path} href={page.path} className="hit-area col-span-2 hover:underline">
+                {page.title}
               </Link>
             ))}
           </nav>

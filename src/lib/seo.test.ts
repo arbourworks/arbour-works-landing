@@ -1,8 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import sitemap from "@/app/sitemap";
 import { META } from "@/content/meta";
 import { SERVICES } from "@/content/services";
-import { isSearchDescription, postTitle } from "./metadata";
+import { absolute, isSearchDescription, postTitle } from "./metadata";
 import { STUDIO_GRAPH } from "./schema";
+
+// The real posts are MDX files, which only the build can read. Two stand in for them.
+vi.mock("./blog", () => ({
+  POSTS: [
+    { path: "/blog/newer", modified: "2027-02-03" },
+    { path: "/blog/older", modified: "2026-12-21" },
+  ],
+}));
 
 describe("page titles and descriptions", () => {
   const pages = Object.entries(META).filter(([page]) => page !== "notFound");
@@ -29,6 +38,28 @@ describe("postTitle", () => {
     expect(postTitle("Order entry automation")).toBe("Order entry automation");
     const long = "Order entry automation: how it works and when to skip it";
     expect(postTitle(long)).toEqual({ absolute: long });
+  });
+
+  it("keeps the studio's name at exactly 60 characters and drops it at 61", () => {
+    // " / Arbour Works" is 15 characters.
+    expect(postTitle("x".repeat(45))).toBe("x".repeat(45));
+    expect(postTitle("x".repeat(46))).toEqual({ absolute: "x".repeat(46) });
+  });
+});
+
+describe("the sitemap", () => {
+  it("lists every page that has an address, the posts after the blog, and dates only what records a date", () => {
+    const page = (path: string, lastModified?: string) => ({ url: absolute(path), lastModified });
+    expect(sitemap()).toEqual([
+      page("/"),
+      page("/about"),
+      page("/contact"),
+      page("/blog", "2027-02-03"),
+      page("/blog/newer", "2027-02-03"),
+      page("/blog/older", "2026-12-21"),
+      page("/privacy", META.privacy.updated),
+      page("/terms", META.terms.updated),
+    ]);
   });
 });
 

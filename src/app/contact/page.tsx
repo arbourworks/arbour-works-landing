@@ -24,7 +24,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="col-span-full mt-16 md:sticky md:top-[calc(var(--aw-header)+24px)] md:col-span-5 md:col-start-8 md:mt-0 md:self-start">
+        <div className="col-span-full mt-16 md:sticky md:top-pinned md:col-span-5 md:col-start-8 md:mt-0 md:self-start">
           <Plate scene="enquiry" />
         </div>
       </section>
