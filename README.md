@@ -89,7 +89,7 @@ Each post gets its own share card, structured data and a place in the sitemap, t
 
 ## How it is put together
 
-Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so the headline is the first thing painted and every page reads the same without WebGL.
+Every word is server-rendered HTML. The 3D loads afterwards and draws into the plates left for it, so the headline is the first thing painted and every page reads the same without WebGL.
 
 - `src/content` holds the copy and the studio's details. Long-form text, the blog posts and the legal pages, is MDX, and `src/mdx-components.tsx` sets it in the design system.
 - `src/components` holds the page sections and the enquiry.
@@ -105,9 +105,15 @@ Every page is prerendered: the root layout sets `ensureStatic = "navigation"`, s
 - **Share cards.** `src/lib/shareCard.tsx` draws the card shown when a link is shared: one for the site, one for the blog, and one for each post with its title. The `opengraph-image.tsx` files in `src/app`, `src/app/blog` and `src/app/blog/[slug]` call it.
 - **Crawl files.** The sitemap gives a date only where the content records one: a post's `published` or `updated`, a legal page's `updated`. `robots.ts` lets every crawler in, AI assistants included, and the terms of use say the same.
 
-### One canvas, many scenes
+### One WebGL context, a canvas in every plate
 
-There is one WebGL canvas, fixed over the viewport and shared by every page (`src/three/StageCanvas.tsx`). Each `Plate` reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas draws only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up.
+Every page shares one WebGL canvas, and so one graphics context (`src/three/StageCanvas.tsx`). It is never shown. Each `Plate` holds a plain 2D canvas of its own. When a frame is drawn, each scene is drawn in a corner of the WebGL canvas at the size of its plate, and copied at once into the plate's canvas (`src/three/SceneView.tsx`).
+
+The picture is in the plate so that the browser moves it. A browser scrolls the page without waiting for the page's code. One WebGL canvas fixed over the screen, with each scene drawn where its plate is, looks the same at rest. But by the time a drawn frame reaches the screen the page has moved on, so every scene trails its plate for as long as the page scrolls. A canvas inside the plate scrolls with the rest of the page. A scene's pose can still be a frame behind the scroll, which nobody can see. Its picture cannot be out of place, because the browser places it.
+
+A frame is drawn only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up. Every plate gets a first picture before its poster disappears. Only plates on screen are redrawn. A fast scroll can reveal a cached picture even before the next frame runs. The WebGL canvas starts at one pixel and grows to the largest plate it has drawn. If the browser loses the graphics context, each plate keeps its last picture until the context comes back.
+
+A plate's scene is written in the page's React tree and rendered in the canvas's. `src/three/tunnel.ts` carries it across.
 
 Nothing loops. Scenes on the page play to the scroll. A model on a plate of its own plays over three quarters of the plate's height, from when the plate is nearly half in view, or, for a plate already in the first screen, from where it rests with the page at the top. It always finishes by the end of the page, so on a page too short to scroll it shows finished. On a screen 1024 px or wider, a post's plate is pinned beside the article and plays as the reader moves through it: unplayed at the top, finished where the text ends. The page marks what the plate travels down with `PlateTrack`. The letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the hero holds still, the enquiry letter jumps from step to step, and every scrolled model is either unplayed or finished.
 

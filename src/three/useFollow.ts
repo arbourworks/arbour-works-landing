@@ -21,7 +21,11 @@ const whereItIsHeaded: Still = (goal) => goal;
  * where `still` says it holds, which is its target unless told otherwise.
  * This is the one place the scenes take reduced motion from.
  */
-export function useFollowAll(targets: () => readonly number[], still: Still = whereItIsHeaded) {
+export function useFollowAll(
+  targets: () => readonly number[],
+  still: Still = whereItIsHeaded,
+  rate = FOLLOW_RATE,
+) {
   const reduced = usePrefersReducedMotion();
   const values = useRef<readonly number[]>(null);
   const goalsNow = () => (reduced ? targets().map((goal) => still(goal)) : targets());
@@ -35,7 +39,7 @@ export function useFollowAll(targets: () => readonly number[], still: Still = wh
     const step = Math.min(delta, MAX_STEP);
     const followed = goals.map((goal, index) => {
       const from = values.current?.[index] ?? goal;
-      const next = reduced ? goal : MathUtils.damp(from, goal, FOLLOW_RATE, step);
+      const next = reduced ? goal : MathUtils.damp(from, goal, rate, step);
       return Math.abs(goal - next) < SETTLED ? goal : next;
     });
     values.current = followed;
@@ -46,7 +50,7 @@ export function useFollowAll(targets: () => readonly number[], still: Still = wh
 }
 
 /** Follows one value. */
-export function useFollow(target: () => number, still?: Still) {
-  const followed = useFollowAll(() => [target()], still);
+export function useFollow(target: () => number, still?: Still, rate?: number) {
+  const followed = useFollowAll(() => [target()], still, rate);
   return () => followed()[0];
 }

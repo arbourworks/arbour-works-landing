@@ -21,6 +21,12 @@ export type Viewport = { width: number; height: number };
 export const progressThroughViewport = (box: Box, viewportHeight: number) =>
   clamp01((viewportHeight - box.top) / (viewportHeight + box.height));
 
+/** Draw each plate once so a fast scroll can reveal it, then reuse that picture while off screen. */
+export const shouldDrawPlate = (frame: Box & Pick<DOMRect, "width">, viewportHeight: number, hasPicture: boolean) => {
+  if (frame.width <= 0 || frame.height <= 0) return false;
+  return !hasPicture || (frame.top < viewportHeight && frame.top + frame.height > 0);
+};
+
 /** The brand kit's mobile breakpoint. Below it the model is pinned above the text, not beside it. */
 const NARROW_BELOW = 768;
 /** How far down the viewport the eye reads. Lower on a narrow screen, where the pinned model takes the top. */

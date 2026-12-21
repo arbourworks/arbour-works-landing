@@ -1,14 +1,15 @@
 "use client";
 
-import { View } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect } from "react";
+import { type CSSProperties, useEffect } from "react";
+import { SentScenes } from "./tunnel";
 
 /**
- * The canvas draws only when asked. Each scene is placed over its page element
- * when a frame is drawn, so anything that moves the page asks for one:
- * scrolling, resizing, and content that changes height without either.
- * So does the graphics context coming back after the browser has lost it.
+ * Scenes are drawn only when asked. A scene is posed by where its plate is on
+ * the page, and redrawn only while the plate is on screen, so anything
+ * that moves the page asks for a frame: scrolling, resizing, and content that
+ * changes height without either. So does the graphics context coming back
+ * after the browser has lost it.
  */
 function DrawWhenNeeded() {
   const invalidate = useThree((state) => state.invalidate);
@@ -40,21 +41,29 @@ function DrawWhenNeeded() {
 const DPR: [number, number] = [1.5, 2];
 
 /**
- * The one WebGL canvas on the page. It is fixed over the viewport and every
- * scene draws into the part of it that sits above its own page element.
- * The height uses the large viewport unit so mobile toolbars never resize it.
+ * The canvas's box: never shown, and out of the page's layout and the
+ * pointer's way. It needs a size for R3F to start. A pixel is enough, because
+ * drawing a scene grows the canvas to the scene's plate (`SceneView`).
+ */
+const UNSEEN: CSSProperties = {
+  position: "fixed",
+  inset: "0 auto auto 0",
+  width: 1,
+  height: 1,
+  visibility: "hidden",
+  pointerEvents: "none",
+};
+
+/**
+ * The one WebGL canvas, and the one graphics context, for every page. It is
+ * where scenes are drawn, not where they are seen: each is drawn in its corner
+ * and copied into a canvas inside its own plate (`SceneView`), which the
+ * browser scrolls with the page.
  */
 export default function StageCanvas() {
   return (
-    <Canvas
-      aria-hidden
-      flat
-      shadows="percentage"
-      frameloop="demand"
-      dpr={DPR}
-      style={{ position: "fixed", inset: "0 auto auto 0", width: "100vw", height: "100lvh", pointerEvents: "none", zIndex: 10 }}
-    >
-      <View.Port />
+    <Canvas aria-hidden flat shadows="percentage" frameloop="demand" dpr={DPR} style={UNSEEN}>
+      <SentScenes />
       <DrawWhenNeeded />
     </Canvas>
   );

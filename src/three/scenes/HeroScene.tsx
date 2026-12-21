@@ -25,6 +25,8 @@ const CLOSED = 0.2;
 const PARTED = 0.17;
 /** How far the sheets are parted when motion is reduced and they hold still: about as far as when the page opens. */
 const AT_REST = 0.4;
+/** A short response keeps the large edges close to the scroll position through quick reversals. */
+const FOLLOW_RATE = 24;
 const LOWER_HEIGHT = 0.02;
 const UPPER_HEIGHT = 0.1;
 const UPPER_RISE = 0.14;
@@ -67,7 +69,7 @@ export function HeroScene() {
 
   const upper = useRef<Group>(null);
   const lower = useRef<Group>(null);
-  const progress = useFollow(useFrameProgress(progressThroughViewport), () => AT_REST);
+  const progress = useFollow(useFrameProgress(progressThroughViewport), () => AT_REST, FOLLOW_RATE);
 
   useFrame(() => {
     const open = progress();

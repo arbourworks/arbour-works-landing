@@ -213,7 +213,7 @@ A part can have a different edge colour from its face (ink cards with lemon edge
 - **Models:** scroll sets the moment. A service block's progress runs from 0 when its top reaches the reading line (half way down the screen, 70% on phones) to 1 when its bottom does. The bench slides the model in over 0 to 0.15. The model rests in "today" until 0.42, plays to 0.90, then rests finished. The numbered steps and the Today to With us marker light from the same number.
 - **Other models** play as their plate rises into view, over three quarters of its height: from when it is 0.45 of its height into view, or, for a plate already in the first screen, from where it rests with the page at the top. Play always ends by the end of the page, so on a page too short to scroll the model shows finished. The enquiry letter plays to the visitor's progress through the form instead.
 - **A post's pinned plate** plays as it travels down the article: unplayed with the plate level with the breadcrumb, finished when the bottom of the plate meets the end of the text. Below 1024 px the plate is in the flow and plays as it scrolls past, like any other.
-- **Easing:** parts ease in and out between their keys. The drawn value follows the scroll with a short lag, so wheel steps read as one movement. The canvas draws only when something changed.
+- **Easing:** parts ease in and out between their keys. The drawn value follows the scroll with a short lag, so wheel steps read as one movement. A frame is drawn only when something changed.
 - **Reduced motion:** interface durations and travel go to zero. The hero holds still. The enquiry letter jumps from step to step. Every scrolled model is either unplayed or finished.
 
 ### Named Rules
@@ -255,7 +255,7 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 ### Plate
 - The frame a 3D scene is drawn in. Hidden from assistive technology.
 - Until the scene has drawn, or if WebGL cannot run, it holds a crop of the mark: lemon on a dark plate, ink or lemon when drawn on the page.
-- All plates draw into one fixed canvas above the page and below the header. It ignores the pointer.
+- Each plate holds a canvas of its own, so its picture scrolls with the page and passes under the header like any other content. One WebGL canvas, never shown, draws every scene and copies it into its plate. Each poster disappears in the same paint as its first picture. Offscreen plates keep that picture until they return. The canvases ignore the pointer.
 
 ### Service block
 - A title, then two labelled paragraphs: "Today, for example" and "With us". The second opens with the service name in medium weight.

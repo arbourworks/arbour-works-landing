@@ -6,6 +6,7 @@ import {
   plateMoment,
   progressPastReadLine,
   progressThroughViewport,
+  shouldDrawPlate,
   stepAt,
   travelDownTrack,
 } from "./scroll";
@@ -35,6 +36,29 @@ describe("progressThroughViewport", () => {
     expect(progressThroughViewport({ top: 1000, height: 500 }, 1000)).toBe(0);
     expect(progressThroughViewport({ top: 250, height: 500 }, 1000)).toBeCloseTo(0.5);
     expect(progressThroughViewport({ top: -500, height: 500 }, 1000)).toBe(1);
+  });
+});
+
+describe("shouldDrawPlate", () => {
+  const frameAt = (top: number) => ({ top, width: 600, height: 400 });
+
+  it("draws visible plates on every frame", () => {
+    for (const top of [-399, 300, 999]) {
+      expect(shouldDrawPlate(frameAt(top), 1000, false)).toBe(true);
+      expect(shouldDrawPlate(frameAt(top), 1000, true)).toBe(true);
+    }
+  });
+
+  it("prepares one picture even for a jump across several screens", () => {
+    for (const top of [-8000, -400, 1000, 8000]) {
+      expect(shouldDrawPlate(frameAt(top), 1000, false)).toBe(true);
+      expect(shouldDrawPlate(frameAt(top), 1000, true)).toBe(false);
+    }
+  });
+
+  it("skips hidden plates even before the first draw", () => {
+    expect(shouldDrawPlate({ ...frameAt(300), width: 0 }, 1000, false)).toBe(false);
+    expect(shouldDrawPlate({ ...frameAt(300), height: 0 }, 1000, false)).toBe(false);
   });
 });
 
