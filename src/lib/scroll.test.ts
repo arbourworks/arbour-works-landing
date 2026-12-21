@@ -3,6 +3,7 @@ import {
   benchPosition,
   heightsIntoViewport,
   morphOf,
+  plateMoment,
   progressPastReadLine,
   progressThroughViewport,
   stepAt,
@@ -44,6 +45,25 @@ describe("heightsIntoViewport", () => {
 
   it("keeps counting as the box climbs, so a box near the end of the page still gets past 1", () => {
     expect(heightsIntoViewport({ top: 400, height: 400 }, 1000)).toBeCloseTo(1.5);
+  });
+});
+
+describe("plateMoment", () => {
+  it("plays a plate below the first screen from 0.45 to 1.2 heights into view", () => {
+    expect(plateMoment(0.45, -2)).toBe(0);
+    expect(plateMoment(0.825, -2)).toBeCloseTo(0.5);
+    expect(plateMoment(1.2, -2)).toBe(1);
+  });
+
+  it("starts a plate in the first screen from where it rests with the page at the top", () => {
+    expect(plateMoment(1.5, 1.5)).toBe(0);
+    expect(plateMoment(1.875, 1.5)).toBeCloseTo(0.5);
+    expect(plateMoment(2.25, 1.5)).toBe(1);
+  });
+
+  it("keeps the usual start for a plate that rests less than 0.45 heights into view", () => {
+    expect(plateMoment(0.45, 0.2)).toBe(0);
+    expect(plateMoment(1.2, 0.2)).toBe(1);
   });
 });
 

@@ -130,8 +130,8 @@
       },
       {
         "name": "scene-play",
-        "value": "0.45 to 1.2 plate heights risen",
-        "purpose": "The scroll range over which a standalone model plays."
+        "value": "0.75 plate heights, from 0.45 risen or from where the plate rests at the top of the page if further",
+        "purpose": "The scroll range over which a model on a plate of its own plays. Below the first screen that is 0.45 to 1.2 plate heights risen."
       },
       {
         "name": "follow",
@@ -305,8 +305,8 @@
         "section": "colors"
       },
       {
-        "name": "The Fourth Colour Rule",
-        "body": "The only colour outside the palette is the Y Combinator mark, shown inline wherever Y Combinator is named. Other third-party tools are named in words and never shown as logos.",
+        "name": "The No Logos Rule",
+        "body": "Nothing outside the palette appears. Third parties, Y Combinator included, are named in words and never shown as logos.",
         "section": "colors"
       },
       {
@@ -350,7 +350,7 @@
       "Don't put two lemon buttons in one view, or set reading text in lemon.",
       "Don't use bold, italics, capitals or tracking for emphasis.",
       "Don't put a small label above a heading.",
-      "Don't use icons other than the link arrow, or show a third-party logo other than the Y Combinator mark.",
+      "Don't use icons other than the link arrow, or show any third-party logo.",
       "Don't put lettering in a model. Text is bars of card.",
       "Don't let anything loop, autoplay or move on a timer.",
       "Don't show an error by colour alone.",

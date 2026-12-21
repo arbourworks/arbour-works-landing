@@ -146,7 +146,7 @@ The default Tailwind palette is removed. Only these colours exist.
 ### Named Rules
 **The Lemon Rule.** Lemon means "the studio added this". In a model's "today" state there is no lemon. On a page it marks one action per view and the step being played. It is never a text colour for reading and never a background for a section.
 
-**The Fourth Colour Rule.** The only colour outside the palette is the Y Combinator mark, shown inline wherever Y Combinator is named. Other third-party tools are named in words and never shown as logos.
+**The No Logos Rule.** Nothing outside the palette appears. Third parties, Y Combinator included, are named in words and never shown as logos.
 
 ## Typography
 
@@ -160,10 +160,10 @@ The default Tailwind palette is removed. Only these colours exist.
 Desktop values are in the frontmatter. Below 768 px the sizes step down as listed.
 
 - **Display** (400, 80/84, -0.05em; mobile 44/46): the `h1` of a page that opens with a statement. Home and About. Spans eight columns.
-- **Section** (400, 48/52, -0.04em; mobile 32/36): each section's `h2`. Also the `h1` of Contact, a page that opens with a task.
+- **Section** (400, 48/52, -0.04em; mobile 32/36): each section's `h2`. Also the `h1` of Contact, a page that opens with a task, and of the legal pages.
 - **Title** (400, 36/40, -0.03em; mobile 28/32): the heading of one item inside a section. Service titles, enquiry step questions, "Got it."
-- **Intro** (400, 24/32, -0.02em; mobile 21/28): the first paragraph under a heading, list item headings, the address on About.
-- **Body** (400, 18/28, -0.01em; mobile 17/26): reading text. Kept to 60ch. Supporting paragraphs are muted.
+- **Intro** (400, 24/32, -0.02em; mobile 21/28): the first paragraph under a heading, list item headings, the studio's address.
+- **Body** (400, 18/28, -0.01em; mobile 17/26): reading text. Kept to 60ch, or 68ch in long-form text. Supporting paragraphs are muted.
 - **Label** (500, 14/20, 0; same on mobile): navigation, buttons, field labels, list numbers, footer column titles, the step counter, hints and errors.
 
 Headings wrap balanced. Paragraphs wrap pretty. Links underline 1 px thick with a 5 px offset.
@@ -182,7 +182,7 @@ Headings wrap balanced. Paragraphs wrap pretty. Links underline 1 px thick with 
 - **Inside a section:** 24 px from heading to intro, 32 to 48 px to the next block, 8 px from a label to its value.
 - **Lists:** each row opens with a hairline and pads 12 or 20 px. No cards, no boxes around rows.
 - **Header:** sticky, 88 px tall (68 px on phones), ivory, with a hairline under it. Anchors scroll clear of it.
-- **Pinned plate:** on Home the service plate sticks under the header while the six services scroll past. Beside the text in eight columns on desktop, above the text on phones with an ivory band under it. On Contact the plate and address stick beside the form on desktop and follow it on phones.
+- **Pinned plate:** on Home the service plate sticks under the header while the six services scroll past. Beside the text in eight columns on desktop, above the text on phones with an ivory band under it. On Contact the plate sticks beside the form on desktop and follows it on phones.
 - **Page order:** header, sections, the ink invitation band, the ink footer. Contact has no invitation band, because the page is the invitation.
 
 ## Elevation & Depth
@@ -203,7 +203,7 @@ A part can have a different edge colour from its face (ink cards with lemon edge
 
 **Light.** One set-up for every scene. A key spot rakes in low from the left (position -8, 6, 4, intensity 3.2, soft-edged cone) and casts soft shadows. A hemisphere fill at 1. A faint rim from behind at 0.5. Flat-lying card shows close to its exact brand colour. Tone mapping is off.
 
-**Camera.** A narrow lens (16 to 22 degrees) from a three-quarter view, like a product shot. The six service models and the process model share one shot: elevation 36, azimuth -22, field of view 16. The camera is fitted to the box around the model at 21 moments, with a 16% margin, and moves in straight lines between them. The model fills the frame at every moment and at every aspect ratio, and never leaves it.
+**Camera.** A narrow lens (16 to 22 degrees) from a three-quarter view, like a product shot. The six service models and the process model share one shot: elevation 36, azimuth -22, field of view 16. The map is shot from higher, elevation 52, so the streets show, and swung 9 degrees so north is straight up. The camera is fitted to the box around the model at 21 moments, with a 16% margin, and moves in straight lines between them. The model fills the frame at every moment and at every aspect ratio, and never leaves it.
 
 **Two surfaces.** A plate is either a dark photograph (ink ground, lit bench) or drawn straight onto the page (no bench, shadows only, at 26% strength). Dark plates sit on ivory. Page-drawn models sit beside text, on ivory or on an ink band.
 
@@ -211,7 +211,7 @@ A part can have a different edge colour from its face (ink cards with lemon edge
 
 - **Interface:** 180 ms, ease-out `cubic-bezier(0.16, 1, 0.3, 1)`, at most 4 px of travel. Used for colour changes and the link arrow.
 - **Models:** scroll sets the moment. A service block's progress runs from 0 when its top reaches the reading line (half way down the screen, 70% on phones) to 1 when its bottom does. The bench slides the model in over 0 to 0.15. The model rests in "today" until 0.42, plays to 0.90, then rests finished. The numbered steps and the Today to With us marker light from the same number.
-- **Other models** play as their plate rises into view. The enquiry letter plays to the visitor's progress through the form instead.
+- **Other models** play as their plate rises into view, over three quarters of its height: from when it is 0.45 of its height into view, or, for a plate already in the first screen, from where it rests with the page at the top. The enquiry letter plays to the visitor's progress through the form instead.
 - **Easing:** parts ease in and out between their keys. The drawn value follows the scroll with a short lag, so wheel steps read as one movement. The canvas draws only when something changed.
 - **Reduced motion:** interface durations and travel go to zero. The hero holds still. The enquiry letter jumps from step to step. Every scrolled model is either unplayed or finished.
 
@@ -248,7 +248,7 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 
 ### Header and footer
 - **Header:** ink logo at 168 px wide (140 px on phones), then Work, About and Contact in label type. Work is hidden on phones. Contact carries the arrow.
-- **Footer:** an ink band on the twelve-column grid. Reverse logo and descriptor in five columns, then Studio (address), Pages and Elsewhere. Column titles are labels at ivory 60%. A profile with no link yet shows as plain text at ivory 60%. A hairline, then the name and domain in label type.
+- **Footer:** an ink band on the twelve-column grid. Reverse logo and descriptor in five columns, then Pages and Elsewhere in the last four, two columns each (side by side on phones). Pages ends with Blog, which the header never links to. Column titles are labels at ivory 60%. A profile with no link yet shows as plain text at ivory 60%. A hairline, then the name and domain at ivory 60%, and the privacy policy and terms of use lined up under the two lists, all in label type.
 - The logo is the supplied artwork: ink on light, reverse on ink. Never retyped or animated.
 
 ### Plate
@@ -266,6 +266,17 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 - Process steps: a muted label number, an intro-size heading, a muted body line, hairlines between rows and one to close.
 - Capability lists: three columns on desktop, each opening with a hairline, intro-size heading over muted body.
 
+### Share card
+- 1200 by 630, for links shared in social posts and chat. Ink ground, the reverse logo at the top left, and the band of the mark in lemon along the bottom.
+- The blog and each post add a title in Geist Regular, ivory, at 60 px with the section role's tracking. Their band is cut lower so the curve never meets the text.
+
+### Location
+- "Where we are", on About and under the enquiry on Contact. The heading and the address take four columns and the map plate eight. On phones the address comes first and the map follows.
+- **Address:** intro type, set against the bottom of the plate. Under it, one muted line on the walk from the nearest stations, then "Open in Google Maps" as a text link with the arrow. It opens in a new tab.
+- **Map plate:** the streets around the office on a dark plate. Built blocks are ivory card with a stone cut edge, like mount board, and the streets are the gaps between them. Parks, the railway and the station are flat stone. The studio's marker is the only lemon: a block of ink card with a lemon edge, carrying the mark.
+- **Story:** unplayed, the plan lies flat. Played, the blocks rise in a wave from the station, then the marker lands on the office.
+- **Caption and credit:** under the plate, in muted label type, one line on how to read the map ("Looking north over South Yarra…"), then "Map data © OpenStreetMap contributors", linked to OpenStreetMap's copyright page.
+
 ### Enquiry
 - **Step counter:** "Step 2 of 5" in muted label type, with an underlined "Back" link from the second step.
 - **Question:** title type. It takes focus when the step changes.
@@ -275,8 +286,14 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 - **Sent:** "Got it." in title type, the next step in intro type, then the booking calendar in a line-bordered frame when one is set up.
 - **The letter:** the plate beside the form gains a line as each step is answered. When the enquiry is sent the letter slides into its envelope and the envelope is stamped with the mark.
 
-### Y Combinator
-- The mark sits inline before the words "Y Combinator", sized to the text (0.95em), and never breaks from them. Used every time the name appears, in headings and in body text.
+### Long-form text
+- Posts and legal pages are MDX under `src/content`. `src/mdx-components.tsx` maps the markdown to the type roles: `h2` is title, `h3` intro, everything else body, held to one 68ch measure.
+- Blocks sit 24 px apart, list items 8 px. A `h2` has 64 px above it and a `h3` 40 px. A rule is a hairline with 48 px either side.
+- Lists keep muted square or numbered markers. A quote is intro type under a hairline. A table rules its head in ink and each row in line, and scrolls sideways inside the measure on a narrow screen.
+- `strong` is medium weight. A link to a page on the site goes through `next/link`, any other is a plain link, both underlined.
+- A legal page opens with its title in section type and a muted "Last updated" date, then its text, then the invitation band.
+- A post opens with a breadcrumb (Home, Blog) as underlined label links, then its title in section type, the introduction, the byline and its service's plate. After its text come a link with the arrow to its service on the home page, then "Other notes", a label over three underlined links to other posts, then the invitation band.
+- A missing page opens like About: "This page isn’t here." in display type, an intro line, three underlined links back into the site, then the invitation band.
 
 ### Copy
 - Upbeat, dry, human. Australian English. Short sentences and concrete nouns, in the words of the client's job.
@@ -302,7 +319,7 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 - **Don't** put two lemon buttons in one view, or set reading text in lemon.
 - **Don't** use bold, italics, capitals or tracking for emphasis.
 - **Don't** put a small label above a heading.
-- **Don't** use icons other than the link arrow, or show a third-party logo other than the Y Combinator mark.
+- **Don't** use icons other than the link arrow, or show any third-party logo.
 - **Don't** put lettering in a model. Text is bars of card.
 - **Don't** let anything loop, autoplay or move on a timer.
 - **Don't** show an error by colour alone.

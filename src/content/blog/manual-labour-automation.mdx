@@ -1,0 +1,133 @@
+export const post = {
+  title: "Order entry automation: how it works and when to skip it",
+  description: "How order entry automation reads purchase orders from emails and PDFs, matches them to your catalogue and drafts the order in your ERP for a person to approve.",
+  published: "2026-12-21",
+  service: "orders",
+};
+
+It’s 8 am and the orders inbox has forty unread emails. Some have a PDF purchase order attached. Some have a scan, slightly crooked. One says “same as last week but double the 20mm elbows”. Someone on your team will open each one, find the customer, read every line, look up the product code, check the price and the stock, then type it all into the ERP.
+
+Order entry automation is software that does the reading and the typing, then hands your team only the orders that need a person. Vendors also sell it as sales order automation. Your team probably calls it data entry. We call the service manual labour automation, because the same approach applies to any document your team re-keys for a living.
+
+## Order entry automation in one sentence
+
+It reads incoming orders, works out what the customer wants in your product codes, checks that against your prices and stock, and leaves a draft order in your system for someone to approve, with anything odd already flagged.
+
+The word that matters is draft. Nothing ships or gets invoiced because a machine read a PDF. Your team still decides. They stop doing the typing.
+
+## One purchase order, from inbox to ERP
+
+These are the parts that get built, in the order a purchase order meets them.
+
+### The inbox
+
+The system watches the mailbox your orders already go to, so your customers change nothing. It sorts what arrives into new orders, changes to existing orders, questions, and the supplier newsletter that somehow lives in the orders inbox too. Only orders go further. It labels each email once it’s handled, so nothing gets entered twice.
+
+### Working out who sent it
+
+The sender’s email address is the obvious clue, and it isn’t reliable. Reps forward orders. Site managers send them from their phones. So the system also reads the company name, the account number, the delivery address and the ABN if the PO shows one, then compares them with your customer records. If they point to two customers, or to none, it asks a person.
+
+### Reading the document
+
+Then it reads the order: PO number, delivery address, required date, and every line with its code, description, quantity, unit and price. Older tools needed a template for each customer’s layout and broke when the customer changed their form. Current AI models can read a layout they haven’t seen before, and an order typed straight into the email.
+
+They can also misread, and a crooked scan or a faint copy makes it more likely. So the system checks the document against itself. Quantity times unit price should equal the line total. The lines should add up to the figure at the bottom. When they don’t, a digit has probably been misread, and the line goes to a person with the reason attached.
+
+### Matching their codes to yours
+
+This is the hard part. Reading a PDF is much the same problem in every business. Matching is specific to yours. Your customer orders “CU-ELB-20” and you sell it as “PLB-90E-20C”. They order by the box and you stock by the each.
+
+The system tries the surest match first:
+
+1. The code on the PO is one of your own.
+2. It’s in the cross-reference table, which lists each customer’s codes and units against your catalogue.
+3. It’s a manufacturer’s part number or a barcode you hold.
+4. None of those hit, so it compares the description with your catalogue, suggests the closest items and asks a person to pick.
+
+It saves that pick to the table, so the same question isn’t asked twice.
+
+Units work the same way. If the table says this customer’s box is 50 of your each, 2 boxes becomes 100. Price is a handy cross-check. A unit price fifty times your each price means they meant boxes.
+
+### Checking price, stock and the account
+
+It then checks every line against what your system says is true: that customer’s agreed price, stock on hand or due in, minimum order quantities, the credit limit, and whether this PO number has been entered before. Each check is a plain rule your team can read and change, such as how far a price can differ before it’s flagged.
+
+The price comes from your system, never from the PDF. If the PO shows last year’s price, that’s a flag for a person. The software doesn’t quietly pick a winner.
+
+### The draft order and the review queue
+
+Clean orders land in the ERP as drafts. Many current systems give other software a supported way to create an order. Some older ones don’t, which is the first thing to find out.
+
+Orders with a question go to a review queue. The reviewer sees the original PDF on one side, the draft on the other, and the doubtful line highlighted with the reason. They fix it and approve. Every value records where it came from, so when an order goes wrong later you can see whether the PDF said it, the table supplied it or a person changed it.
+
+Could clean orders go straight through with nobody looking? Technically, yes. We build it so a person approves every order, and make approving a clean one a glance and a click.
+
+## How order entry changes from one business to the next
+
+These examples are made up to show how the job shifts by trade. None is a client.
+
+### A plumbing wholesaler
+
+Take a plumbing and bathroom wholesaler running Pronto Xi or MYOB Acumatica. Contractors email POs from job software such as Simpro or AroFlo. Each carries a site address. Some use the wholesaler’s codes, some the contractor’s own, some only a description. The system matches the codes, reads delivery or pickup from the PO wording, and flags a site outside the delivery zone before anyone promises a truck.
+
+### A food service distributor
+
+Say a distributor supplies cafés and restaurants. Orders arrive overnight, many typed into the email body (“usual veg plus 2 extra milk”), and the morning pick has a cut-off. “Usual” has to mean that venue’s standing order, so the system needs the standing orders as well as the catalogue. It drafts each order and flags anything out of stock, so someone can ring the chef about a substitute before the driver finds out at the door. Orders placed through an ordering app such as Ordermentum are data already. They need a connection, not a reader.
+
+### A refrigerated transport company
+
+Picture a carrier whose customers email booking requests as spreadsheets and PDFs: pickup, drop, pallet count, weight, temperature, delivery window. Someone keys each one into the transport system, CartonCloud for instance. The automation drafts the consignments and flags the ones that don’t add up, such as a weight too heavy for the pallet count or a frozen load booked on a chilled run.
+
+### An electrical contractor’s office
+
+The same idea runs the other way. Say an electrical contractor raises purchase orders against jobs in Simpro, then supplier invoices arrive. Simpro can bring in invoice files from suppliers who provide them, and it reports price differences against the order. The gap is the suppliers who only send PDFs. The system reads each one, matches it to the job and the PO, and flags a line nobody ordered before the invoice goes on to Xero.
+
+### A steel fabricator
+
+Say a builder sends a fabricator a PO for a staircase. Rev B follows with different quantities, then Rev C, all under the same PO number. Key each revision as a new order and you make three staircases. The system has to notice that an email changes an existing order, show the differences line by line, and update the original draft once someone approves.
+
+## What to try before a custom build
+
+You don’t always need one. Before you talk to anyone, including us, check two things.
+
+### What your current system already does
+
+Some systems now read orders themselves. Microsoft Dynamics 365 Business Central has a Sales Order Agent. MYOB’s app marketplace lists Lucy, a third-party app that turns emailed PDF purchase orders into sales orders in MYOB Acumatica and MYOB EXO. CartonCloud offers a PDF to sale order integration, set up for each customer and meant for PDFs made by a system, not scans. If your products, units and pricing are fairly standard, start there.
+
+Read the limits before you commit. At the time of writing, [Microsoft’s FAQ](https://learn.microsoft.com/en-us/dynamics365/business-central/faqs-sales-order-taker-agent) says its agent identifies a customer only by the sender’s email address, and supports up to 15 item lines on a sales document. Either could rule it out for a wholesaler whose POs run to three pages and arrive forwarded by a rep.
+
+### Getting customers off email
+
+Big retail customers often send orders from their system to yours already (the industry calls it EDI). A customer portal or an ordering app does the same job for your regulars. Each removes the reading step. Smaller customers will keep emailing PDFs, because that’s what their software produces.
+
+### When a custom build makes sense
+
+A build makes sense when your own rules are why the packaged options fall short: customer-specific codes and units, contract pricing, revisions, or an order that has to land in several systems. It’s more work up front, and there’s a running cost afterwards, because the AI model that reads each document charges by use. In return the matching and the checks follow your rules, and the cross-reference table is yours.
+
+## When order entry automation isn’t worth doing
+
+- Low volume. If orders take one person a small part of the morning, a better order form or a shared spreadsheet may be all you need.
+- A messy catalogue. If your own product codes have duplicates and descriptions like “misc fitting”, matching will struggle. Clean the catalogue first. It helps whether or not you automate.
+- Every order is a negotiation. If price, spec or terms change by phone on each order, reading the document was never the slow part. A quoting system may suit better.
+- Nobody owns the review queue. Flags only help if someone looks at them. Without an owner, the errors turn up later, on a truck.
+
+Even where it fits, the software will sometimes misread a line or choose the wrong match. The design assumes that, which is why somebody approves every order. The queue should be a much smaller job than the typing was. It’s never no job.
+
+## What to ask anyone quoting for this
+
+- What happens when it isn’t sure? Show me the review screen.
+- How does it handle a revised PO with the same number?
+- Where do the customer code mappings live, and can my team edit them?
+- How does it tell a carton from an each for my products?
+- Does anything get sent or invoiced without a person approving?
+- What does it cost to run once it’s built?
+- Where are our customers’ documents processed, and is anything kept?
+- If we stop using you, what do we keep?
+
+## How a project with us starts
+
+We start with how the job runs now. Here that means the orders inbox and whoever keys from it. We’ll ask for a batch of real orders, the ugly ones included, and look at your catalogue, your price lists and how your ERP takes orders in. Then you get a written quote. It says what you get, what we need from you, what’s outside scope and when each piece lands.
+
+You see a first prototype early. For a job like this, the sensible one reads your real orders into drafts and shows the review screen, without writing anything to your live system. You review it and sign it off before we build the rest.
+
+If that 8 am inbox sounds familiar, [send us a few lines about it](/contact). Bring the ugliest PO you’ve got.

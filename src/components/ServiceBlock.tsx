@@ -18,7 +18,13 @@ export function ServiceBlock({ service }: { service: Service }) {
   });
 
   return (
-    <article ref={ref} className="flex min-h-[92svh] flex-col justify-center py-16 md:min-h-svh">
+    // The id lets other pages link to one service (/#orders). On phones the pinned plate covers the top of the
+    // block, so a link lands that much further down.
+    <article
+      ref={ref}
+      id={service.id}
+      className="flex min-h-[92svh] scroll-mt-[calc((100vw-2*var(--aw-margin))*5/7+1rem)] flex-col justify-center py-16 md:min-h-svh md:scroll-mt-0"
+    >
       <h3 className="text-title">{service.title}</h3>
 
       <dl className="mt-8 grid gap-6">

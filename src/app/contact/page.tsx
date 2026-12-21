@@ -1,34 +1,35 @@
-import type { Metadata } from "next";
-import { Address } from "@/components/Address";
 import { EnquiryFunnel } from "@/components/enquiry/EnquiryFunnel";
+import { JsonLd } from "@/components/JsonLd";
 import { Plate } from "@/components/Plate";
-import { INVITATION } from "@/content/site";
+import { Location } from "@/components/sections/Location";
+import { META } from "@/content/meta";
+import { INVITATION, ROUTE } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+import { studioPage } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: INVITATION,
-  description:
-    "Tell Arbour Works which bit of the job is slowing the team down. A few taps and one short answer, then pick a time to talk or get a reply by email.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = pageMetadata({ ...META.contact, path: ROUTE.contact });
 
 export default function Contact() {
   return (
-    <section className="page-grid pt-12 pb-24 md:pt-16 md:pb-40">
-      <div className="col-span-full md:col-span-6">
-        <h1 className="text-section">{INVITATION}</h1>
-        <p className="mt-4 max-w-[46ch] text-muted">
-          A few taps and one short answer. Then pick a time to talk, or we’ll reply by email.
-        </p>
-        <div className="mt-12">
-          <EnquiryFunnel />
+    <div className="pb-24 md:pb-40">
+      <JsonLd data={studioPage("ContactPage", ROUTE.contact, META.contact)} />
+      <section className="page-grid pt-12 md:pt-16">
+        <div className="col-span-full md:col-span-6">
+          <h1 className="text-section">{INVITATION}</h1>
+          <p className="mt-4 max-w-[46ch] text-muted">
+            A few taps and one short answer. Then pick a time to talk, or we’ll reply by email.
+          </p>
+          <div className="mt-12">
+            <EnquiryFunnel />
+          </div>
         </div>
-      </div>
 
-      <aside className="col-span-full mt-16 md:sticky md:top-[calc(var(--aw-header)+24px)] md:col-span-5 md:col-start-8 md:mt-0 md:self-start">
-        <Plate scene="enquiry" />
-        <h2 className="mt-8 text-label text-muted">The studio</h2>
-        <Address className="mt-2" />
-      </aside>
-    </section>
+        <div className="col-span-full mt-16 md:sticky md:top-[calc(var(--aw-header)+24px)] md:col-span-5 md:col-start-8 md:mt-0 md:self-start">
+          <Plate scene="enquiry" />
+        </div>
+      </section>
+
+      <Location />
+    </div>
   );
 }

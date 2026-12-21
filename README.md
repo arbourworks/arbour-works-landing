@@ -1,12 +1,19 @@
 # Arbour Works website
 
-The website for [Arbour Works](https://arbourworks.com.au), an independent design and software studio in South Yarra, Melbourne. Three pages, built with Next.js 16 (App Router), Tailwind CSS 4 and three.js through React Three Fiber.
+The website for [Arbour Works](https://arbourworks.com.au), an independent design and software studio in South Yarra, Melbourne. Three pages, a blog and the legal pages, built with Next.js 16 (App Router), Tailwind CSS 4, MDX and three.js through React Three Fiber.
 
 | Page | What it is for |
 | --- | --- |
 | `/` | What the studio does: six services, each with a 3D model that scrolls from how the job runs today to how it runs once built |
 | `/about` | Who does the work and how a job runs |
 | `/contact` | The enquiry: five short steps, then a booking calendar or a reply by email |
+| `/blog` | Plain explanations of each kind of work the studio does, newest first, linked from the footer |
+| `/blog/<slug>` | One post |
+| `/blog/feed.xml` | The posts as an RSS feed |
+| `/privacy`, `/terms` | The privacy policy and the terms of use, linked from the footer |
+| Any other address | A 404 page with links back into the site |
+
+Crawlers and browsers also read `/sitemap.xml`, `/robots.txt`, `/llms.txt` (a summary for AI assistants) and `/manifest.webmanifest`, all built from the same content as the pages.
 
 ## Run it
 
@@ -44,30 +51,71 @@ Copy `.env.example` to `.env.local`.
 | `ENQUIRY_TO` | The inbox enquiries go to |
 | `ENQUIRY_FROM` | A sender on a domain verified with Resend |
 | `NEXT_PUBLIC_BOOKING_URL` | Optional. The inline embed address of a Google Calendar appointment schedule (Share, Website embed, Inline, then the iframe's `src`) |
+| `GOOGLE_SITE_VERIFICATION` | Optional. The content value of Google Search Console's verification meta tag. Set it before building. Verifying by DNS record needs neither this nor the next |
+| `BING_SITE_VERIFICATION` | Optional. The content value of Bing Webmaster Tools' verification meta tag. Set it before building |
 | `RESEND_API_URL` | Testing only. Sends enquiries, and the API key, to a stand-in host. Never set it on a live site |
 
 Until the first three are set, the enquiry tells the visitor it did not send and keeps their answers. Until the booking link is set, no calendar is offered.
 
-The studio's address, the reply-time promise and the social links are in `src/content/site.ts`. A social profile with no link yet shows in the footer as plain text.
+The studio's address and map coordinates, the reply-time promise and the social links are in `src/content/site.ts`. A social profile with no link yet shows in the footer as plain text, and joins the structured data once it has one. Each page's title and description in search results are in `src/content/meta.ts`.
+
+## Write a blog post
+
+Add one file to `src/content/blog`. Its name is the post's address, so `manual-labour-automation.mdx` is published at `/blog/manual-labour-automation`.
+
+```mdx
+export const post = {
+  title: "Order entry automation: how it works and when to skip it",
+  description: "How order entry automation reads purchase orders and drafts the order in your ERP for a person to approve.",
+  published: "2026-12-21",
+  updated: "2027-02-03",
+  service: "orders",
+};
+
+The first paragraph. Write the rest in markdown, with `##` for headings. The title is the page's only `h1`.
+```
+
+| Field | What it does |
+| --- | --- |
+| `title` | The heading, the browser tab, the share card and the title in search results. Search results add " / Arbour Works" if the whole still fits in 60 characters |
+| `description` | The introduction under the heading, and the summary in search results, the blog list and the feed. 140 to 160 characters, so search results show it whole |
+| `published` | The day it went live, as YYYY-MM-DD. Posts are listed newest first |
+| `updated` | Optional. The day it last changed in substance, as YYYY-MM-DD. Search engines are told it changed |
+| `service` | Optional. One of `integration`, `quoting`, `portal`, `orders`, `brand` or `saas`. The post shows that service's model |
+
+Leave a blank line after the `post` block. Reading time is worked out from the word count. A missing or misspelt field, or a description of the wrong length, stops the build with a message naming the file and the field. Run `make check` and `make build` before publishing.
+
+Each post gets its own share card, structured data and a place in the sitemap, the feed and `/llms.txt`. It ends with a link to its service on the home page and links to three other posts. To point a reader to another post in the text, link to its address, for example `[order entry automation](/blog/manual-labour-automation)`.
 
 ## How it is put together
 
 Every word is server-rendered HTML. The 3D loads afterwards and draws on top, so the headline is the first thing painted and every page reads the same without WebGL.
 
-- `src/content` holds the copy and the studio's details.
+- `src/content` holds the copy and the studio's details. Long-form text, the blog posts and the legal pages, is MDX, and `src/mdx-components.tsx` sets it in the design system.
 - `src/components` holds the page sections and the enquiry.
 - `src/three` holds everything three.js. It is loaded lazily and never runs on the server.
-- `src/lib` holds everything that is not a component: the scroll maths and the enquiry rules (both pure and unit-tested), the small stores that pass scroll and enquiry progress to the 3D, the saved draft, and the code that emails an enquiry.
+- `src/lib` holds everything that is not a component: the scroll maths and the enquiry rules (both pure and unit-tested), the small stores that pass scroll and enquiry progress to the 3D, the saved draft, the code that emails an enquiry, the blog loader, which reads and checks every post, and what search engines read (below).
+
+### Search
+
+Every page is prerendered: the root layout sets `ensureStatic = "navigation"`, so the build fails if a change would make any page render per request. Titles, descriptions and structured data are in the first HTML response for every crawler.
+
+- **Titles and descriptions.** `src/content/meta.ts` holds them, and `pageMetadata` in `src/lib/metadata.ts` adds the canonical address and the feed link. Titles put the page first and the studio's name last ("About the studio in South Yarra, Melbourne / Arbour Works"). `src/lib/seo.test.ts` checks their lengths.
+- **Structured data.** `src/lib/schema.ts` builds the schema.org data from the same facts as the pages: the studio as a `LocalBusiness` with its address, coordinates and six services, and the site, on every page; `AboutPage` and `ContactPage`; the `Blog`; each post as a `BlogPosting` with its breadcrumb.
+- **Share cards.** `src/lib/shareCard.tsx` draws the card shown when a link is shared: one for the site, one for the blog, and one for each post with its title. The `opengraph-image.tsx` files in `src/app`, `src/app/blog` and `src/app/blog/[slug]` call it.
+- **Crawl files.** The sitemap gives a date only where the content records one: a post's `published` or `updated`, a legal page's `updated`. `robots.ts` lets every crawler in, AI assistants included, and the terms of use say the same.
 
 ### One canvas, many scenes
 
 There is one WebGL canvas, fixed over the viewport and shared by every page (`src/three/StageCanvas.tsx`). Each `Plate` reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas draws only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up.
 
-Nothing loops. Scenes on the page play to the scroll, and the letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the hero holds still, the enquiry letter jumps from step to step, and every scrolled model is either unplayed or finished.
+Nothing loops. Scenes on the page play to the scroll. A model on a plate of its own plays over three quarters of the plate's height, from when the plate is nearly half in view, or, for a plate already in the first screen, from where it rests with the page at the top. The letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the hero holds still, the enquiry letter jumps from step to step, and every scrolled model is either unplayed or finished.
 
 ### Models are data
 
 Each model in `src/three/dioramas` is a list of card parts. Each part lists where it is at moments of the model's story, from 0 to 1. `src/three/model.ts` defines the format and `Diorama.tsx` draws any model.
+
+The map beside the address (`src/three/dioramas/map.ts`) is one of them. It shows the streets around the office, simplified from OpenStreetMap data and measured in metres from the office. Its blocks rise from a flat plan, then the studio's marker lands on 11 Wilson Street. The page credits OpenStreetMap under the map.
 
 Because models are data, `src/three/dioramas/dioramas.test.ts` checks every model at 1,001 evenly spaced moments and six aspect ratios. At each of them:
 
@@ -93,8 +141,11 @@ three.js is pinned at 0.182, the last release before `THREE.Clock` was deprecate
 
 - Set the Resend variables and the booking link on the host.
 - Check the reply-time promise in `src/content/site.ts` against what the studio can keep.
-- Fill in the social links.
-- The Y Combinator mark is YC's trademark. Its terms ask for written permission before it is used.
-- The enquiry's collection notice has no privacy policy to link to yet.
+- Fill in the social links in `src/content/site.ts`. LinkedIn matters most for this kind of buyer.
+- Prove the studio owns the domain to Google Search Console and Bing Webmaster Tools, by DNS record or with the two verification variables. Submit `https://arbourworks.com.au/sitemap.xml` to both. In Search Console, leave Search generative AI on "Include".
+- Serve the site from `https://arbourworks.com.au` only, with `www` and `http` redirecting there. If a CDN such as Cloudflare sits in front, turn off its AI crawler blocking and its managed robots.txt, and let verified bots past any bot challenge, or it will undo `robots.ts`. Keep preview deployments out of search results.
+- List the office on Google Business Profile, named exactly "Arbour Works", primary category "Software company". 11 Wilson St is The Commons, a shared building. Google lists an office in one only if it has signage, takes customers in business hours and is staffed by the studio's own people. If that isn't so, list the studio as a service-area business with the address hidden. If the office has a suite or level number, add it to the address in `src/content/site.ts` so the site and the profile match. Then add the profile's Maps link to the studio's structured data in `src/lib/schema.ts`. List the same details, in the same form, on Bing Places and Apple Business Connect.
+- Have a lawyer check the privacy policy and the terms of use. Add the registered business name, the ABN and a contact for privacy questions to both.
+- Name the website host and the email inbox provider in the privacy policy once they are chosen. It says "our website host" and "the provider of our email inbox" for now.
 - The enquiry has a trap field for bots but no limit on how often it can be sent. Add a rate limit or a challenge on the host.
 - The six service examples are illustrations. Add real projects alongside them as they finish.

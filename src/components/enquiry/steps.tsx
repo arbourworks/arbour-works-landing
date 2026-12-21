@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { SITE } from "@/content/site";
+import { ROUTE, SITE } from "@/content/site";
 import {
   type Enquiry,
   type EnquiryErrors,
@@ -29,7 +30,11 @@ const STEP_COPY: Record<Step, { heading: (need: string) => string; note?: ReactN
         {SITE.name} uses what you send to reply to your enquiry, and for nothing else. It reaches our inbox through
         Resend, our email provider, which may store it overseas.
         {SITE.bookingUrl && " If you book a call, Google handles the booking."} Ask us at any time to show you, correct
-        or delete what we hold.
+        or delete what we hold. The{" "}
+        <Link href={ROUTE.privacy} className="underline">
+          privacy policy
+        </Link>{" "}
+        has the rest.
       </p>
     ),
   },

@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ELSEWHERE, PAGES, SITE } from "@/content/site";
-import { Address } from "./Address";
+import { ELSEWHERE, LEGAL, PAGES, SITE } from "@/content/site";
 import { Logo } from "./Logo";
 
-function Column({ title, wide = false, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
+/** The two lists, and the legal links under them, share the last four columns, two each. */
+const RIGHT = "col-span-full grid grid-cols-subgrid md:col-span-4 md:col-start-9";
+
+function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={wide ? "col-span-2 md:col-span-3" : "col-span-2"}>
+    <div className="col-span-2">
       <h2 className="text-label text-ivory/60">{title}</h2>
       <div className="mt-4 grid gap-2">{children}</div>
     </div>
@@ -21,36 +23,43 @@ export function Footer() {
           <p className="mt-6 max-w-[28ch] text-ivory/80">{SITE.descriptor}.</p>
         </div>
 
-        <Column title="Studio" wide>
-          <Address />
-        </Column>
+        <div className={RIGHT}>
+          <Column title="Pages">
+            {PAGES.map((page) => (
+              <Link key={page.href} href={page.href} className="hover:underline">
+                {page.label}
+              </Link>
+            ))}
+          </Column>
 
-        <Column title="Pages">
-          {PAGES.map((page) => (
-            <Link key={page.href} href={page.href} className="hover:underline">
-              {page.label}
-            </Link>
-          ))}
-        </Column>
+          <Column title="Elsewhere">
+            {ELSEWHERE.map(({ label, href }) =>
+              href ? (
+                <a key={label} href={href} className="hover:underline">
+                  {label}
+                </a>
+              ) : (
+                <span key={label} className="text-ivory/60">
+                  {label}
+                </span>
+              ),
+            )}
+          </Column>
+        </div>
 
-        <Column title="Elsewhere">
-          {ELSEWHERE.map(({ label, href }) =>
-            href ? (
-              <a key={label} href={href} className="hover:underline">
-                {label}
-              </a>
-            ) : (
-              <span key={label} className="text-ivory/60">
-                {label}
-              </span>
-            ),
-          )}
-        </Column>
-
-        <p className="col-span-full flex justify-between border-t border-ivory/20 pt-6 text-label text-ivory/60">
-          <span>© {SITE.name}</span>
-          <span>{SITE.domain}</span>
-        </p>
+        <div className="col-span-full grid grid-cols-subgrid gap-y-3 border-t border-ivory/20 pt-6 text-label">
+          <p className="col-span-full flex gap-(--aw-gap) text-ivory/60 md:col-span-5">
+            <span>© {SITE.name}</span>
+            <span>{SITE.domain}</span>
+          </p>
+          <nav aria-label="Legal" className={RIGHT}>
+            {LEGAL.map((page) => (
+              <Link key={page.href} href={page.href} className="col-span-2 hover:underline">
+                {page.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </div>
     </footer>
   );

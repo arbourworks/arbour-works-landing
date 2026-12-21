@@ -1,3 +1,5 @@
+import type { ServiceId } from "@/content/services";
+
 /** What a scene is drawn on. `plate` is a dark photographic plate. `page` is the section of the page behind it. */
 export type Surface = "plate" | "page";
 
@@ -12,6 +14,14 @@ export const SURFACE = {
   enquiry: "plate",
   studio: "page",
   invitation: "page",
-} as const satisfies Record<string, Surface>;
+  map: "plate",
+  // Each service's model on a plate of its own. Every service must have one.
+  integration: "plate",
+  quoting: "plate",
+  portal: "plate",
+  orders: "plate",
+  brand: "plate",
+  saas: "plate",
+} as const satisfies Record<string, Surface> & Record<ServiceId, Surface>;
 
 export type SceneName = keyof typeof SURFACE;

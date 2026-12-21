@@ -1,0 +1,123 @@
+export const post = {
+  title: "How SaaS development works, from sketch to paying customers",
+  description: "How a SaaS product gets built, step by step: scope, data, screens, billing, accounting connections and launch. Plus when it isn’t worth building one.",
+  published: "2026-12-21",
+  service: "saas",
+};
+
+Say a builder keeps a spreadsheet for variations. It’s good. Two other builders have asked for a copy, and one has offered to pay for it. The next step is software that other builders log in to and pay for each month. Building that is SaaS development (SaaS is short for software as a service, which nobody says out loud). End to end means one team takes it from the spreadsheet, or a sketch on the back of a quote pad, to a live product with paying customers.
+
+The builder is made up. We’ll follow that spreadsheet through the whole build.
+
+## What a SaaS product is, in plain words
+
+From the outside it’s a website with a login. Underneath, a few things separate a product from a tool one business uses:
+
+- Many businesses use the same software, and each one sees only its own data. The builder in Geelong never sees the Ballarat builder’s variations.
+- Each business has people in different roles. The owner pays the bill, the site supervisor raises a variation, the client signs it.
+- It charges customers every month without anyone sending an invoice by hand.
+- It connects to what they already run, like Xero or MYOB for the books.
+- Someone answers the support emails.
+
+Most of that list has nothing to do with variations. All of it has to be built.
+
+## How a SaaS product gets built, step by step
+
+### 1. Cut the sketch down to a first version
+
+Every sketch is too big, because it shows the whole idea. The first version should do one job for one kind of customer, well enough that they’d be annoyed to lose it. For the builder, that job is raising a variation, getting the client’s sign-off and getting it onto the next progress claim. Reports and a phone app for subbies can wait. Other developers will call this first version an MVP, short for minimum viable product.
+
+Basecamp’s Shape Up method has a good rule for this. Decide how much time the first version is worth before anyone designs it, then cut features to fit. We’ll argue for cutting. You make the call, because it’s your product. What comes out is a written list of what’s in and what’s out.
+
+### 2. Work out the data and the rules
+
+Before any screens, we work out what the product keeps track of and the rules between those things. A variation belongs to a job. A job belongs to a builder. A variation can’t go on a claim until the client approves it. A supervisor can raise one, but only the owner can change the price. The product records who approved what and when, because that record settles the argument six months later.
+
+This is also where the wall between customers goes in. Every record carries the business it belongs to, and the product checks that on every request. Developers call it tenant isolation. It goes in on day one, along with an automated test that logs in as one builder and tries to open another builder’s job. The test runs before every release, and the product should turn it away every time. Getting it wrong means one customer reading another’s numbers.
+
+### 3. Turn the sketch into screens
+
+The same team designed the data, so the screens follow the rules. The button that puts a variation on a claim isn’t there until the client has signed.
+
+Design also settles questions the spreadsheet never raised. The builder’s client has no login and doesn’t want one, so sign-off has to work from a link on their phone.
+
+You see a clickable prototype early, and so should two or three of the people you hope will buy it. You review it and sign it off before we build the rest.
+
+### 4. Build the billing
+
+It’s tempting to leave billing to last. It decides whether the product is a business.
+
+A payment provider such as Stripe holds the card and tells the product whether each payment went through. The rest is decisions. You decide how long the free trial runs and what happens the day it ends. When a card fails, Stripe retries it for a while. After that the product has to do something: lock the account, make it read-only, or keep it open and email the owner. A builder locked out of their variations the morning a claim is due will remember it. Once your business is registered for GST, customers will expect a valid tax invoice each month, and the product has to produce it.
+
+Renewal and cancellation are a legal matter too. From 1 July 2027 the Australian Consumer Law [bans subscription traps](https://ministers.treasury.gov.au/ministers/andrew-leigh-2025/media-releases/unfair-trading-tricks-and-traps-be-banned). Sellers will have to state the key terms before sign-up and make cancelling easy, and the subscription rules cover some small-business customers as well as consumers. The ACCC was acting before that. In 2023 it accepted a court-enforceable undertaking from [a tradie platform](https://www.accc.gov.au/media-release/tradie-platform-hipages-rectifies-subscription-trap-issues), many of whose subscribers didn’t know their contracts renewed automatically. So the cancel button goes in the account screen, and a lawyer reads the terms before launch.
+
+### 5. Connect it to the tools customers keep
+
+A builder won’t thank you for software that makes the office retype every variation into the accounts. So the product connects. Each builder clicks Connect, logs in to their own Xero or MYOB and approves the link. From then on, approved variations arrive there as invoice lines.
+
+Two things need settling early. The first is what happens when the two systems disagree, say when someone deletes the invoice in Xero. The product should show the mismatch to a person and never drop it without a word. The second is the accounting platform’s own rules. Xero, for one, caps how many businesses a new app can connect to until the app passes its certification, and charges a monthly fee on the larger plans. Put that in the plan from the start.
+
+### 6. Launch, then stay close for the first month
+
+Launch is when the useful feedback starts. Onboard the first customers by hand. Sit with them while they load their own jobs and watch where they get stuck. Paul Graham’s essay “Do Things that Don’t Scale” makes the case for this better than we could. The product also needs error alerts that reach a person, backups someone has tried restoring and a support inbox that gets read.
+
+## What you decide, and what you own
+
+You sign off the scope, the prototype and each release. If the product uses AI anywhere, say to read a supplier invoice or draft a report, it drafts and a person approves before anything reaches a customer.
+
+The code, the hosting account, the payments account and the domain should all be in your name. If they sit in a developer’s name, changing developers means asking permission to take your own product with you.
+
+## What a SaaS product looks like in other industries
+
+None of these is a client. They’re illustrations, here so you can picture the work in a trade closer to yours.
+
+### Hospitality: a recipe costing tool
+
+Say a chef runs three venues and has built a costing spreadsheet because supplier prices keep moving under the menu. Every Monday the produce and dry goods invoices come in, butter is up again, and someone works out which dishes have slipped below target GP.
+
+As a product, each venue forwards its invoices. AI reads the lines and matches them to ingredients, and a person confirms anything it isn’t sure of. Recipe costs update, and the head chef sees which dishes need a new price or a smaller portion before the next menu print.
+
+### Freight: a booking and delivery portal
+
+Take a regional freight carrier. Bookings arrive by email and phone. Someone types them into a run sheet, drivers come back with paper consignment notes, and customers ring at three o’clock to ask where their pallet is.
+
+The product lets freight customers book online and gives drivers a phone screen for proof of delivery, with a photo and a signature. Each week’s consignments land in MYOB as invoice lines. When other carriers sign up, each gets its own rates and customers under its own logo, on the same software. Dispatch still decides who drives what.
+
+### Allied health: return-to-work reports
+
+Picture a physio practice that treats a lot of injured workers. Insurers and case managers want regular progress reports, each on the form that insurer asks for, and each written up from treatment notes in a practice system such as Cliniko.
+
+The product drafts the report from the notes. The treating physio edits it and signs it off, and it goes to the case manager with a record of when it was sent. Health information changes the job. Every practice that buys the product is [covered by the Privacy Act](https://www.oaic.gov.au/privacy/your-privacy-rights/health-information/what-is-a-health-service-provider) whatever its size, so each one will ask where patient records are stored and who can open them. Those answers, and a plan for a breach, go into the first version.
+
+## Why design and engineering sit in one team
+
+When a design agency draws the product and a development shop builds it, the drawings can promise things the data can’t do, and the build fills the gaps with choices nobody designed. Every question goes back across the gap, usually by email.
+
+With one team, the person deciding where the button goes sits with the person deciding what the button does. The sign-off link in step 3 is a design decision and a data decision at once. Our engineers previously built product at Y Combinator startups in Silicon Valley, where getting from a sketch to paying customers is the job.
+
+## When building a SaaS product isn’t worth it
+
+Sometimes the right answer is to not build one.
+
+- **Something off the shelf already does it.** Trades have ServiceM8, Tradify and Fergus. Clinics have Cliniko. If one fits most of the way, pay the subscription and keep your money.
+- **Only your business needs it.** Then it can skip sign-ups, billing and the wall between customers, which makes it a smaller job. We do that too, as [custom business software](/blog/custom-business-software).
+- **Nobody outside the business has said they’d pay.** Ask the builders who wanted the spreadsheet. If none of them will pay for a rough version, a polished one won’t change their minds.
+- **Nobody will run it after launch.** A product needs an owner: someone to answer customers, decide what comes next and pay the hosting bill. Without one it goes stale.
+
+Software also doesn’t sell itself. We build the product. Finding the customers stays your job.
+
+## Questions to ask a SaaS development company
+
+Whoever you talk to, us included, ask these:
+
+- Whose name are the code, the hosting, the payments account and the domain in?
+- How is each customer’s data kept apart, and how do you test it?
+- What happens when a payment fails, and how does a customer cancel?
+- What do I get at handover, and could another team pick it up?
+- Who fixes things in the first month after launch?
+
+## How a project starts
+
+We start with a good look at how the job runs now. For a product, that usually means the spreadsheet or the sketch, plus the list of people who said they’d buy it. Then comes a written quote that says what you get, what we need from you, what’s outside scope and when each piece lands. At handover, the design files, code and notes are in the folder.
+
+A sketch, or a spreadsheet people keep asking to borrow, is enough to [start a project](/contact).

@@ -3,12 +3,20 @@
 import { View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef, useState } from "react";
-import { STANDALONE_MODELS } from "./dioramas";
+import { SERVICE_IDS, type ServiceId } from "@/content/services";
+import { SERVICE_PLATES, STANDALONE_MODELS } from "./dioramas";
 import { HostContext } from "./host";
 import { HeroScene } from "./scenes/HeroScene";
 import { EnquiryModel, ScrolledModel } from "./scenes/ModelScene";
 import { WorkScene } from "./scenes/WorkScene";
 import { type SceneName, type Surface, SURFACE } from "./surface";
+
+type Draw = (surface: Surface) => ReactNode;
+
+/** Each service's model on a plate of its own, by the service's id. */
+const SERVICE_SCENES = Object.fromEntries(
+  SERVICE_IDS.map((id) => [id, (surface: Surface) => <ScrolledModel model={SERVICE_PLATES[id]} surface={surface} />]),
+) as Record<ServiceId, Draw>;
 
 /** Every scene on the page, by the name its plate asks for it with. Each is drawn on its plate's surface. */
 const SCENES = {
@@ -19,7 +27,9 @@ const SCENES = {
   studio: (surface) => <ScrolledModel model={STANDALONE_MODELS.cards} surface={surface} />,
   invitation: (surface) => <ScrolledModel model={STANDALONE_MODELS.letter} surface={surface} />,
   enquiry: (surface) => <EnquiryModel surface={surface} />,
-} satisfies Record<SceneName, (surface: Surface) => ReactNode>;
+  map: (surface) => <ScrolledModel model={STANDALONE_MODELS.map} surface={surface} />,
+  ...SERVICE_SCENES,
+} satisfies Record<SceneName, Draw>;
 
 /** Tells the page once the scene has been drawn, so it can drop its poster. */
 function OnFirstDraw({ onDraw }: { onDraw: () => void }) {

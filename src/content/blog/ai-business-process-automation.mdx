@@ -1,0 +1,132 @@
+export const post = {
+  title: "Automating quotes and approvals with AI: how it works",
+  description: "How AI quote automation works: AI reads the request, your own pricing rules do the maths, and a person approves every quote before it goes out.",
+  published: "2026-12-21",
+  service: "quoting",
+};
+
+Say a quote request lands at 4.40 pm on a Tuesday. It has a drawing, a quantity, a delivery address and a customer on a special price that only one person in the building remembers. That person is on site until Thursday.
+
+AI and business process automation is the work of taking a job like this, quoting or approvals, and putting it on rails. AI reads the request, your own pricing rules do the maths, AI writes the draft, and a person approves it before anything goes out.
+
+## What putting quoting “on rails” means
+
+Rails means the same steps in the same order, every time. A request can’t skip the margin check because it came in on a Friday. A quote can’t go out without someone’s name on the approval.
+
+The AI part is smaller than most people expect. It does two jobs: reading messy inputs (an email, a PDF, a scanned drawing) and writing a readable draft. It doesn’t set your prices. Those come from rules your business already has, even if they live in a spreadsheet, on a laminated sheet by the phone or in one person’s head.
+
+## The pricing rules come before the software
+
+Every business that quotes has pricing rules. Few have them written down in one place. So the first job is to sit with the people who quote and write down what they do:
+
+- where prices come from: a price list, a supplier file, this month’s steel price, a rate card
+- which customers have their own pricing, and where that agreement lives
+- what gets added on, such as freight, a minimum order charge or an after-hours rate
+- the margin floor, and who is allowed to go below it
+- which jobs nobody should quote without a site visit
+- who approves what, and who covers when they’re on leave
+
+This can be the most useful part of the project, and no software exists yet. If two estimators price the same job differently, this is where it comes out.
+
+## What happens to one quote request, step by step
+
+### The request arrives
+
+It comes in the way it already does: an email to the quotes inbox, a web form, a PDF from a builder. Nobody learns a new address.
+
+### AI reads it
+
+AI pulls out the facts a quote needs: customer, items, quantities, specs, delivery address, due date. Each fact keeps a pointer to where it came from, so a person can check “2 mm aluminium” against the line on the drawing.
+
+Then code checks the reading. A missing quantity gets flagged. So does a thickness you don’t stock. What code can’t catch is a misread that still looks valid, like a 3 read as an 8. That is why the source sits beside every fact and a person reads the draft.
+
+The system also matches the customer and each item to your records. Anything it can’t match goes to a person with the likely options listed, and it saves their pick for next time.
+
+### Your rules do the maths
+
+Ordinary code works out the price, in the order your estimators do it now. That might be the customer’s agreed price if they have one and the price list if they don’t, then quantity breaks, then freight, then a margin check against the floor.
+
+Every total traces back to a rule and a line on the price list. Code doing arithmetic is boring and easy to check. A language model doing arithmetic is neither.
+
+### AI writes the draft
+
+With the numbers fixed, AI writes the parts that are words: the scope, the inclusions and exclusions, the cover note. It works from your templates and standard terms. Code puts the prices and totals into the document, so the AI never retypes a number and can’t change one.
+
+### A person approves it
+
+The approver sees the draft, the original request beside it and anything the system flagged: a margin under the floor, an item it couldn’t match, a customer over their credit limit. They approve it, edit it or send it back. If anyone changes a price afterwards, the quote goes back for approval.
+
+Your rules decide who sees what. A routine reorder might go to whoever handled the request. A big job, or anything under the floor, goes to whoever signs those off now. Send everything to the owner and you’ve only moved the queue from the estimator’s desk to the owner’s inbox.
+
+The federal government’s [Guidance for AI adoption](https://www.ai.gov.au/staying-safe-and-responsible/essential-ai-practices/guidance-ai-adoption-foundations) lists “maintain human control” among its six essential practices, and suggests human review where the stakes are high. A price with your name on it seems high enough to us.
+
+### It goes out and gets filed
+
+Approved quotes go out in one format from the system you already quote from, whether that’s Xero, MYOB, Simpro or your ERP. The system keeps the request, the draft, any edits and the approver’s name together, so six months later you can see why the price was what it was.
+
+## Quote automation, CPQ software or an AI agent?
+
+There are a few ways to automate quoting, and each has a catch.
+
+| Approach | Suits | The catch |
+| --- | --- | --- |
+| Tighten the tools you have: templates, a current price list, built-in approval settings | Low volumes, simple pricing | Staff still read every request and key every line |
+| Buy CPQ software (configure, price, quote) | Products with many options | You set your pricing up the product’s way, and someone usually still reads each emailed request |
+| Rules for the numbers, AI for the reading and writing, a person approving | Plenty of requests, messy inputs, pricing you can write down | Someone has to write the rules down and keep them current |
+| Let an AI agent (AI that chooses its own next step) run the whole thing | Jobs where a wrong answer is cheap | Hard to predict, hard to audit, and it can quote a price you never set |
+
+We build the third kind. The steps are fixed, and AI only works where reading or writing is the job. In practice that’s four pieces around the tools you keep: a reader on the quotes inbox, your rules in tables your staff can change without a developer, an approval screen, and a connection to the system your quotes go out from.
+
+## What it looks like in four industries
+
+These are illustrations, not clients.
+
+### A sheet metal fabricator
+
+Take a shop that cuts, folds and powder coats sheet metal. Requests arrive as an email with a PDF drawing and a DXF file, and the estimator retypes the lot from a costing spreadsheet into MYOB. On rails, AI reads the email and the drawing notes, and code measures the cut length from the DXF. The costing sheet becomes the rules: material at this month’s price, machine time per bend, the coating rate. The system flags a tolerance note it can’t read, or a finish that isn’t on the list, and leaves it unpriced.
+
+### An electrical contractor
+
+Say a commercial electrical contractor does maintenance for facilities managers. An email asks for new emergency lighting on level three and a look at two switchboard faults, after hours only. The contractor runs Simpro, which can hold a quote for approval before it’s sent. The system drafts the quote there from the company’s catalogue, labour times and the wholesaler’s price file, adds the after-hours rate and parks it at that approval step. It prices the lighting and flags the faults, because nobody can quote a fault they haven’t seen.
+
+### A plumbing wholesaler
+
+Take a plumbing wholesaler. A builder emails a fixture schedule for a twelve-townhouse job and asks for project pricing. A branch rep works through it line by line in Pronto Xi and walks anything under margin to the branch manager. The system matches each line to the catalogue, applies the builder’s contract pricing and any supplier deal the job qualifies for, and drafts the project quote. The branch manager sees only the lines below the margin floor.
+
+### An accounting firm
+
+Approvals come up outside quoting too. Take an accounting firm sending engagement letters for the new financial year. A manager checks last year’s work, the fee and any new entities, then drafts each letter in Ignition for a partner to approve. The system pulls last year’s jobs and time from the practice software, applies the firm’s fee schedule and drafts the letter. A partner still approves every one, with last year’s numbers beside the draft.
+
+## Where quoting automation goes wrong
+
+**Only the easy requests were built for.** A clean email works in the demo. Then a customer sends a photo of a handwritten list. Every step needs an answer for when the system can’t finish. Usually that’s a person, handed whatever the system managed.
+
+**The approver stops reading.** When nearly every draft is right, people start approving on autopilot. [A 2025 experiment on how people check AI suggestions](https://arxiv.org/abs/2509.08514) found that participants who favoured automation leaned on the suggestions too heavily, and sceptics caught more errors. When fixing a flagged error took extra work, people let more wrong suggestions through. So the approval screen leads with what’s unusual and why, and editing a draft has to be as quick as approving it. That screen is a design job, and we do the design as well as the engineering.
+
+**Prices drift.** The steel price moves, a supplier sends a new file and the system keeps quoting the old one. Every draft should show the date of the prices it used.
+
+**The words promise more than the numbers.** A drafted cover note can mention a lead time or an inclusion nobody agreed to. Keep the AI to your standard terms, and make sure the approver reads the text as well as the total.
+
+## When quote automation isn’t worth doing
+
+If you send a handful of quotes a week and they go out fine, keep the spreadsheet.
+
+If every job is one of a kind and priced on judgement, like a heritage restoration, a system won’t add much. That price belongs to the estimator.
+
+If your pricing changes faster than anyone could write it down, the rules will always be behind.
+
+A messy price list has to be fixed first. Automation makes a messy price list wrong faster.
+
+And if you want nobody involved at all, that isn’t what we build. AI misreads things, handwriting and poor scans especially, so every quote gets a person’s sign-off.
+
+Even where it fits, it isn’t finished at handover. The AI model that reads each request charges by use, and someone on your side has to own the price list and the approval limits as they change.
+
+## How a project like this starts
+
+It starts with a good look at how quoting runs now. Usually that means the spreadsheet, the quotes inbox and a stack of recent quotes, the awkward ones included.
+
+Then you get a written quote of our own. It says what you get, what we need from you, what’s outside scope and when each piece lands.
+
+You see a first prototype early. For quoting, the sensible one runs on requests you’ve already quoted, so you can put its drafts beside what your team sent and see where they differ. You review it and sign it off before we build the rest. At handover, the design files, code and handover notes are in the folder.
+
+If there’s a quote request sitting in an inbox waiting for the one person who knows the price, [tell us about it](/contact).

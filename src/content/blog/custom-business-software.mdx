@@ -1,0 +1,121 @@
+export const post = {
+  title: "Custom business software: when off-the-shelf won’t fit",
+  description: "How custom business software and customer portals get built around the tools you keep, what to ask whoever builds yours, and when to buy instead.",
+  published: "2026-12-21",
+  service: "portal",
+};
+
+A customer emails to ask where their order is and what they paid for the same thing last time. Someone opens the accounting system, then the stock spreadsheet, then their sent folder, and replies after lunch. Custom business software is software built around how one business sells and runs, so that answer is already on a screen. A customer portal is the part your customers log into. They see their own prices, orders and paperwork, and your office stops being the help desk for its own information.
+
+## The short version, for your business partner
+
+You keep the software you already pay for. Accounts stay in Xero or MYOB, jobs stay in the job system, email stays in Outlook. The custom part sits beside them and does the one thing they can’t, because that thing is particular to how you sell. It reads from and writes to those systems, so nobody types the same order in twice. Where a decision matters (a price, an approval, a change to a job), a person on your team still makes it.
+
+What you end up with is usually a website with a login, at your own web address and in your own brand, that works on a phone.
+
+## Off-the-shelf vs custom software: where the line sits
+
+Most of what a business does is the same as every other business: payroll, BAS, bank reconciliation, rostering. Buy software for those and change your process to suit it. The software writer Martin Fowler says to be hard-nosed about customising a package for ordinary work, because the customisations can break when the vendor upgrades ([Package Customization](https://www.martinfowler.com/bliki/PackageCustomization.html)). His alternative is the one this post describes. Leave the package alone and build the custom part next to it.
+
+The case for building is the part of the business that is yours, such as how you price for each customer, or which options a product can and can’t be ordered with. That’s where packages fit worst, and where staff keep a spreadsheet beside the system to make it work.
+
+Before anyone builds anything, check what your tools already do. Take a third-party logistics warehouse. Clients email for stock reports and proof of delivery, and carriers ring to book a dock time. A warehouse system such as CartonCloud already gives clients a portal for stock levels, orders and proof of delivery, and sells a dock booking add-on where carriers pick their own slot. That’s a setup job, and it’s the first thing to rule out.
+
+## How a customer portal gets built, step by step
+
+### 1. Watch the week as it runs now
+
+The work starts with the job, before anyone draws a screen. That means finding out who takes the order, where it goes next, what gets copied where and which spreadsheet has the real numbers in it. Most businesses have that file. Someone set it up years ago and nobody wants to be the one who breaks it. It usually holds the rules the new software has to follow.
+
+### 2. Decide which system holds each record
+
+Each fact gets one home, and everything else reads from it. For a supplier taking orders through a portal, the list might look like this.
+
+| Record | Where it lives | What the portal does |
+| --- | --- | --- |
+| Customers and invoices | The accounting system | Reads them and shows each customer their own |
+| Products and stock | The inventory system | Reads them |
+| Negotiated prices | A spreadsheet, today | Takes them over, with a screen for staff to edit them |
+| Orders | The portal | Takes the order, then writes it to accounts |
+
+Skip this step and you get two prices for the same customer and an argument about which one is right.
+
+### 3. Connect to the tools you keep
+
+The portal talks to your existing systems through the connection each supplier publishes for the purpose (an API, in the trade). Those connections have rules. Xero currently caps an app at 60 calls a minute for each connected organisation, with a daily cap on top ([Xero’s API limits](https://developer.xero.com/faq/limits)). So a portal can’t ask Xero for a customer’s invoices every time they open a page. It keeps its own copy of what it needs and refreshes that copy on a schedule.
+
+An order placed in the portal is written to Xero once. If Xero is down for the afternoon, the order waits in a queue and goes through later. Somebody has to decide all of this before launch. The answer can be dull, as long as it’s written down.
+
+### 4. Design the screens and the logins
+
+There are two sets of screens. Customers get a small number of pages that do their job: order, approve, check, download. Your staff get a back office for customers, prices and exceptions.
+
+Logins need decisions too. Someone has to invite each new customer and remove the login when one of their staff leaves. A buyer and their accounts person may need to see different things. The rule that one customer never sees another’s prices gets built first and tested hardest.
+
+The first prototype is clickable and rough, and you sign it off before the rest gets built.
+
+### 5. Write in the rules, and who approves
+
+This is where the business’s judgement goes in. An order over a customer’s credit limit waits for someone in accounts. A changed drawing can’t reach the workshop until the builder has approved it. The software can draft and flag. A person approves the things that cost money or can’t be undone.
+
+### 6. Go live one piece at a time
+
+Replacing everything on one Monday morning is how these projects go wrong. Ship one piece first, say the order screen, and run it beside the old way. When the team trusts it, the old way stops. Existing data (customer lists, price files, open jobs) gets moved in a practice run before the real one. The real one is a bad time to find out half the phone numbers are in the address field.
+
+### 7. Hand over, and keep it running
+
+You get the code, the design files and notes on how it fits together. It still needs looking after, because the systems it connects to change and the portal has to change with them. Agree who does that before launch.
+
+## Three businesses where the bought software stops
+
+These are illustrations, not clients.
+
+### A commercial furniture supplier
+
+Take a supplier selling workstations and seating to fit-out firms. A desk is a frame, a top, a finish and a cable tray, and some tops don’t go on some frames. Each customer has a negotiated price. Quotes get built in Excel by whoever knows which combinations exist. Say the ordering apps it tried all expect a fixed catalogue.
+
+The portal lets a customer build the desk, stops them at combinations that can’t be made, shows their own price and raises the quote. Anything outside the rules, such as a custom size or a bigger discount, goes to a salesperson before the customer sees a number. An accepted quote becomes an order in the supplier’s systems, and the customer tracks it from the same page.
+
+### A structural steel fabricator
+
+Say a fabricator doing steel for commercial builds. Shop drawings go to the builder and the engineer for approval. The big builders run a document system of their own (Aconex and Procore both handle shop drawing review), and the fabricator submits through it. Fabrication management software can hold an approval status against each drawing for the workshop. Both are bought, and both stay.
+
+What’s left is the builders who approve by email. Revision B comes back as a marked-up PDF, revision C goes out, and someone has to make sure the workshop is cutting from the approved one. A small portal gives those builders one page per job to approve or mark up, and writes the result to the system the workshop reads. The drafter still decides what gets issued. It’s a narrow piece of software, and it should be.
+
+### A facilities maintenance contractor
+
+Or a contractor maintaining apartment buildings for several strata managers. Jobs arrive by email: leaking downpipe, Building C. Quotes over an agreed amount need the building’s owners corporation committee to approve them, so the strata manager forwards the quote, chases it and forwards the answer back.
+
+Job systems such as simPRO and AroFlo come with a client portal where a customer can log a job and follow it. Start there. Say the sticking point is the committee, who aren’t the contractor’s customer and should only ever see their own building. A custom page sends each committee member the quote for their building, records who approved and when, and writes the approval back to the job. The contractor’s office still decides when the crew goes out.
+
+## When it isn’t worth building
+
+When good software for the job already exists. Picture a wholesale bakery supplying cafes on standing orders with an afternoon cut-off. Off-the-shelf wholesale ordering apps handle standing orders, cut-offs and customer pricing, and bakery production software builds the production plan and the delivery run sheets from the day’s orders. Or an accounting practice that wants clients to upload documents and sign engagement letters. Client portal software does that. Buy it.
+
+When the process isn’t settled. If the way you quote changes every quarter, software will set the current version in concrete. Sort out the process first, even if the spreadsheet lives a while longer.
+
+When nobody owns it inside the business. These projects need one person on your side who can say yes or no, answer questions the same week, and tell staff the old way is finished. Without that person, decisions stall.
+
+When the volume is small. If the job comes up twice a month, a phone call is cheaper than software.
+
+And the limits. Custom software won’t settle a disagreement about how the job should run. It has running costs: hosting, plus whatever the systems it connects to charge. Xero, for one, now puts apps on plans tiered by connections and data volume, with fees above the free tier. A good quote says all of this up front.
+
+## Questions to ask whoever builds it
+
+- Who on our side makes the decisions, and how much of their time do you need?
+- Which system is the home for customers, products and prices?
+- What happens to an order when Xero, MYOB or the job system is down?
+- Who can see what, and who removes a login when a customer’s staff member leaves?
+- What’s outside the scope, in writing?
+- When do we see something we can click on?
+- How does the old way keep running while the new one beds in?
+- Whose name is the hosting in, and what does it cost to run each month, including the other systems’ charges?
+- Who owns the code? In Australia, IP a contractor creates belongs to the contractor unless the contract says otherwise ([IP Australia](https://www.ipaustralia.gov.au/understanding-ip/who-owns-ip)), so check yours says it’s yours.
+
+## How a project starts with us
+
+It starts with a look at how the job runs now. Usually that means the spreadsheet, and a conversation with whoever answers the phone when customers ask where their order is.
+
+From there you get a written quote. It says what you get, what we need from you, what’s outside scope and when each piece lands. Then a first prototype, which you see early, review and sign off before we build the rest. One studio does the design and the engineering, so the screens and the connections behind them get decided together. Then handover. The design files, code and handover notes are in the folder.
+
+If customers are ringing to ask things your systems already know, [tell us how it works now](/contact).

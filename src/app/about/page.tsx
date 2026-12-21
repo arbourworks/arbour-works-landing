@@ -1,22 +1,20 @@
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/JsonLd";
 import { Plate } from "@/components/Plate";
 import { Invitation } from "@/components/sections/Invitation";
+import { Location } from "@/components/sections/Location";
 import { Process } from "@/components/sections/Process";
-import { Address } from "@/components/Address";
-import { YCombinator } from "@/components/YCombinator";
 import { CAPABILITIES } from "@/content/about";
-import { SITE } from "@/content/site";
+import { META } from "@/content/meta";
+import { ROUTE, SITE } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+import { studioPage } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Arbour Works is an independent design and software studio in South Yarra, Melbourne. Who does the work, and how a job runs.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMetadata({ ...META.about, path: ROUTE.about });
 
 export default function About() {
   return (
     <>
+      <JsonLd data={studioPage("AboutPage", ROUTE.about, META.about)} />
       <section className="page-grid pt-12 md:pt-16">
         <h1 className="col-span-full text-display md:col-span-8">
           {SITE.descriptor}
@@ -37,8 +35,8 @@ export default function About() {
         </div>
         <div className="col-span-full mt-6 md:col-span-6 md:col-start-7 md:mt-0">
           <p className="text-intro">
-            Every engineer at {SITE.name} built product at a <YCombinator /> startup in Silicon Valley before
-            building it here.
+            Every engineer at {SITE.name} built product at a Y Combinator startup in Silicon Valley before building
+            it here.
           </p>
           <p className="mt-6 max-w-[60ch] text-muted">
             One studio does the design and the engineering, so nothing is lost between the drawing and the build.
@@ -56,10 +54,7 @@ export default function About() {
 
       <Process />
 
-      <section className="page-grid mt-24 md:mt-40">
-        <h2 className="col-span-full text-section md:col-span-5">Where we are</h2>
-        <Address className="col-span-full mt-6 text-intro md:col-span-6 md:col-start-7 md:mt-0" />
-      </section>
+      <Location />
 
       <Invitation />
     </>

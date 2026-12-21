@@ -1,0 +1,122 @@
+export const post = {
+  title: "Software integration: stop entering the same job twice",
+  description: "How software integration connects the tools a business already runs (Xero, a CRM, job software) so a job is entered once, and when it isn’t worth doing.",
+  published: "2026-12-21",
+  service: "integration",
+};
+
+A customer says yes to a quote. Someone adds the job to HubSpot, sets it up again in the job system, creates the customer in Xero and copies the site address into the pricing spreadsheet. That’s one job typed four times, and by the fourth the unit number has gone missing. Software integration is the work of connecting those tools so a job is entered once and every other system picks it up. The tools stay. The retyping goes.
+
+## What is software integration?
+
+Most business software is built to talk to other software. Xero, MYOB, HubSpot, ServiceM8, Simpro and Microsoft 365 all let approved programs read and write their records through what developers call an API, which is a door the vendor builds for exactly this. An integration uses those doors.
+
+Some of it comes in the box. Plenty of job and practice software ships with a Xero link, and those links are worth keeping. The gaps are where your business does something the vendors didn’t plan for, such as your own approval step or the spreadsheet that holds the real price list. That’s where staff copy and paste, and it’s the part we build.
+
+## How an integration gets built
+
+### Follow one job from enquiry to paid invoice
+
+Before anyone writes code, someone sits with the people doing the retyping and follows a real job through. They note who checks what, and which spreadsheet everyone trusts more than the system. The written map that comes out of this is the brief.
+
+### Give each piece of information one home
+
+A customer’s billing address can’t be edited in three places and stay right in three places. So each kind of information gets a home system, the one that wins when two disagree. Billing details might live in Xero and job status in the job tool. The other systems take a copy and leave it alone. Developers call this the source of truth.
+
+Skip this step and two systems will overwrite each other without telling anyone. ServiceM8’s help page on its Xero sync warns that a client typed into Xero by hand, before the ServiceM8 copy has synced, will overwrite the ServiceM8 one.
+
+For the same reason, most hand-offs should run one way. Two-way sync sounds generous, and it’s how two people end up undoing each other’s edits.
+
+### Match the records before anything moves
+
+Joining two systems means agreeing that “Acme Plumbing Pty Ltd” in the CRM is the same customer as “ACME PLUMBING” in Xero, and that 40-PVC-90 in the price spreadsheet is item 4090 in the stock system. There’s a one-off clean-up, where duplicates get merged and codes lined up. After that, every new record needs a matching rule. Usually that’s one system’s ID stored against the record in the other, with the ABN or email address as the fallback.
+
+Order matters too. Cin7 Core’s documentation notes that a purchase order can fail to sync to Xero when its products or supplier haven’t synced first. So customers and products go across before the orders that mention them.
+
+This step is dull. It also decides whether the project works.
+
+### Choose a trigger for each hand-off
+
+Next comes a rule for each hand-off: when this happens here, do that there. A deal marked won in HubSpot creates the job in Simpro. A job marked complete raises a draft invoice in Xero.
+
+Some tools announce changes as they happen. Xero, for one, can notify a connected program when an invoice or contact changes. Others have to be checked every few minutes. You choose what counts as the trigger, and “approved by the ops manager” beats “saved”, because people save half-finished things.
+
+### Build the layer in the middle
+
+Then comes the piece that joins it all. It’s a small program, running in the cloud, that listens for those triggers, translates each record into the shape the next system expects and writes it there. Someone with admin rights at your end approves its access to each tool, so nobody hands over their own login. In Xero it shows up under connected apps, where you can disconnect it.
+
+Most of the engineering goes into the cases nobody draws on the whiteboard.
+
+- The same notice arrives twice. The layer has to recognise the repeat, or you get two invoices.
+- A system is down for maintenance. The layer waits and tries again instead of dropping the job.
+- The other end has a speed limit. Xero allows a connected app [60 calls a minute for each organisation](https://developer.xero.com/faq/limits), so a month-end batch has to be paced.
+- A field is missing. The layer holds that one record and says why, instead of guessing.
+
+Every action goes in a log a person can read: what came in, what went out, when, and what the other system said back.
+
+### Send the odd ones to a person
+
+Some records should stop for a look, such as a new customer with no ABN or a price that doesn’t match the agreed rate. These land on a short review list instead of going straight into the books. Someone on your team fixes or approves each one, and it carries on.
+
+### Run it beside the old way, then keep watching
+
+Before anyone stops typing, the layer runs on real jobs and writes drafts only. Someone compares what it produced with what the office keyed in. Every difference is either a bug or a rule nobody had written down, and both are better found before launch.
+
+After launch, the software at both ends keeps changing. Xero [retired WorkflowMax in June 2024](https://blog.xero.com/news-events/xero-announces-future-plans-workflowmax), and the businesses running it had to move. Microsoft’s new-email notifications have to be renewed on a schedule or they stop arriving. So the layer sends an alert when something fails, and the handover notes explain how to swap one end for a different tool later.
+
+## Built-in connector, Zapier or a custom build
+
+| Approach | Good for | The catch |
+| --- | --- | --- |
+| A built-in connector, such as the Xero link inside ServiceM8 or Cliniko | Two popular tools and a standard workflow | Fixed rules. You get the records the vendor chose, in the direction they chose. |
+| An automation platform such as Zapier, Make or Power Automate | Simple hand-offs, low volume, testing an idea | Zapier and Make charge by how much you run through them. Rules with many branches get hard to follow, and the set-up often lives in one person’s account. |
+| A custom connecting layer | Your own rules, matching, review steps and higher volume | More to build up front. It needs hosting and an owner. |
+
+A sensible set-up keeps the built-in links that work and builds only the hand-offs they miss.
+
+## What integration looks like in different businesses
+
+These are illustrations, not client stories.
+
+### A commercial builder
+
+Say a builder runs HubSpot for tenders, Procore on site and Xero for accounts. Procore’s own Xero connector moves subcontractor invoices and commitments across. Its Australian help pages list owner progress claims and head contract variations among the records it doesn’t sync. So every month the contract administrator builds the progress claim in Procore and, once the client approves it, someone re-keys it as an invoice in Xero. The deal in HubSpot still shows the tender price. An integration picks up the approved claim, raises a draft invoice in Xero against the right project and updates the contract value in HubSpot. Accounts still approves the draft before it’s sent.
+
+### A plumbing and electrical wholesaler
+
+Take a wholesaler with Cin7 Core for stock, Xero for accounts and a sales team living in Outlook. Cin7 Core’s own Xero link sends the invoices across, so that stays. But contract prices for the big builders live in a spreadsheet the sales manager guards closely, and overdue balances are in Xero, which the counter staff never open. An integration checks each new order against both. It flags a line priced differently from the contract sheet before the invoice goes out. It sends an order from an account with invoices well past due to the credit controller, who decides whether it ships. Reading the orders that arrive as emailed PDFs is a separate job, covered under [order entry automation](/blog/manual-labour-automation).
+
+### A physio clinic group
+
+Say a practice with three clinics runs Cliniko for bookings and notes, Xero for accounts and Mailchimp for its newsletter. Cliniko has its own links to both, so nobody should rebuild them. The retyping worth fixing is elsewhere: workers’ compensation claims tracked in a spreadsheet, and a weekly report the practice manager stitches together from three exports. Each claim’s row fills in from the appointment and the invoice, and the weekly numbers arrive on Monday without anyone exporting anything. Clinical notes never leave Cliniko. The spreadsheet needs a date, an item and an amount, so that’s all that moves.
+
+### A commercial joinery workshop
+
+Take a joinery that prices every job in an Excel workbook, runs the factory from a production schedule and invoices from MYOB. When a quote is accepted, the office types the line items into the schedule and the board order into an email to the supplier, then keys the lot into MYOB again at invoice time. An integration reads the accepted quote once. It creates the job on the schedule, drafts the purchase order for the board and, when the job is marked delivered, raises a draft invoice in MYOB at the quoted price. If the invoice would differ from the quote, it waits for the estimator.
+
+## When integration isn’t worth it
+
+- The tool already does it. A café group running Deputy for rosters and Xero for payroll can export approved timesheets straight across. A warehouse on CartonCloud whose customers email their orders as spreadsheets can have CartonCloud set up a parser to read them. Check the vendor’s help pages before paying anyone to build.
+- The volume is low. Ten jobs a week typed twice is annoying, not expensive. A Zapier step or a good checklist may be enough, and it shows which hand-offs matter before you pay for more.
+- One of the tools is on its way out. If the job system is being replaced next year, connect the new one.
+- The data is a mess and nobody has time to fix it. An integration will copy the mess into every system, faithfully. Clean-up takes your team’s time as well as ours.
+- A tool won’t let anything in. Some older software has no API, or keeps it behind a pricier plan. An MYOB AccountRight file that lives only on the office PC has to move online before a cloud service can reach it.
+
+Integration also won’t settle an argument. If sales and accounts disagree about when a job becomes real, the code has to pick one answer, and it’s better if you pick it.
+
+## Questions to ask whoever builds it
+
+- Which system wins when two disagree, field by field?
+- What happens to a record that fails, and who hears about it?
+- Where is the log, and can our staff read it?
+- How much of our people’s time will this take?
+- Who owns the code and the hosting account when the project ends?
+- What happens when Xero or HubSpot changes how its API works?
+
+## How a project starts
+
+It starts with a good look at how one job runs now. Usually that means the spreadsheet. A written quote follows. It says what gets connected, what we need from you, what’s out of scope and when each piece lands.
+
+We build the busiest hand-off first, so your team can check it against real jobs and sign it off before the rest gets built. At handover, the code and the notes on each connection are yours. Design and engineering sit in one studio, so the review screen your team uses and the code behind it come from the same people.
+
+If someone in your office types the same customer into three systems, [tell us which three](/contact).

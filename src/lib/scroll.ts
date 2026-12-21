@@ -46,11 +46,30 @@ export const progressPastReadLine = (box: Box, viewport: Viewport) => {
  * example is read, plays while the steps are read, then rests finished.
  */
 const ARRIVED = 0.15;
-const PLAY_FROM = 0.42;
-const PLAY_TO = 0.9;
+const BLOCK_PLAY_FROM = 0.42;
+const BLOCK_PLAY_TO = 0.9;
 
 /** The moment of a model's story, 0 (today) to 1 (with us), for its block's progress. */
-export const morphOf = (blockProgress: number) => remap(blockProgress, PLAY_FROM, PLAY_TO);
+export const morphOf = (blockProgress: number) => remap(blockProgress, BLOCK_PLAY_FROM, BLOCK_PLAY_TO);
+
+/**
+ * A model on a plate of its own plays over three quarters of its frame's
+ * height. It starts when the frame is nearly half in view, so even a frame
+ * near the end of the page gets far enough to finish.
+ */
+const PLATE_PLAY_FROM = 0.45;
+const PLATE_PLAY_OVER = 0.75;
+
+/**
+ * The moment of a plate's model, from how many heights its frame has risen
+ * into the viewport (see `heightsIntoViewport`) and how many it has risen
+ * with the page scrolled to the top. A plate already in the first screen
+ * starts from where it rests there, so it opens unplayed.
+ */
+export const plateMoment = (risen: number, risenAtTop: number) => {
+  const from = Math.max(PLATE_PLAY_FROM, risenAtTop);
+  return remap(risen, from, from + PLATE_PLAY_OVER);
+};
 
 /**
  * Position of the bench, in models, for the progress of every block in order.

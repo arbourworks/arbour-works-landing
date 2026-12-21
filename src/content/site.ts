@@ -1,3 +1,6 @@
+/** The office, in the parts search engines and maps ask for. */
+const ADDRESS = { street: "11 Wilson St", locality: "South Yarra", region: "VIC", postcode: "3141", country: "AU" } as const;
+
 /** Facts about the studio. Wording follows the brand kit, edition 1.1. */
 export const SITE = {
   name: "Arbour Works",
@@ -8,8 +11,11 @@ export const SITE = {
   about:
     "We’re an independent design and software studio in Melbourne. We work with businesses and agencies, from the first sketch to launch.",
   location: "Melbourne, AU",
-  /** The office address, a line at a time. */
-  addressLines: ["11 Wilson St", "South Yarra VIC 3141"],
+  address: ADDRESS,
+  /** The office address as it is written, a line at a time. */
+  addressLines: [ADDRESS.street, `${ADDRESS.locality} ${ADDRESS.region} ${ADDRESS.postcode}`],
+  /** The building at 11 Wilson St (The Commons), from OpenStreetMap. Five decimal places, as Google asks. */
+  geo: { latitude: -37.84366, longitude: 144.99609 },
   domain: "arbourworks.com.au",
   url: "https://arbourworks.com.au",
   /**
@@ -27,13 +33,38 @@ export const SITE = {
 /** The one invitation on the site. Every button that leads to the enquiry says this. */
 export const INVITATION = "Start a project";
 
-export const ROUTE = { home: "/", work: "/#work", about: "/about", contact: "/contact" } as const;
+export const ROUTE = {
+  home: "/",
+  work: "/#work",
+  about: "/about",
+  contact: "/contact",
+  blog: "/blog",
+  feed: "/blog/feed.xml",
+  privacy: "/privacy",
+  terms: "/terms",
+} as const;
 
-/** The pages, as the footer lists them. */
+/** The blog's name and introduction, and who its byline names. */
+export const BLOG = {
+  title: "Blog",
+  /** Its name away from the site, in feed readers and search results. */
+  name: `${SITE.name} Blog`,
+  description: "Plain explanations of the work we do, with examples from the industries we work in.",
+  author: "Arbour Works Team",
+} as const;
+
+/** The pages, as the footer lists them. The blog is reached from the footer only, never the header. */
 export const PAGES = [
   { label: "Work", href: ROUTE.work },
   { label: "About", href: ROUTE.about },
   { label: "Contact", href: ROUTE.contact },
+  { label: "Blog", href: ROUTE.blog },
+] as const;
+
+/** The legal pages, listed in the footer's bottom line. */
+export const LEGAL = [
+  { label: "Privacy policy", href: ROUTE.privacy },
+  { label: "Terms of use", href: ROUTE.terms },
 ] as const;
 
 /** Where else the studio is. A profile with no address yet is listed without a link. */

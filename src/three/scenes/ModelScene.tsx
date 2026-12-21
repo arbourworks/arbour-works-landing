@@ -1,7 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
-import { heightsIntoViewport, remap } from "@/lib/scroll";
+import { heightsIntoViewport, plateMoment } from "@/lib/scroll";
 import { Bench } from "../Bench";
 import { Diorama } from "../Diorama";
 import { STANDALONE_MODELS } from "../dioramas";
@@ -32,19 +32,18 @@ function ModelScene({ model, surface, moment, still }: Staging & Playing) {
   );
 }
 
-/**
- * A model plays from when its frame is nearly half in view until the frame
- * has climbed a fifth of its height past fully in view. Even a frame near
- * the end of the page gets that far.
- */
-const PLAY_FROM = 0.45;
-const PLAY_TO = 1.2;
+/** The moment of the model in a frame, measured as the page is scrolled now and as it would be at the top. */
+const frameMoment = (box: DOMRect, viewportHeight: number) =>
+  plateMoment(
+    heightsIntoViewport(box, viewportHeight),
+    heightsIntoViewport({ top: box.top + window.scrollY, height: box.height }, viewportHeight),
+  );
 
 /** A model played by the scroll of the frame it is drawn in. With reduced motion it is either unplayed or finished. */
 export function ScrolledModel(staging: Staging) {
-  const risen = useFrameProgress(heightsIntoViewport);
+  const moment = useFrameProgress(frameMoment);
 
-  return <ModelScene {...staging} moment={() => remap(risen(), PLAY_FROM, PLAY_TO)} still={Math.round} />;
+  return <ModelScene {...staging} moment={moment} still={Math.round} />;
 }
 
 /** The enquiry letter, played by the visitor's progress through the form. */
