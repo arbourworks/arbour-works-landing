@@ -57,7 +57,7 @@ Copy `.env.example` to `.env.local`.
 
 Until the first three are set, the enquiry tells the visitor it did not send and keeps their answers. Until the booking link is set, no calendar is offered.
 
-The studio's address and map coordinates, the reply-time promise and the social links are in `src/content/site.ts`. A social profile with no link yet shows in the footer as plain text, and joins the structured data once it has one. Each page's title and description in search results are in `src/content/meta.ts`.
+The studio's address and map coordinates, the reply-time promise and the social links are in `src/content/site.ts`. A social profile with no link yet shows in the footer as plain text, and joins the structured data once it has one. Each page's title and description in search results, and the day each legal page last changed, are in `src/content/meta.ts`.
 
 ## Write a blog post
 
@@ -66,7 +66,7 @@ Add one file to `src/content/blog`. Its name is the post's address, so `manual-l
 ```mdx
 export const post = {
   title: "Order entry automation: how it works and when to skip it",
-  description: "How order entry automation reads purchase orders and drafts the order in your ERP for a person to approve.",
+  description: "How order entry automation reads purchase orders from emails and PDFs, matches them to your catalogue and drafts the order in your ERP for a person to approve.",
   published: "2026-12-21",
   updated: "2027-02-03",
   service: "orders",
@@ -79,11 +79,11 @@ The first paragraph. Write the rest in markdown, with `##` for headings. The tit
 | --- | --- |
 | `title` | The heading, the browser tab, the share card and the title in search results. Search results add " / Arbour Works" if the whole still fits in 60 characters |
 | `description` | The introduction under the heading, and the summary in search results, the blog list and the feed. 140 to 160 characters, so search results show it whole |
-| `published` | The day it went live, as YYYY-MM-DD. Posts are listed newest first |
+| `published` | The day it went live, as YYYY-MM-DD. Posts are listed newest first, and posts from the same day in the order of their services |
 | `updated` | Optional. The day it last changed in substance, as YYYY-MM-DD. Search engines are told it changed |
 | `service` | Optional. One of `integration`, `quoting`, `portal`, `orders`, `brand` or `saas`. The post shows that service's model |
 
-Leave a blank line after the `post` block. Reading time is worked out from the word count. A missing or misspelt field, or a description of the wrong length, stops the build with a message naming the file and the field. Run `make check` and `make build` before publishing.
+Reading time is worked out from the word count. A missing or misspelt field, or a description of the wrong length, stops the build with a message naming the file and the field. Run `make check` and `make build` before publishing.
 
 Each post gets its own share card, structured data and a place in the sitemap, the feed and `/llms.txt`. It ends with a link to its service on the home page and links to three other posts. To point a reader to another post in the text, link to its address, for example `[order entry automation](/blog/manual-labour-automation)`.
 
@@ -109,7 +109,7 @@ Every page is prerendered: the root layout sets `ensureStatic = "navigation"`, s
 
 There is one WebGL canvas, fixed over the viewport and shared by every page (`src/three/StageCanvas.tsx`). Each `Plate` reserves a rectangle, and its scene is drawn into the part of the canvas above that rectangle. The canvas draws only when the page scrolls or resizes, when the enquiry moves on a step, or while a model is still catching up.
 
-Nothing loops. Scenes on the page play to the scroll. A model on a plate of its own plays over three quarters of the plate's height, from when the plate is nearly half in view, or, for a plate already in the first screen, from where it rests with the page at the top. The letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the hero holds still, the enquiry letter jumps from step to step, and every scrolled model is either unplayed or finished.
+Nothing loops. Scenes on the page play to the scroll. A model on a plate of its own plays over three quarters of the plate's height, from when the plate is nearly half in view, or, for a plate already in the first screen, from where it rests with the page at the top. It always finishes by the end of the page, so on a page too short to scroll it shows finished. On a screen 1024 px or wider, a post's plate is pinned beside the article and plays as the reader moves through it: unplayed at the top, finished where the text ends. The page marks what the plate travels down with `PlateTrack`. The letter beside the enquiry plays to the visitor's progress through it. With reduced motion nothing eases: the hero holds still, the enquiry letter jumps from step to step, and every scrolled model is either unplayed or finished.
 
 ### Models are data
 
@@ -133,7 +133,7 @@ The order follows the research behind it: three one-tap choices first, then the 
 
 ### Brand
 
-Colours, type sizes, grid and motion come from the Arbour Works brand kit, edition 1.1. They live as CSS tokens in `src/app/globals.css`, and the 3D materials read their colours from those tokens. Logo artwork in `src/assets/brand` is the supplied artwork, unchanged. Geist is loaded through `next/font`. `DESIGN.md` records the design system as built: the palette, the type roles, the grid, the 3D materials and light, the components and the rules that keep them consistent.
+Colours, type sizes, grid and motion come from the Arbour Works brand kit, edition 1.1. They live as CSS tokens in `src/app/globals.css`, and the 3D materials read their colours from those tokens. The share card, the web app manifest and the browser's theme colour cannot read CSS, so they take ink, ivory and lemon from `src/content/colours.ts`, which repeats those three tokens. Logo artwork in `src/assets/brand` is the supplied artwork, unchanged. Geist is loaded through `next/font`. `DESIGN.md` records the design system as built: the palette, the type roles, the grid, the 3D materials and light, the components and the rules that keep them consistent.
 
 three.js is pinned at 0.182, the last release before `THREE.Clock` was deprecated. React Three Fiber 9 still uses it, and later releases warn in the console on every page load.
 

@@ -70,20 +70,24 @@ export function checkPost(file: string, post: unknown): PostFacts {
 const WORDS_A_MINUTE = 230;
 
 /**
- * Minutes to read a post, from the words in its MDX source. The `post` export
- * comes first and ends at the first blank line, so it is not counted. A word
- * is anything between spaces with a letter or digit in it, so markdown marks
- * such as # and - are not counted either.
+ * Minutes to read a post, from the words in its MDX source. A word is anything
+ * between spaces with a letter or digit in it, so markdown marks such as # and
+ * - are not counted.
  */
 export function readingMinutes(source: string) {
-  const text = source.replace(/^[\s\S]*?\n\s*\n/, "");
-  const words = text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+  const words = source.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
   return Math.max(1, Math.round(words / WORDS_A_MINUTE));
 }
 
-/** Newest first. Posts published on the same day are in title order, so the order never depends on the file system. */
+/** Where a post's service comes among the services. A post with no service comes after them all. */
+const serviceOrder = (post: PostFacts) => (post.service ? SERVICE_IDS.indexOf(post.service) : SERVICE_IDS.length);
+
+/**
+ * Newest first. Posts published on the same day follow the order of their
+ * services, then their titles, so the order never depends on the file system.
+ */
 export const newestFirst = (a: PostFacts, b: PostFacts) =>
-  b.published.localeCompare(a.published) || a.title.localeCompare(b.title);
+  b.published.localeCompare(a.published) || serviceOrder(a) - serviceOrder(b) || a.title.localeCompare(b.title);
 
 /** The service a post explains, if it names one. */
 export const serviceOf = (post: PostFacts) => SERVICES.find(({ id }) => id === post.service);

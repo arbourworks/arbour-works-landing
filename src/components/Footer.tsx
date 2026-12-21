@@ -54,7 +54,7 @@ export function Footer() {
           </p>
           <nav aria-label="Legal" className={RIGHT}>
             {LEGAL.map((page) => (
-              <Link key={page.href} href={page.href} className="col-span-2 hover:underline">
+              <Link key={page.href} href={page.href} className="hit-area col-span-2 hover:underline">
                 {page.label}
               </Link>
             ))}

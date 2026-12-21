@@ -116,12 +116,12 @@ The site shows each job as a tabletop model made of cut card, photographed on a 
 
 Every model tells one story from 0 to 1: the job today, then the job once the studio has built it. The visitor's scroll plays it. Nothing moves on its own.
 
-The tokens come from the Arbour Works brand kit, edition 1.1, and live in `src/app/globals.css`. The 3D materials read their colours from the same CSS tokens, so the page and the models cannot disagree.
+The tokens come from the Arbour Works brand kit, edition 1.1, and live in `src/app/globals.css`. The 3D materials read their colours from the same CSS tokens, so the page and the models cannot disagree. The share card, the manifest and the browser's theme colour cannot read CSS, so `src/content/colours.ts` repeats ink, ivory and lemon for them.
 
 **Key Characteristics:**
 - Three brand colours and two greys. No tints, gradients or shadows in the interface.
 - One typeface, Geist, in two weights. Six type roles.
-- Twelve columns on desktop, four on phones. One breakpoint at 768 px.
+- Twelve columns on desktop, four on phones. One breakpoint at 768 px. A post has a second at 1024 px, where its plate moves beside its text.
 - Square corners everywhere. Structure is drawn with 1 px hairlines.
 - Every section carries a 3D plate. The page reads the same without WebGL.
 - Scroll is the only clock. Nothing loops.
@@ -163,7 +163,7 @@ Desktop values are in the frontmatter. Below 768 px the sizes step down as liste
 - **Section** (400, 48/52, -0.04em; mobile 32/36): each section's `h2`. Also the `h1` of Contact, a page that opens with a task, and of the legal pages.
 - **Title** (400, 36/40, -0.03em; mobile 28/32): the heading of one item inside a section. Service titles, enquiry step questions, "Got it."
 - **Intro** (400, 24/32, -0.02em; mobile 21/28): the first paragraph under a heading, list item headings, the studio's address.
-- **Body** (400, 18/28, -0.01em; mobile 17/26): reading text. Kept to 60ch, or 68ch in long-form text. Supporting paragraphs are muted.
+- **Body** (400, 18/28, -0.01em; mobile 17/26): reading text. Kept to 60ch. Long-form text is held to 36rem, about 70 characters a line. Supporting paragraphs are muted.
 - **Label** (500, 14/20, 0; same on mobile): navigation, buttons, field labels, list numbers, footer column titles, the step counter, hints and errors.
 
 Headings wrap balanced. Paragraphs wrap pretty. Links underline 1 px thick with a 5 px offset.
@@ -182,7 +182,7 @@ Headings wrap balanced. Paragraphs wrap pretty. Links underline 1 px thick with 
 - **Inside a section:** 24 px from heading to intro, 32 to 48 px to the next block, 8 px from a label to its value.
 - **Lists:** each row opens with a hairline and pads 12 or 20 px. No cards, no boxes around rows.
 - **Header:** sticky, 88 px tall (68 px on phones), ivory, with a hairline under it. Anchors scroll clear of it.
-- **Pinned plate:** on Home the service plate sticks under the header while the six services scroll past. Beside the text in eight columns on desktop, above the text on phones with an ivory band under it. On Contact the plate sticks beside the form on desktop and follows it on phones.
+- **Pinned plate:** on Home the service plate sticks under the header while the six services scroll past. Beside the text in eight columns on desktop, above the text on phones with an ivory band under it. On Contact the plate sticks beside the form on desktop and follows it on phones. On a post, from 1024 px, the plate sticks beside the title and the text for the length of the article, and is never taller than the space under the header.
 - **Page order:** header, sections, the ink invitation band, the ink footer. Contact has no invitation band, because the page is the invitation.
 
 ## Elevation & Depth
@@ -211,7 +211,8 @@ A part can have a different edge colour from its face (ink cards with lemon edge
 
 - **Interface:** 180 ms, ease-out `cubic-bezier(0.16, 1, 0.3, 1)`, at most 4 px of travel. Used for colour changes and the link arrow.
 - **Models:** scroll sets the moment. A service block's progress runs from 0 when its top reaches the reading line (half way down the screen, 70% on phones) to 1 when its bottom does. The bench slides the model in over 0 to 0.15. The model rests in "today" until 0.42, plays to 0.90, then rests finished. The numbered steps and the Today to With us marker light from the same number.
-- **Other models** play as their plate rises into view, over three quarters of its height: from when it is 0.45 of its height into view, or, for a plate already in the first screen, from where it rests with the page at the top. The enquiry letter plays to the visitor's progress through the form instead.
+- **Other models** play as their plate rises into view, over three quarters of its height: from when it is 0.45 of its height into view, or, for a plate already in the first screen, from where it rests with the page at the top. Play always ends by the end of the page, so on a page too short to scroll the model shows finished. The enquiry letter plays to the visitor's progress through the form instead.
+- **A post's pinned plate** plays as it travels down the article: unplayed with the plate level with the breadcrumb, finished when the bottom of the plate meets the end of the text. Below 1024 px the plate is in the flow and plays as it scrolls past, like any other.
 - **Easing:** parts ease in and out between their keys. The drawn value follows the scroll with a short lag, so wheel steps read as one movement. The canvas draws only when something changed.
 - **Reduced motion:** interface durations and travel go to zero. The hero holds still. The enquiry letter jumps from step to step. Every scrolled model is either unplayed or finished.
 
@@ -247,8 +248,8 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 - 24 px, 1.5 px stroke, pointing up and right. It is the only icon on the site. It marks a way forward: the action button, the Contact link, a link to another page.
 
 ### Header and footer
-- **Header:** ink logo at 168 px wide (140 px on phones), then Work, About and Contact in label type. Work is hidden on phones. Contact carries the arrow.
-- **Footer:** an ink band on the twelve-column grid. Reverse logo and descriptor in five columns, then Pages and Elsewhere in the last four, two columns each (side by side on phones). Pages ends with Blog, which the header never links to. Column titles are labels at ivory 60%. A profile with no link yet shows as plain text at ivory 60%. A hairline, then the name and domain at ivory 60%, and the privacy policy and terms of use lined up under the two lists, all in label type.
+- **Header:** ink logo at 168 px wide (140 px on phones, 120 px below 360 px so it clears the navigation), then Work, About and Contact in label type. Work is hidden on phones. Contact carries the arrow.
+- **Footer:** an ink band on the twelve-column grid. Reverse logo and descriptor in five columns, then Pages and Elsewhere in the last four, two columns each (side by side on phones). Pages ends with Blog, which the header never links to. Column titles are labels at ivory 60%. A profile with no link yet shows as plain text at ivory 60%. A hairline, then the name and domain at ivory 60%, and the privacy policy and terms of use lined up under the two lists, all in label type. The two legal links are padded out to a 44 px target.
 - The logo is the supplied artwork: ink on light, reverse on ink. Never retyped or animated.
 
 ### Plate
@@ -275,7 +276,7 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 - **Address:** intro type, set against the bottom of the plate. Under it, one muted line on the walk from the nearest stations, then "Open in Google Maps" as a text link with the arrow. It opens in a new tab.
 - **Map plate:** the streets around the office on a dark plate. Built blocks are ivory card with a stone cut edge, like mount board, and the streets are the gaps between them. Parks, the railway and the station are flat stone. The studio's marker is the only lemon: a block of ink card with a lemon edge, carrying the mark.
 - **Story:** unplayed, the plan lies flat. Played, the blocks rise in a wave from the station, then the marker lands on the office.
-- **Caption and credit:** under the plate, in muted label type, one line on how to read the map ("Looking north over South Yarra…"), then "Map data © OpenStreetMap contributors", linked to OpenStreetMap's copyright page.
+- **Caption and credit:** under the plate, in muted label type, a sentence on how to read the map ("Looking north over South Yarra…"), kept to 60ch, then "Map data © OpenStreetMap contributors", linked to OpenStreetMap's copyright page.
 
 ### Enquiry
 - **Step counter:** "Step 2 of 5" in muted label type, with an underlined "Back" link from the second step.
@@ -287,12 +288,17 @@ Plates are 7:5 unless a section gives them a height (the hero plate is 58% of th
 - **The letter:** the plate beside the form gains a line as each step is answered. When the enquiry is sent the letter slides into its envelope and the envelope is stamped with the mark.
 
 ### Long-form text
-- Posts and legal pages are MDX under `src/content`. `src/mdx-components.tsx` maps the markdown to the type roles: `h2` is title, `h3` intro, everything else body, held to one 68ch measure.
+- Posts and legal pages are MDX under `src/content`. `src/mdx-components.tsx` maps the markdown to the type roles: `h2` is title, `h3` intro, everything else body.
+- **Column and measure:** the column is the page's full width, up to 760 px (eight desktop columns). Every text block in it is held to one 36rem measure, about 70 characters of body type a line, so headings and quotes end at the same edge as the paragraphs. A table keeps the column's width.
 - Blocks sit 24 px apart, list items 8 px. A `h2` has 64 px above it and a `h3` 40 px. A rule is a hairline with 48 px either side.
-- Lists keep muted square or numbered markers. A quote is intro type under a hairline. A table rules its head in ink and each row in line, and scrolls sideways inside the measure on a narrow screen.
+- Lists keep muted square or numbered markers. A quote is intro type under a hairline.
+- **Table:** the head is ruled in ink and each row in line. Cells are at least 14ch wide, so three columns scroll sideways on a phone and are never squeezed. The scrolling region runs to the right edge of a phone's screen, so the column it cuts off shows there is more. It takes keyboard focus, with the focus ring, and is named for assistive technology.
 - `strong` is medium weight. A link to a page on the site goes through `next/link`, any other is a plain link, both underlined.
 - A legal page opens with its title in section type and a muted "Last updated" date, then its text, then the invitation band.
-- A post opens with a breadcrumb (Home, Blog) as underlined label links, then its title in section type, the introduction, the byline and its service's plate. After its text come a link with the arrow to its service on the home page, then "Other notes", a label over three underlined links to other posts, then the invitation band.
+- **Post:** a breadcrumb (Home / Blog) of underlined label links with a muted slash between them, then the title in section type, the introduction, and the byline: who wrote it, the date and the reading time. Then its service's plate, then its text.
+- **Post, from 1024 px:** the title and the text take the first seven columns. The plate takes the last five, starts level with the breadcrumb and stays pinned 24 px under the header until the text ends.
+- **End of a post:** a hairline closes the text. Under it, a link with the arrow to the post's service on the home page. Then "Other notes", a label over three hairline rows, each an underlined link to another post that fills its row. Then the invitation band.
+- **Blog list:** each row is one link, with the post's plate, title and description, then the date and the reading time. The author is named on the post only.
 - A missing page opens like About: "This page isn’t here." in display type, an intro line, three underlined links back into the site, then the invitation band.
 
 ### Copy

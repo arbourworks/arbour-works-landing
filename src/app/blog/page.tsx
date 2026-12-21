@@ -3,13 +3,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { Plate } from "@/components/Plate";
 import { Invitation } from "@/components/sections/Invitation";
 import { META } from "@/content/meta";
-import { BLOG, ROUTE } from "@/content/site";
+import { BLOG } from "@/content/site";
 import { POSTS } from "@/lib/blog";
 import { pageMetadata } from "@/lib/metadata";
 import { blog } from "@/lib/schema";
 import { Byline } from "./Byline";
 
-export const metadata = pageMetadata({ ...META.blog, path: ROUTE.blog });
+export const metadata = pageMetadata(META.blog);
 
 export default function Blog() {
   return (

@@ -21,14 +21,6 @@ export type Viewport = { width: number; height: number };
 export const progressThroughViewport = (box: Box, viewportHeight: number) =>
   clamp01((viewportHeight - box.top) / (viewportHeight + box.height));
 
-/**
- * How many of its own heights a box has risen into the viewport: 0 as its top
- * enters, 1 once it is wholly in view, more as it climbs. It reaches past 1
- * even for a box near the end of the page, which can never reach the top.
- */
-export const heightsIntoViewport = (box: Box, viewportHeight: number) =>
-  (viewportHeight - box.top) / box.height;
-
 /** The brand kit's mobile breakpoint. Below it the model is pinned above the text, not beside it. */
 const NARROW_BELOW = 768;
 /** How far down the viewport the eye reads. Lower on a narrow screen, where the pinned model takes the top. */
@@ -52,23 +44,35 @@ const BLOCK_PLAY_TO = 0.9;
 /** The moment of a model's story, 0 (today) to 1 (with us), for its block's progress. */
 export const morphOf = (blockProgress: number) => remap(blockProgress, BLOCK_PLAY_FROM, BLOCK_PLAY_TO);
 
-/**
- * A model on a plate of its own plays over three quarters of its frame's
- * height. It starts when the frame is nearly half in view, so even a frame
- * near the end of the page gets far enough to finish.
- */
+/** A model on a plate that scrolls past plays over three quarters of its frame's height, from when the frame is nearly half in view. */
 const PLATE_PLAY_FROM = 0.45;
 const PLATE_PLAY_OVER = 0.75;
 
+/** The viewport's height, how far the page is scrolled now and how far it can scroll, in pixels. */
+type PageScroll = { viewportHeight: number; scrolled: number; scrollable: number };
+
 /**
- * The moment of a plate's model, from how many heights its frame has risen
- * into the viewport (see `heightsIntoViewport`) and how many it has risen
- * with the page scrolled to the top. A plate already in the first screen
- * starts from where it rests there, so it opens unplayed.
+ * The moment of the model on a plate that scrolls past, from its frame's box
+ * in the viewport. A frame already in the first screen starts from where it
+ * rests there, so it opens unplayed. Play starts sooner where the page would
+ * end before it finished, so on a page too short to scroll the model shows
+ * finished.
  */
-export const plateMoment = (risen: number, risenAtTop: number) => {
-  const from = Math.max(PLATE_PLAY_FROM, risenAtTop);
-  return remap(risen, from, from + PLATE_PLAY_OVER);
+export const passingPlateMoment = (frame: Box, { viewportHeight, scrolled, scrollable }: PageScroll) => {
+  // How many of its own heights the frame has risen into the viewport with the page scrolled to `to`.
+  const risenAt = (to: number) => (viewportHeight - frame.top - scrolled + to) / frame.height;
+  const from = Math.min(Math.max(PLATE_PLAY_FROM, risenAt(0)), risenAt(scrollable) - PLATE_PLAY_OVER);
+  return remap(risenAt(scrolled), from, from + PLATE_PLAY_OVER);
+};
+
+/**
+ * How far a pinned frame has travelled down its track: 0 with their tops
+ * level, 1 with their bottoms level. A track no taller than the frame has no
+ * room to travel, so there is no answer.
+ */
+export const travelDownTrack = (frame: Box, track: Box) => {
+  const room = track.height - frame.height;
+  return room > 0 ? remap(frame.top - track.top, 0, room) : undefined;
 };
 
 /**

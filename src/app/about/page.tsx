@@ -5,16 +5,16 @@ import { Location } from "@/components/sections/Location";
 import { Process } from "@/components/sections/Process";
 import { CAPABILITIES } from "@/content/about";
 import { META } from "@/content/meta";
-import { ROUTE, SITE } from "@/content/site";
+import { SITE } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { studioPage } from "@/lib/schema";
 
-export const metadata = pageMetadata({ ...META.about, path: ROUTE.about });
+export const metadata = pageMetadata(META.about);
 
 export default function About() {
   return (
     <>
-      <JsonLd data={studioPage("AboutPage", ROUTE.about, META.about)} />
+      <JsonLd data={studioPage("AboutPage", META.about)} />
       <section className="page-grid pt-12 md:pt-16">
         <h1 className="col-span-full text-display md:col-span-8">
           {SITE.descriptor}

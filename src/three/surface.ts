@@ -25,3 +25,9 @@ export const SURFACE = {
 } as const satisfies Record<string, Surface> & Record<ServiceId, Surface>;
 
 export type SceneName = keyof typeof SURFACE;
+
+/**
+ * The attribute on the element a pinned plate travels down. The page sets it
+ * and the plate's scene looks for it.
+ */
+export const PLATE_TRACK = "data-plate-track";

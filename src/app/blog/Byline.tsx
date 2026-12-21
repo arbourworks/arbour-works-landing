@@ -1,12 +1,16 @@
-import { BLOG } from "@/content/site";
 import type { Post } from "@/lib/blog";
 import { longDate } from "@/lib/date";
 
-/** Who wrote a post, when, when it last changed, and how long it takes to read, in muted label type. */
-export function Byline({ post, className = "" }: { post: Post; className?: string }) {
+type Props = { post: Post; author?: string; className?: string };
+
+/**
+ * When a post was published, when it last changed and how long it takes to
+ * read, in muted label type. Given an `author`, it opens with who wrote it.
+ */
+export function Byline({ post, author, className = "" }: Props) {
   return (
     <p className={`flex flex-wrap gap-x-(--aw-gap) gap-y-1 text-label text-muted ${className}`}>
-      <span>By {BLOG.author}</span>
+      {author && <span>By {author}</span>}
       <time dateTime={post.published}>{longDate(post.published)}</time>
       {post.updated && (
         <span>

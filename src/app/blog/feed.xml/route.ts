@@ -1,4 +1,4 @@
-import { BLOG, ROUTE } from "@/content/site";
+import { BLOG, ROUTE, SITE } from "@/content/site";
 import { POSTS } from "@/lib/blog";
 import { absolute } from "@/lib/metadata";
 
@@ -27,7 +27,7 @@ export function GET() {
     <title>${escape(BLOG.name)}</title>
     <link>${absolute(ROUTE.blog)}</link>
     <description>${escape(BLOG.description)}</description>
-    <language>en-AU</language>
+    <language>${SITE.language}</language>
     <atom:link href="${absolute(ROUTE.feed)}" rel="self" type="application/rss+xml" />${items}
   </channel>
 </rss>

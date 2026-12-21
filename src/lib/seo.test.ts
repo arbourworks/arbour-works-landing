@@ -7,11 +7,20 @@ import { STUDIO_GRAPH } from "./schema";
 describe("page titles and descriptions", () => {
   const pages = Object.entries(META).filter(([page]) => page !== "notFound");
 
-  it("fit a search result: a title of 60 characters at most, a description of 140 to 160", () => {
+  it("fit a search result whole, the studio's name and all", () => {
     for (const [page, meta] of pages) {
-      if ("title" in meta) expect(`${meta.title} / Arbour Works`.length, page).toBeLessThanOrEqual(60);
+      if ("title" in meta) expect(postTitle(meta.title), page).toBe(meta.title);
       expect(isSearchDescription(meta.description), page).toBe(true);
     }
+  });
+});
+
+describe("isSearchDescription", () => {
+  it("takes 140 to 160 characters", () => {
+    expect(isSearchDescription("x".repeat(139))).toBe(false);
+    expect(isSearchDescription("x".repeat(140))).toBe(true);
+    expect(isSearchDescription("x".repeat(160))).toBe(true);
+    expect(isSearchDescription("x".repeat(161))).toBe(false);
   });
 });
 

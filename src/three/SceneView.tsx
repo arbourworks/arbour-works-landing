@@ -3,9 +3,9 @@
 import { View } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { type ReactNode, useRef, useState } from "react";
-import { SERVICE_IDS, type ServiceId } from "@/content/services";
-import { SERVICE_PLATES, STANDALONE_MODELS } from "./dioramas";
+import { SERVICE_MODELS, STANDALONE_MODELS } from "./dioramas";
 import { HostContext } from "./host";
+import type { Model } from "./model";
 import { HeroScene } from "./scenes/HeroScene";
 import { EnquiryModel, ScrolledModel } from "./scenes/ModelScene";
 import { WorkScene } from "./scenes/WorkScene";
@@ -13,23 +13,22 @@ import { type SceneName, type Surface, SURFACE } from "./surface";
 
 type Draw = (surface: Surface) => ReactNode;
 
-/** Each service's model on a plate of its own, by the service's id. */
-const SERVICE_SCENES = Object.fromEntries(
-  SERVICE_IDS.map((id) => [id, (surface: Surface) => <ScrolledModel model={SERVICE_PLATES[id]} surface={surface} />]),
-) as Record<ServiceId, Draw>;
-
-/** Every scene on the page, by the name its plate asks for it with. Each is drawn on its plate's surface. */
+/**
+ * Every scene on the page, by the name its plate asks for it with. A model is
+ * played by the scroll of its frame, and a function draws a scene of its own.
+ * Each is drawn on its plate's surface.
+ */
 const SCENES = {
   // The hero's sheets fill the frame, so it has no bench.
   hero: () => <HeroScene />,
   work: (surface) => <WorkScene surface={surface} />,
-  process: (surface) => <ScrolledModel model={STANDALONE_MODELS.process} surface={surface} />,
-  studio: (surface) => <ScrolledModel model={STANDALONE_MODELS.cards} surface={surface} />,
-  invitation: (surface) => <ScrolledModel model={STANDALONE_MODELS.letter} surface={surface} />,
+  process: STANDALONE_MODELS.process,
+  studio: STANDALONE_MODELS.cards,
+  invitation: STANDALONE_MODELS.letter,
   enquiry: (surface) => <EnquiryModel surface={surface} />,
-  map: (surface) => <ScrolledModel model={STANDALONE_MODELS.map} surface={surface} />,
-  ...SERVICE_SCENES,
-} satisfies Record<SceneName, Draw>;
+  map: STANDALONE_MODELS.map,
+  ...SERVICE_MODELS,
+} satisfies Record<SceneName, Model | Draw>;
 
 /** Tells the page once the scene has been drawn, so it can drop its poster. */
 function OnFirstDraw({ onDraw }: { onDraw: () => void }) {
@@ -49,6 +48,8 @@ type Props = { scene: SceneName; onDraw: () => void };
 /** Draws one scene into the canvas, over the element this component renders. */
 export default function SceneView({ scene, onDraw }: Props) {
   const [host, setHost] = useState<HTMLElement | null>(null);
+  const entry = SCENES[scene];
+  const surface = SURFACE[scene];
 
   return (
     <View
@@ -58,7 +59,7 @@ export default function SceneView({ scene, onDraw }: Props) {
     >
       {host && (
         <HostContext value={host}>
-          {SCENES[scene](SURFACE[scene])}
+          {typeof entry === "function" ? entry(surface) : <ScrolledModel model={entry} surface={surface} />}
           <OnFirstDraw onDraw={onDraw} />
         </HostContext>
       )}

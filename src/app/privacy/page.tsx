@@ -1,10 +1,10 @@
 import { LegalPage } from "@/components/LegalPage";
-import Privacy, { page } from "@/content/legal/privacy.mdx";
-import { ROUTE } from "@/content/site";
+import Privacy from "@/content/legal/privacy.mdx";
+import { META } from "@/content/meta";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata({ ...page, path: ROUTE.privacy });
+export const metadata = pageMetadata(META.privacy);
 
 export default function PrivacyPolicy() {
-  return <LegalPage page={page} Content={Privacy} />;
+  return <LegalPage page={META.privacy} Content={Privacy} />;
 }

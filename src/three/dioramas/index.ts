@@ -1,4 +1,4 @@
-import { SERVICE_IDS, type ServiceId } from "@/content/services";
+import type { ServiceId } from "@/content/services";
 import type { Model, Part } from "../model";
 import { brand } from "./brand";
 import { cards } from "./cards";
@@ -15,19 +15,20 @@ import { saas } from "./saas";
 
 export { BENCH_SHOT };
 
+const onBench = (parts: readonly Part[]): Model => ({ parts, shot: BENCH_SHOT });
+
 /**
  * The model that plays beside each service. All are shot from BENCH_SHOT,
  * and each is framed on its own so it fills the plate.
  */
-export const SERVICE_MODELS: Record<ServiceId, readonly Part[]> = { integration, quoting, portal, orders, brand, saas };
+export const SERVICE_MODELS = {
+  integration: onBench(integration),
+  quoting: onBench(quoting),
+  portal: onBench(portal),
+  orders: onBench(orders),
+  brand: onBench(brand),
+  saas: onBench(saas),
+} satisfies Record<ServiceId, Model>;
 
-/**
- * Each service's model on a plate of its own, shot as on the bench. Built
- * once, because Rig measures a model's camera once per model object.
- */
-export const SERVICE_PLATES = Object.fromEntries(
-  SERVICE_IDS.map((id) => [id, { parts: SERVICE_MODELS[id], shot: BENCH_SHOT }]),
-) as Record<ServiceId, Model>;
-
-/** Every other model that plays on a plate of its own. With SERVICE_PLATES, the checks cover each one. */
+/** Every other model that plays on a plate of its own. With SERVICE_MODELS, the checks cover each one. */
 export const STANDALONE_MODELS = { process, cards, letter, enquiry, map } satisfies Record<string, Model>;

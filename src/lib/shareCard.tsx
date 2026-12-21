@@ -1,14 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { COLOUR } from "@/content/colours";
 import { MARK_PATH, MARK_UNITS } from "@/content/mark";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#101010";
-const IVORY = "#f8f5ef";
-const LEMON = "#f4f000";
 const MARGIN = 80;
 
 /** The band of the mark along the bottom of the card, where its lower curve rises. */
@@ -30,7 +28,7 @@ export function shareCard(title?: string) {
   const bandBottom = CURVE.fromTop + units(CURVE.height);
 
   return new ImageResponse(
-    <div style={{ display: "flex", width: "100%", height: "100%", background: INK, position: "relative" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: COLOUR.ink, position: "relative" }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain elements, not next/image. */}
       <img
         src={`data:image/svg+xml;base64,${LOGO}`}
@@ -48,7 +46,7 @@ export function shareCard(title?: string) {
             left: MARGIN,
             top: 200,
             width: size.width - 2 * MARGIN,
-            color: IVORY,
+            color: COLOUR.ivory,
             fontSize: 60,
             lineHeight: 1.1,
             letterSpacing: "-0.04em",
@@ -63,7 +61,7 @@ export function shareCard(title?: string) {
         height={band}
         style={{ position: "absolute", left: 0, bottom: 0 }}
       >
-        <path d={MARK_PATH} fill={LEMON} />
+        <path d={MARK_PATH} fill={COLOUR.lemon} />
       </svg>
     </div>,
     size,

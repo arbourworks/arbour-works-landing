@@ -161,6 +161,18 @@
   column-gap: var(--aw-gap);
 }
 
+/* The column a post or a legal page is read in: the page's full width, up to eight desktop columns. */
+@utility reading-column {
+  grid-column: 1 / -1;
+  max-width: 47.5rem;
+}
+
+/* Pads a one-line label link out to a 44 px target, and takes the padding back so nothing around it moves. */
+@utility hit-area {
+  margin-block: -12px;
+  padding-block: 12px;
+}
+
 /* A dark band. Text and focus rings flip to ivory. */
 @utility on-ink {
   background: var(--color-ink);

@@ -1,4 +1,4 @@
-import { SERVICES, type ServiceId } from "@/content/services";
+import { SERVICES, type ServiceId, serviceHref } from "@/content/services";
 import { BLOG, ELSEWHERE, ROUTE, SITE } from "@/content/site";
 import type { Post } from "./blog";
 import { absolute } from "./metadata";
@@ -19,7 +19,6 @@ const serviceId = (id: ServiceId) => absolute(`/#service-${id}`);
 /** The square mark on ink, as search engines show the studio's logo. */
 const LOGO = { "@type": "ImageObject", url: absolute("/brand/arbour-works-512.png"), width: 512, height: 512 };
 const AUSTRALIA = { "@type": "Country", name: "Australia" };
-const LANGUAGE = "en-AU";
 
 /** The studio, as another thing names it. */
 const STUDIO = { "@type": "Organization", "@id": STUDIO_ID, name: SITE.name, url: HOME };
@@ -67,25 +66,28 @@ export const STUDIO_GRAPH = {
             "@id": serviceId(service.id),
             name: service.name,
             description: `${service.title}. ${service.withUs}`,
-            url: absolute(`/#${service.id}`),
+            url: absolute(serviceHref(service.id)),
             provider: { "@id": STUDIO_ID },
             areaServed: AUSTRALIA,
           },
         })),
       },
     },
-    { "@type": "WebSite", "@id": WEBSITE_ID, url: HOME, name: SITE.name, inLanguage: LANGUAGE, publisher: { "@id": STUDIO_ID } },
+    { "@type": "WebSite", "@id": WEBSITE_ID, url: HOME, name: SITE.name, inLanguage: SITE.language, publisher: { "@id": STUDIO_ID } },
   ],
 };
 
 /** A page about the studio, such as About or Contact. */
-export const studioPage = (type: "AboutPage" | "ContactPage", path: string, { title, description }: { title: string; description: string }) => ({
+export const studioPage = (
+  type: "AboutPage" | "ContactPage",
+  { path, title, description }: { path: string; title: string; description: string },
+) => ({
   "@type": type,
   "@id": absolute(`${path}#webpage`),
   url: absolute(path),
   name: title,
   description,
-  inLanguage: LANGUAGE,
+  inLanguage: SITE.language,
   isPartOf: { "@id": WEBSITE_ID },
   about: STUDIO,
 });
@@ -102,8 +104,8 @@ export function blogPosting(post: Post) {
     description: post.description,
     image: absolute(`${post.path}/opengraph-image`),
     datePublished: post.published,
-    dateModified: post.updated ?? post.published,
-    inLanguage: LANGUAGE,
+    dateModified: post.modified,
+    inLanguage: SITE.language,
     author: STUDIO,
     publisher: { ...STUDIO, logo: LOGO },
     ...(service ? { about: { "@type": "Service", "@id": serviceId(service.id), name: service.name } } : {}),
@@ -115,7 +117,7 @@ export function blogPosting(post: Post) {
 export const blog = (posts: readonly Post[]) => ({
   ...BLOG_IN_BRIEF,
   description: BLOG.description,
-  inLanguage: LANGUAGE,
+  inLanguage: SITE.language,
   isPartOf: { "@id": WEBSITE_ID },
   publisher: STUDIO,
   blogPost: posts.map(blogPosting),

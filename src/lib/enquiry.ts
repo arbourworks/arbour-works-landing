@@ -1,4 +1,5 @@
 import { SERVICES } from "@/content/services";
+import { SITE } from "@/content/site";
 
 /**
  * The enquiry: what the funnel asks, in what order, and what counts as a
@@ -179,7 +180,7 @@ function problemWith(rule: ChoiceRule | TextRule, answer: string | string[], nee
     return given.every((value) => allowed.includes(value)) ? undefined : "Pick from the list.";
   }
   if (given.some((value) => value.length > rule.max)) {
-    return `Keep this under ${rule.max.toLocaleString("en-AU")} characters.`;
+    return `Keep this under ${rule.max.toLocaleString(SITE.language)} characters.`;
   }
   if (rule.shape && !given.every((value) => rule.shape?.test.test(value))) return rule.shape.message;
   return undefined;

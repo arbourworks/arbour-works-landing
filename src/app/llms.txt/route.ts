@@ -1,4 +1,4 @@
-import { SERVICES } from "@/content/services";
+import { SERVICES, serviceHref } from "@/content/services";
 import { ROUTE, SITE } from "@/content/site";
 import { POSTS } from "@/lib/blog";
 import { absolute } from "@/lib/metadata";
@@ -30,7 +30,7 @@ export function GET() {
     ...SERVICES.map((service) =>
       item(
         service.name,
-        POSTS.find((post) => post.service === service.id)?.path ?? `/#${service.id}`,
+        POSTS.find((post) => post.service === service.id)?.path ?? serviceHref(service.id),
         `${service.title}. ${service.withUs}`,
       ),
     ),

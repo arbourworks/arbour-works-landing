@@ -29,7 +29,7 @@ const arriving = new Vector3();
  */
 export function WorkScene({ surface }: { surface: Surface }) {
   const aspect = useFrameAspect();
-  const stands = useMemo(() => SERVICES.map(({ id }) => standsFor(SERVICE_MODELS[id], BENCH_SHOT, aspect)), [aspect]);
+  const stands = useMemo(() => SERVICES.map(({ id }) => standsFor(SERVICE_MODELS[id].parts, BENCH_SHOT, aspect)), [aspect]);
 
   const camera = useRef<PerspectiveCamera>(null);
   const bench = useRef<Group>(null);
@@ -68,7 +68,7 @@ export function WorkScene({ surface }: { surface: Surface }) {
               models.current[index] = model;
             }}
           >
-            <Diorama parts={SERVICE_MODELS[service.id]} moment={() => moments()[index]} />
+            <Diorama parts={SERVICE_MODELS[service.id].parts} moment={() => moments()[index]} />
           </group>
         ))}
       </group>

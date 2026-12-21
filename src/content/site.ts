@@ -4,6 +4,8 @@ const ADDRESS = { street: "11 Wilson St", locality: "South Yarra", region: "VIC"
 /** Facts about the studio. Wording follows the brand kit, edition 1.1. */
 export const SITE = {
   name: "Arbour Works",
+  /** The language the site is written in, as a BCP 47 tag. */
+  language: "en-AU",
   descriptor: "An independent design and software studio",
   description:
     "Arbour Works is an independent design and software studio in Melbourne. We connect the tools you already use, automate the paperwork between them, and build what’s missing.",

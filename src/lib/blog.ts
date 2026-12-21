@@ -11,6 +11,8 @@ import { checkPost, newestFirst, type PostFacts, readingMinutes } from "./post";
  */
 
 export type Post = PostFacts & {
+  /** The day it last changed: its `updated` day, or else its `published` day. */
+  modified: string;
   slug: string;
   path: string;
   minutes: number;
@@ -24,8 +26,10 @@ async function load(file: string): Promise<Post> {
   const { post, default: Content }: { post: unknown; default: MDXContent } = await import(
     `@/content/blog/${slug}.mdx`
   );
+  const facts = checkPost(file, post);
   return {
-    ...checkPost(file, post),
+    ...facts,
+    modified: facts.updated ?? facts.published,
     slug,
     path: `${ROUTE.blog}/${slug}`,
     minutes: readingMinutes(readFileSync(join(FOLDER, file), "utf8")),

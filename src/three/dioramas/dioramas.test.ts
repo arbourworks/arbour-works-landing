@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { cameraRotation, FAR, FRAME_MARGIN, NEAR, standsFor } from "../camera";
 import { momentOf, STEPS } from "@/lib/enquiry";
 import { cornersOf, type Model, partBoxAt, poseAt } from "../model";
-import { SERVICE_PLATES, STANDALONE_MODELS } from "./index";
+import { SERVICE_MODELS, STANDALONE_MODELS } from "./index";
 import { GAP } from "./kit";
 
 /** The checks look for a fault at each of 1,001 evenly spaced moments of a story, not between them. */
@@ -23,7 +23,7 @@ const FITTED = 1 / FRAME_MARGIN + 1e-3;
 const ASPECTS = [0.6, 0.8, 1, 1.4, 1.9, 2.6];
 
 /** Every model on the site. Each service model is checked as its plate shows it, with the bench's shot. */
-const MODELS: Record<string, Model> = { ...SERVICE_PLATES, ...STANDALONE_MODELS };
+const MODELS: Record<string, Model> = { ...SERVICE_MODELS, ...STANDALONE_MODELS };
 
 /** Every visible part's box at one moment, tagged with the part's position in the model. */
 const boxesAt = (parts: Model["parts"], moment: number) =>

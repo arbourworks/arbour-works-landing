@@ -1,5 +1,10 @@
+import { ROUTE } from "./site";
+
 export const SERVICE_IDS = ["integration", "quoting", "portal", "orders", "brand", "saas"] as const;
 export type ServiceId = (typeof SERVICE_IDS)[number];
+
+/** The link to a service's block on the home page. */
+export const serviceHref = (id: ServiceId) => `${ROUTE.home}#${id}`;
 
 export type Service = {
   id: ServiceId;

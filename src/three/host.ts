@@ -1,4 +1,5 @@
-import { createContext, use, useEffect, useState } from "react";
+import { createContext, use, useEffect, useMemo, useState } from "react";
+import { PLATE_TRACK } from "./surface";
 
 /** The page element a scene is drawn into. */
 export const HostContext = createContext<HTMLElement | null>(null);
@@ -34,4 +35,10 @@ type Measure = (box: DOMRect, viewportHeight: number) => number;
 export function useFrameProgress(measure: Measure) {
   const host = useHost();
   return () => measure(host.getBoundingClientRect(), window.innerHeight);
+}
+
+/** The track the page marks for the scene's frame to travel down, if it marks one. Found once, not on every frame. */
+export function useFrameTrack() {
+  const host = useHost();
+  return useMemo(() => host.closest(`[${PLATE_TRACK}]`), [host]);
 }

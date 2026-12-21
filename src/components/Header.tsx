@@ -8,7 +8,8 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b border-line bg-ivory">
       <div className="page-container flex h-(--aw-header) items-center justify-between">
         <Link href={ROUTE.home}>
-          <Logo tone="ink" className="h-auto w-[140px] md:w-[168px]" />
+          {/* Narrower below 360 px, where the full logo would touch the navigation. */}
+          <Logo tone="ink" className="h-auto w-[120px] min-[360px]:w-[140px] md:w-[168px]" />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-5 text-label md:gap-8">
           <Link href={ROUTE.work} className="hidden hover:underline md:block">

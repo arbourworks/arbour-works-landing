@@ -3,16 +3,16 @@ import { JsonLd } from "@/components/JsonLd";
 import { Plate } from "@/components/Plate";
 import { Location } from "@/components/sections/Location";
 import { META } from "@/content/meta";
-import { INVITATION, ROUTE } from "@/content/site";
+import { INVITATION } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { studioPage } from "@/lib/schema";
 
-export const metadata = pageMetadata({ ...META.contact, path: ROUTE.contact });
+export const metadata = pageMetadata(META.contact);
 
 export default function Contact() {
   return (
     <div className="pb-24 md:pb-40">
-      <JsonLd data={studioPage("ContactPage", ROUTE.contact, META.contact)} />
+      <JsonLd data={studioPage("ContactPage", META.contact)} />
       <section className="page-grid pt-12 md:pt-16">
         <div className="col-span-full md:col-span-6">
           <h1 className="text-section">{INVITATION}</h1>

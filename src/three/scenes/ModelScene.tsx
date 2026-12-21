@@ -1,11 +1,11 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { onEnquiryMoment, readEnquiryMoment } from "@/lib/enquiryStage";
-import { heightsIntoViewport, plateMoment } from "@/lib/scroll";
+import { passingPlateMoment, travelDownTrack } from "@/lib/scroll";
 import { Bench } from "../Bench";
 import { Diorama } from "../Diorama";
 import { STANDALONE_MODELS } from "../dioramas";
-import { useFrameProgress } from "../host";
+import { useFrameProgress, useFrameTrack } from "../host";
 import type { Model } from "../model";
 import { Rig } from "../Rig";
 import type { Surface } from "../surface";
@@ -32,16 +32,26 @@ function ModelScene({ model, surface, moment, still }: Staging & Playing) {
   );
 }
 
-/** The moment of the model in a frame, measured as the page is scrolled now and as it would be at the top. */
-const frameMoment = (box: DOMRect, viewportHeight: number) =>
-  plateMoment(
-    heightsIntoViewport(box, viewportHeight),
-    heightsIntoViewport({ top: box.top + window.scrollY, height: box.height }, viewportHeight),
-  );
+/** The moment of a model whose frame the page scrolls past, with the page's scroll read as it is now. */
+const scrolledPast = (frame: DOMRect, viewportHeight: number) =>
+  passingPlateMoment(frame, {
+    viewportHeight,
+    scrolled: window.scrollY,
+    scrollable: document.documentElement.scrollHeight - viewportHeight,
+  });
 
-/** A model played by the scroll of the frame it is drawn in. With reduced motion it is either unplayed or finished. */
+/**
+ * A model played by the scroll. Pinned in a track with room to travel, it
+ * plays as its frame travels down the track. Anywhere else it plays as the
+ * page scrolls its frame past. With reduced motion it is either unplayed or
+ * finished.
+ */
 export function ScrolledModel(staging: Staging) {
-  const moment = useFrameProgress(frameMoment);
+  const track = useFrameTrack();
+  const moment = useFrameProgress((frame, viewportHeight) => {
+    const travel = track && travelDownTrack(frame, track.getBoundingClientRect());
+    return travel ?? scrolledPast(frame, viewportHeight);
+  });
 
   return <ModelScene {...staging} moment={moment} still={Math.round} />;
 }

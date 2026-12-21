@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   benchPosition,
-  heightsIntoViewport,
   morphOf,
-  plateMoment,
+  passingPlateMoment,
   progressPastReadLine,
   progressThroughViewport,
   stepAt,
+  travelDownTrack,
 } from "./scroll";
 
 const WIDE = { width: 1440, height: 1000 };
@@ -37,33 +37,60 @@ describe("progressThroughViewport", () => {
   });
 });
 
-describe("heightsIntoViewport", () => {
-  it("is 0 as the top enters and 1 once the box is wholly in view", () => {
-    expect(heightsIntoViewport({ top: 1000, height: 400 }, 1000)).toBe(0);
-    expect(heightsIntoViewport({ top: 600, height: 400 }, 1000)).toBe(1);
-  });
+describe("passingPlateMoment", () => {
+  /**
+   * The moment of a 400 px plate whose top is `pageTop` down the page, in a
+   * 1000 px viewport, with the page scrolled by `scrolled` of `scrollable`.
+   */
+  const momentAt = (pageTop: number, scrolled: number, scrollable = 5000) =>
+    passingPlateMoment({ top: pageTop - scrolled, height: 400 }, { viewportHeight: 1000, scrolled, scrollable });
 
-  it("keeps counting as the box climbs, so a box near the end of the page still gets past 1", () => {
-    expect(heightsIntoViewport({ top: 400, height: 400 }, 1000)).toBeCloseTo(1.5);
-  });
-});
-
-describe("plateMoment", () => {
   it("plays a plate below the first screen from 0.45 to 1.2 heights into view", () => {
-    expect(plateMoment(0.45, -2)).toBe(0);
-    expect(plateMoment(0.825, -2)).toBeCloseTo(0.5);
-    expect(plateMoment(1.2, -2)).toBe(1);
+    expect(momentAt(2000, 1180)).toBe(0);
+    expect(momentAt(2000, 1330)).toBeCloseTo(0.5);
+    expect(momentAt(2000, 1480)).toBe(1);
   });
 
   it("starts a plate in the first screen from where it rests with the page at the top", () => {
-    expect(plateMoment(1.5, 1.5)).toBe(0);
-    expect(plateMoment(1.875, 1.5)).toBeCloseTo(0.5);
-    expect(plateMoment(2.25, 1.5)).toBe(1);
+    expect(momentAt(400, 0)).toBe(0);
+    expect(momentAt(400, 150)).toBeCloseTo(0.5);
+    expect(momentAt(400, 300)).toBe(1);
   });
 
   it("keeps the usual start for a plate that rests less than 0.45 heights into view", () => {
-    expect(plateMoment(0.45, 0.2)).toBe(0);
-    expect(plateMoment(1.2, 0.2)).toBe(1);
+    expect(momentAt(920, 100)).toBe(0);
+    expect(momentAt(920, 400)).toBe(1);
+  });
+
+  it("shows the plate finished on a page that cannot scroll", () => {
+    expect(momentAt(400, 0, 0)).toBe(1);
+  });
+
+  it("opens part played where the page can scroll less than the play distance, and finishes at its end", () => {
+    // The page scrolls 200 px, half the plate's height. Play takes three quarters, so a third is played already.
+    expect(momentAt(400, 0, 200)).toBeCloseTo(1 / 3);
+    expect(momentAt(400, 200, 200)).toBe(1);
+  });
+});
+
+describe("travelDownTrack", () => {
+  /** A 400 px frame `down` px below the top of a 2400 px track, which leaves it 2000 px to travel. */
+  const travelAt = (down: number) => travelDownTrack({ top: 100 + down, height: 400 }, { top: 100, height: 2400 });
+
+  it("starts with the frame at the top of its track", () => {
+    expect(travelAt(0)).toBe(0);
+  });
+
+  it("is half way with the frame half way down", () => {
+    expect(travelAt(1000)).toBe(0.5);
+  });
+
+  it("ends with the bottom of the frame at the bottom of its track", () => {
+    expect(travelAt(2000)).toBe(1);
+  });
+
+  it("has no answer for a track with no room to travel", () => {
+    expect(travelDownTrack({ top: 100, height: 400 }, { top: 100, height: 400 })).toBeUndefined();
   });
 });
 

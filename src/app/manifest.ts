@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COLOUR } from "@/content/colours";
 import { SITE } from "@/content/site";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -8,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE.description,
     start_url: "/",
     display: "browser",
-    background_color: "#f8f5ef",
-    theme_color: "#f8f5ef",
+    background_color: COLOUR.ivory,
+    theme_color: COLOUR.ivory,
     icons: [
       { src: "/icon.svg", type: "image/svg+xml", sizes: "any" },
       { src: "/brand/arbour-works-512.png", type: "image/png", sizes: "512x512" },

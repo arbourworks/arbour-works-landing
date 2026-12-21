@@ -54,31 +54,50 @@ describe("checkPost", () => {
 });
 
 describe("readingMinutes", () => {
-  const source = (words: number) => `export const post = {\n  title: "A long title of many words",\n};\n\n${"word ".repeat(words)}`;
+  const words = (count: number) => "word ".repeat(count);
 
-  it("counts the words after the post export at 230 a minute", () => {
-    expect(readingMinutes(source(230 * 6))).toBe(6);
-    expect(readingMinutes(source(230 * 6 + 100))).toBe(6);
-    expect(readingMinutes(source(230 * 6 + 120))).toBe(7);
+  it("reads 230 words a minute, rounded", () => {
+    expect(readingMinutes(words(344))).toBe(1);
+    expect(readingMinutes(words(345))).toBe(2);
+  });
+
+  it("counts the words of the post export too", () => {
+    // The export has six words (export, const, post, title:, "a, b"), so with 339 more this is 345.
+    expect(readingMinutes(`export const post = { title: "a b" };\n\n${words(339)}`)).toBe(2);
   });
 
   it("does not count markdown marks as words", () => {
-    expect(readingMinutes(`export const post = {};\n\n## Heading\n\n- ${"word ".repeat(460)}\n\n---`)).toBe(2);
+    expect(readingMinutes(`## Heading\n\n- ${words(343)}\n\n---`)).toBe(1);
   });
 
   it("is at least one minute", () => {
-    expect(readingMinutes(source(3))).toBe(1);
+    expect(readingMinutes(words(3))).toBe(1);
   });
 });
 
 describe("newestFirst", () => {
-  it("puts the newest first, and same-day posts in title order", () => {
-    const posts = [
-      { ...facts, title: "B", published: "2026-12-21" },
-      { ...facts, title: "C", published: "2027-01-04" },
-      { ...facts, title: "A", published: "2026-12-21" },
+  const titles = (posts: PostFacts[]) => posts.sort(newestFirst).map((post) => post.title);
+
+  it("puts the newest first, whatever their titles", () => {
+    expect(titles([{ ...facts, title: "A" }, { ...facts, title: "B", published: "2027-01-04" }])).toEqual(["B", "A"]);
+  });
+
+  it("puts same-day posts in the order of their services, whatever their titles", () => {
+    const posts: PostFacts[] = [
+      { ...facts, title: "A", service: "saas" },
+      { ...facts, title: "B", service: "orders" },
+      { ...facts, title: "C", service: "integration" },
     ];
-    expect(posts.sort(newestFirst).map((post) => post.title)).toEqual(["C", "A", "B"]);
+    expect(titles(posts)).toEqual(["C", "B", "A"]);
+  });
+
+  it("puts same-day posts with no service after the rest, in title order", () => {
+    const posts: PostFacts[] = [
+      { ...facts, title: "B" },
+      { ...facts, title: "A" },
+      { ...facts, title: "C", service: "saas" },
+    ];
+    expect(titles(posts)).toEqual(["C", "A", "B"]);
   });
 });
 

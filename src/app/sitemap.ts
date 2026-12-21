@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { page as privacy } from "@/content/legal/privacy.mdx";
-import { page as terms } from "@/content/legal/terms.mdx";
+import { META } from "@/content/meta";
 import { ROUTE } from "@/content/site";
 import { POSTS } from "@/lib/blog";
 import { absolute } from "@/lib/metadata";
@@ -11,7 +10,7 @@ import { absolute } from "@/lib/metadata";
  * the build time is never used.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = POSTS.map((post) => ({ url: absolute(post.path), lastModified: post.updated ?? post.published }));
+  const posts = POSTS.map((post) => ({ url: absolute(post.path), lastModified: post.modified }));
   const newest = posts.map(({ lastModified }) => lastModified).sort().at(-1);
   return [
     { url: absolute(ROUTE.home) },
@@ -19,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absolute(ROUTE.contact) },
     { url: absolute(ROUTE.blog), lastModified: newest },
     ...posts,
-    { url: absolute(ROUTE.privacy), lastModified: privacy.updated },
-    { url: absolute(ROUTE.terms), lastModified: terms.updated },
+    { url: absolute(ROUTE.privacy), lastModified: META.privacy.updated },
+    { url: absolute(ROUTE.terms), lastModified: META.terms.updated },
   ];
 }

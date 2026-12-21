@@ -15,9 +15,12 @@ export function pageMetadata({ title, description, path }: { title?: Metadata["t
   return { ...(title ? { title } : {}), description, alternates: { canonical: path, types: FEED } } satisfies Metadata;
 }
 
+/** How the layout writes a page's title, with the studio's name last. */
+export const TITLE_TEMPLATE = `%s / ${SITE.name}`;
+
 /** Search results show about 60 characters of a title. A post's title goes through the template only if it then fits. */
 export const postTitle = (title: string): Metadata["title"] =>
-  `${title} / ${SITE.name}`.length <= 60 ? title : { absolute: title };
+  TITLE_TEMPLATE.replace("%s", title).length <= 60 ? title : { absolute: title };
 
 /** Search results show about 160 characters of a description. From 140 to 160 uses that room without being cut short. */
 export const isSearchDescription = (text: string) => text.length >= 140 && text.length <= 160;
