@@ -1,4 +1,4 @@
-import { ExtrudeGeometry, Shape } from "three";
+import { ExtrudeGeometry, Matrix4, Shape } from "three";
 import { MARK_PIECES, MARK_UNITS } from "@/content/mark";
 
 /** Paper and card are cut with a tight corner. A block is moulded, with a rounder corner and a softened edge. */
@@ -6,6 +6,13 @@ const CARD = { corner: 0.012, bevel: 0 };
 const BLOCK = { corner: 0.03, bevel: 0.012 };
 /** A single-colour part at least this thick is a block. */
 const BLOCK_FROM = 0.05;
+
+/**
+ * Straight cuts along each curve of an outline. A card's corner is a few
+ * pixels across on screen, so a few cuts round it. The mark's curves fill a frame.
+ */
+const CORNER_CUTS = 8;
+const MARK_CUTS = 24;
 
 function roundedRectangle(width: number, depth: number, radius: number) {
   const x = width / 2;
@@ -28,7 +35,7 @@ function roundedRectangle(width: number, depth: number, radius: number) {
  * its y points away from the viewer (-z), and `thickness` runs along y,
  * centred on the origin. Material groups: 0 is the two faces, 1 is the edge.
  */
-function cutFlat(outlines: Shape | Shape[], thickness: number, bevel = 0) {
+function cutFlat(outlines: Shape | Shape[], thickness: number, cuts: number, bevel = 0) {
   const geometry = new ExtrudeGeometry(outlines, {
     depth: thickness - bevel * 2,
     bevelEnabled: bevel > 0,
@@ -36,11 +43,10 @@ function cutFlat(outlines: Shape | Shape[], thickness: number, bevel = 0) {
     bevelSize: bevel,
     bevelOffset: -bevel,
     bevelSegments: 3,
-    curveSegments: 24,
+    curveSegments: cuts,
   });
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, bevel - thickness / 2, 0);
-  return geometry;
+  // Stood up and centred in one pass over the vertices, not two.
+  return geometry.applyMatrix4(new Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, bevel - thickness / 2, 0));
 }
 
 const cut = new Map<string, ExtrudeGeometry>();
@@ -62,7 +68,7 @@ function once(key: string, make: () => ExtrudeGeometry) {
 export const cardGeometry = (width: number, thickness: number, depth: number, twoTone: boolean) =>
   once(`card:${width}:${thickness}:${depth}:${twoTone}`, () => {
     const { corner, bevel } = !twoTone && thickness >= BLOCK_FROM ? BLOCK : CARD;
-    return cutFlat(roundedRectangle(width, depth, corner), thickness, bevel);
+    return cutFlat(roundedRectangle(width, depth, corner), thickness, CORNER_CUTS, bevel);
   });
 
 /** The two pieces of the mark as outlines, `width` across and `depth` deep, centred on the origin. */
@@ -81,8 +87,8 @@ function markOutlines(width: number, depth: number) {
 
 /** The whole mark cut from one piece of card, to the same three measures as a rectangular part. */
 export const markGeometry = (width: number, thickness: number, depth: number) =>
-  once(`mark:${width}:${thickness}:${depth}`, () => cutFlat(markOutlines(width, depth), thickness));
+  once(`mark:${width}:${thickness}:${depth}`, () => cutFlat(markOutlines(width, depth), thickness, MARK_CUTS));
 
 /** The mark's two pieces as separate cards, for a scene that moves them apart. */
 export const markPieceGeometries = (width: number, thickness: number, depth: number) =>
-  markOutlines(width, depth).map((outline) => cutFlat(outline, thickness));
+  markOutlines(width, depth).map((outline) => cutFlat(outline, thickness, MARK_CUTS));

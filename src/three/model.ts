@@ -78,18 +78,29 @@ export const isShown = (pose: Pose) => Math.min(...pose.s) > HIDDEN_BELOW;
 
 export type PartBox = { centre: Vector3; half: Vector3; rotation: Matrix4 };
 
-/** The oriented box a part fills at one moment, or null while it is hidden. */
-export function partBoxAt(part: Part, moment: number): PartBox | null {
-  const pose = poseAt(part.keys, moment);
+/** Reused by every call of partBoxAt, which copies what it needs out of them. */
+const pose: Pose = { p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1] };
+const scale = new Vector3();
+const turn = new Euler();
+
+/**
+ * The oriented box a part fills at one moment, or null while it is hidden.
+ * Pass `box` to have it filled in place, which measuring a model does for every part at every moment.
+ */
+export function partBoxAt(
+  part: Part,
+  moment: number,
+  box: PartBox = { centre: new Vector3(), half: new Vector3(), rotation: new Matrix4() },
+): PartBox | null {
+  poseAt(part.keys, moment, pose);
   if (!isShown(pose)) return null;
 
-  return {
-    centre: new Vector3(...pose.p),
-    half: new Vector3(...part.size).multiply(new Vector3(...pose.s)).multiplyScalar(0.5),
-    rotation: new Matrix4().makeRotationFromEuler(
-      new Euler(MathUtils.degToRad(pose.r[0]), MathUtils.degToRad(pose.r[1]), MathUtils.degToRad(pose.r[2])),
-    ),
-  };
+  box.centre.fromArray(pose.p);
+  box.half.fromArray(part.size).multiply(scale.fromArray(pose.s)).multiplyScalar(0.5);
+  box.rotation.makeRotationFromEuler(
+    turn.set(MathUtils.degToRad(pose.r[0]), MathUtils.degToRad(pose.r[1]), MathUtils.degToRad(pose.r[2])),
+  );
+  return box;
 }
 
 const SIGNS = [-1, 1];

@@ -1,5 +1,5 @@
-import { Box3, Euler, MathUtils, Vector3 } from "three";
-import { cornersOf, type Part, partBoxAt } from "./model";
+import { Box3, Euler, MathUtils, Matrix4, Vector3 } from "three";
+import { type Part, type PartBox, partBoxAt } from "./model";
 
 /** How a scene is photographed. Angles are in degrees. */
 export type Shot = {
@@ -78,6 +78,26 @@ const REACH = 0.15;
 /** Moments at which the parts are measured. Parts ease between keys, so this is ample. */
 const MEASURED = Array.from({ length: 201 }, (_, index) => index / 200);
 
+/** Reused for every part at every moment measured, so measuring allocates nothing per part. */
+const solid: PartBox = { centre: new Vector3(), half: new Vector3(), rotation: new Matrix4() };
+const reach = new Vector3();
+const corner = new Vector3();
+
+/**
+ * Grows `box` to hold a part's box. Along each axis a turned box reaches its
+ * half sizes, each times how much of it the turn swings onto that axis, either
+ * side of its centre. That is exactly as far as its furthest corner.
+ */
+function hold(box: Box3, { centre, half, rotation }: PartBox) {
+  const e = rotation.elements;
+  reach.set(
+    Math.abs(e[0]) * half.x + Math.abs(e[4]) * half.y + Math.abs(e[8]) * half.z,
+    Math.abs(e[1]) * half.x + Math.abs(e[5]) * half.y + Math.abs(e[9]) * half.z,
+    Math.abs(e[2]) * half.x + Math.abs(e[6]) * half.y + Math.abs(e[10]) * half.z,
+  );
+  box.expandByPoint(corner.copy(centre).sub(reach)).expandByPoint(corner.copy(centre).add(reach));
+}
+
 /**
  * The box around a model's parts at the start of every stretch of its story.
  * Each box reaches further than one stretch either side, so whatever is on
@@ -87,8 +107,7 @@ function measure(parts: readonly Part[]) {
   const boxes = MEASURED.map((moment) => {
     const box = new Box3();
     for (const part of parts) {
-      const solid = partBoxAt(part, moment);
-      if (solid) cornersOf(solid).forEach((corner) => box.expandByPoint(corner));
+      if (partBoxAt(part, moment, solid)) hold(box, solid);
     }
     return box;
   });

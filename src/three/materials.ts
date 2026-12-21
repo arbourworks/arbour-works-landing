@@ -41,6 +41,7 @@ function paperTooth() {
   context.putImageData(image, 0, 0);
 
   // Short fibres, wrapped at the edges so the tile repeats without a seam.
+  // A copy that starts further outside the tile than its fibre is long cannot reach it, so it is not drawn.
   context.lineWidth = 1;
   for (let i = 0; i < 900; i++) {
     const x = random() * TOOTH_SIZE;
@@ -48,9 +49,11 @@ function paperTooth() {
     const angle = random() * Math.PI;
     const length = 4 + random() * 10;
     const tone = random() > 0.5 ? 255 : 0;
+    const reaches = (start: number) => start > -length - 2 && start < TOOTH_SIZE + length + 2;
     context.strokeStyle = `rgba(${tone}, ${tone}, ${tone}, 0.12)`;
     for (const offsetX of [-TOOTH_SIZE, 0, TOOTH_SIZE]) {
       for (const offsetY of [-TOOTH_SIZE, 0, TOOTH_SIZE]) {
+        if (!reaches(x + offsetX) || !reaches(y + offsetY)) continue;
         context.beginPath();
         context.moveTo(x + offsetX, y + offsetY);
         context.lineTo(x + offsetX + Math.cos(angle) * length, y + offsetY + Math.sin(angle) * length);
