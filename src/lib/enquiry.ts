@@ -3,7 +3,7 @@ import { SITE } from "@/content/site";
 
 /**
  * The enquiry: what the funnel asks, in what order, and what counts as a
- * complete answer. The form, the server and the email all read this one
+ * complete answer. The form, the server and the CRM mapping all read this one
  * description.
  */
 
@@ -98,14 +98,14 @@ export const RULES = {
     requiredFor: (need) => !isProject(need),
   },
   tools: { step: "job", askedOf: isProject, choices: TOOLS, several: true },
-  name: { step: "contact", max: 120, missing: "Add your name." },
+  name: { step: "contact", max: 100, missing: "Add your name." },
   email: {
     step: "contact",
     max: 254,
     missing: "Add an email address we can reply to.",
-    // One @ and a domain of two or more parts, with no punctuation that would break a reply header.
+    // Arbour accepts standard email addresses. International domains are encoded before sending.
     shape: {
-      test: /^[^\s@,;:<>"()[\]\\]+@[^\s@.,;:<>"()[\]\\/]+(\.[^\s@.,;:<>"()[\]\\/]+)+$/,
+      test: /^(?!\.)(?!.*\.\.)[a-z0-9_.'+-]*[a-z0-9_+-]@(?:[\p{L}0-9][\p{L}0-9-]*\.)+[a-z]{2,}$/iu,
       message: "That email address doesn’t look right.",
     },
   },
@@ -147,7 +147,7 @@ export type EnquiryState =
 
 /**
  * Reads the form. Line endings become plain new lines, and one-line answers
- * lose their line breaks, so none can reach an email header.
+ * lose their line breaks, so names and company details fit on one line.
  */
 export function readEnquiry(form: FormData): Enquiry {
   const text = (name: keyof Enquiry) => {
@@ -209,42 +209,7 @@ export function firstStepWithProblem(errors: EnquiryErrors, need: string) {
   return Math.max(step, 0);
 }
 
-const labelOf = (choices: readonly Choice[], value: string) =>
-  choices.find((choice) => choice.value === value)?.label ?? "Not given";
-
-/** What the email calls each answer. The message has no label: it closes the email. */
-const EMAIL_LABEL = {
-  need: "Need",
-  timing: "Start",
-  role: "Decision",
-  tools: "Uses now",
-  name: "Name",
-  email: "Email",
-  company: "Company",
-  phone: "Phone",
-} satisfies Record<Exclude<keyof Enquiry, "message">, string>;
-
-/**
- * The enquiry as the plain-text email the studio receives: what the visitor
- * was asked about the job, then how to reach them, then their message.
- */
-export function enquiryAsText(enquiry: Enquiry) {
-  const lines = (steps: readonly Step[]) =>
-    steps
-      .flatMap((step) => fieldsOn(step, enquiry.need))
-      .flatMap((field) => {
-        if (field === "message") return [];
-        const rule = RULES[field];
-        const given = [enquiry[field]].flat().filter(Boolean);
-        const said = "choices" in rule ? given.map((value) => labelOf(rule.choices, value)) : given;
-        return [`${EMAIL_LABEL[field]}: ${said.join(", ") || "Not given"}`];
-      });
-
-  return [
-    ...lines(STEPS.filter((step) => step !== "contact")),
-    "",
-    ...lines(["contact"]),
-    "",
-    enquiry.message || "No message.",
-  ].join("\n");
+/** Use the wording shown on the form, including for multiple selections. */
+export function choiceLabel(field: PickedField, value: string) {
+  return RULES[field].choices.find((choice) => choice.value === value)?.label ?? "";
 }

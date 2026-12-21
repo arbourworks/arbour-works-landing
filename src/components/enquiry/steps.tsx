@@ -27,8 +27,7 @@ const STEP_COPY: Record<Step, { heading: (need: string) => string; note?: ReactN
     heading: () => "Where should we reply?",
     note: (
       <p className="max-w-[60ch] text-label text-muted">
-        {SITE.name} uses what you send to reply to your enquiry, and for nothing else. It reaches our inbox through
-        Resend, our email provider, which may store it overseas.
+        {SITE.name} stores your enquiry in Arbour, our customer management system, so we can reply to you.
         {SITE.bookingUrl && " If you book a call, Google handles the booking."} Ask us at any time to show you, correct
         or delete what we hold. The{" "}
         <Link href={ROUTE.privacy} className="underline">

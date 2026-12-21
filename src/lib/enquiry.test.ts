@@ -3,7 +3,6 @@ import { SERVICES } from "@/content/services";
 import {
   checkEnquiry,
   type Enquiry,
-  enquiryAsText,
   fieldsOn,
   firstStepWithProblem,
   readEnquiry,
@@ -141,22 +140,5 @@ describe("firstStepWithProblem", () => {
 
   it("is the first step when nothing is wrong", () => {
     expect(firstStepWithProblem({}, "orders")).toBe(0);
-  });
-});
-
-describe("enquiryAsText", () => {
-  it("writes the choices out in words", () => {
-    const text = enquiryAsText(project);
-    expect(text).toContain("Need: Take order entry off our team");
-    expect(text).toContain("Start: In 1 to 3 months");
-    expect(text).toContain("Uses now: An ERP, Email");
-    expect(text).toContain("Company: Not given");
-    expect(text.endsWith(project.message)).toBe(true);
-  });
-
-  it("leaves out what a plain question was never asked", () => {
-    const text = enquiryAsText({ ...project, need: "question", timing: "", role: "", tools: [] });
-    expect(text).toContain("Need: I just have a question");
-    expect(text).not.toMatch(/Start:|Decision:|Uses now:/);
   });
 });

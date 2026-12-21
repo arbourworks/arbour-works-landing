@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { INVITATION, ROUTE } from "@/content/site";
+import { INVITATION, ROUTE, SITE } from "@/content/site";
 import { Arrow } from "../Arrow";
 import { Plate } from "../Plate";
 
@@ -11,7 +11,7 @@ export function Invitation() {
         <div className="col-span-full md:col-span-6">
           <h2 className="text-section">Have a project in mind?</h2>
           <p className="mt-6 max-w-[30ch] text-intro text-ivory/80">
-            Tell us which bit of the job is slowing the team down. A few questions, then pick a time to talk.
+            Tell us which bit of the job is slowing the team down. We’ll reply within {SITE.replyWithin}.
           </p>
           <Link href={ROUTE.contact} className="action link-arrow mt-10">
             {INVITATION} <Arrow />

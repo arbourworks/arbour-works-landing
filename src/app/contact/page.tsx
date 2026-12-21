@@ -3,7 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Plate } from "@/components/Plate";
 import { Location } from "@/components/sections/Location";
 import { META } from "@/content/meta";
-import { INVITATION } from "@/content/site";
+import { INVITATION, SITE } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { studioPage } from "@/lib/schema";
 
@@ -17,7 +17,8 @@ export default function Contact() {
         <div className="col-span-full md:col-span-6">
           <h1 className="text-section">{INVITATION}</h1>
           <p className="mt-4 max-w-[46ch] text-muted">
-            A few taps and one short answer. Then pick a time to talk, or we’ll reply by email.
+            A few taps and one short answer. We’ll reply by email within {SITE.replyWithin}.
+            {SITE.bookingUrl && " For a project, you can also pick a time to talk."}
           </p>
           <div className="mt-12">
             <EnquiryFunnel />

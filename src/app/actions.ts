@@ -5,7 +5,7 @@ import { sendEnquiry } from "@/lib/sendEnquiry";
 
 export async function submitEnquiry(_previous: EnquiryState, form: FormData): Promise<EnquiryState> {
   const draft = readEnquiry(form);
-  // A bot that fills the trap field gets a quiet "sent" and nothing is emailed.
+  // A bot that fills the trap field gets a quiet "sent" and nothing reaches Arbour.
   if (form.get(TRAP_FIELD)) return { status: "sent", enquiry: draft };
 
   const errors = checkEnquiry(draft);

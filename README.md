@@ -47,15 +47,14 @@ Copy `.env.example` to `.env.local`.
 
 | Variable | Value |
 | --- | --- |
-| `RESEND_API_KEY` | A [Resend](https://resend.com) API key. Enquiries are emailed through Resend |
-| `ENQUIRY_TO` | The inbox enquiries go to |
-| `ENQUIRY_FROM` | A sender on a domain verified with Resend |
+| `ARBOUR_API_KEY` | Server only. Create a dedicated key in Arbour under Settings > Integrations. Store it as a sensitive production variable on Vercel |
+| `ARBOUR_PIPELINE_ID` | The workflow ID at the end of its Settings > Workflows address |
+| `ARBOUR_ASSIGNEE_ID` | Optional. The member ID in the team member’s availability URL. Arbour sends assignment alerts to this person. Without it, enquiries are unassigned |
 | `NEXT_PUBLIC_BOOKING_URL` | Optional. The inline embed address of a Google Calendar appointment schedule (Share, Website embed, Inline, then the iframe's `src`) |
 | `GOOGLE_SITE_VERIFICATION` | Optional. The content value of Google Search Console's verification meta tag. Set it before building. Verifying by DNS record needs neither this nor the next |
 | `BING_SITE_VERIFICATION` | Optional. The content value of Bing Webmaster Tools' verification meta tag. Set it before building |
-| `RESEND_API_URL` | Testing only. Sends enquiries, and the API key, to a stand-in host. Never set it on a live site |
 
-Until the first three are set, the enquiry tells the visitor it did not send and keeps their answers. Until the booking link is set, no calendar is offered.
+The form needs both Arbour settings. If either is missing, the visitor keeps their answers and sees that the enquiry did not send. Without a booking link, the confirmation offers an email reply only.
 
 The studio's address and map coordinates, the reply-time promise and the social links are in `src/content/site.ts`. A social profile with no link yet shows in the footer as plain text, and joins the structured data once it has one. Each page's title and description in search results, and the day each legal page last changed, are in `src/content/meta.ts`.
 
@@ -94,7 +93,7 @@ Every word is server-rendered HTML. The 3D loads afterwards and draws into the p
 - `src/content` holds the copy and the studio's details. Long-form text, the blog posts and the legal pages, is MDX, and `src/mdx-components.tsx` sets it in the design system.
 - `src/components` holds the page sections and the enquiry.
 - `src/three` holds everything three.js. It is loaded lazily and never runs on the server.
-- `src/lib` holds everything that is not a component: the scroll maths and the enquiry rules (both pure and unit-tested), the small stores that pass scroll and enquiry progress to the 3D, the saved draft, the code that emails an enquiry, the blog loader, which reads and checks every post, and what search engines read (below).
+- `src/lib` holds everything that is not a component: the scroll maths and the enquiry rules (both pure and unit-tested), the small stores that pass scroll and enquiry progress to the 3D, the saved draft, the code that sends an enquiry to Arbour, the blog loader, which reads and checks every post, and what search engines read (below).
 
 ### Search
 
@@ -135,9 +134,24 @@ Parts that rest on each other keep a small gap (`GAP` in `kit.ts`), so no two fa
 
 ### The enquiry
 
-`src/lib/enquiry.ts` describes the enquiry once: the steps, the choices, who is asked what, and what counts as a complete answer. The form checks each step against it, the Server Action (`src/app/actions.ts`) checks the whole enquiry against it again, and the email is written from it.
+`src/lib/enquiry.ts` describes the enquiry once: the steps, the choices, who is asked what, and what counts as a complete answer. The form checks each step against it, the Server Action (`src/app/actions.ts`) checks the whole enquiry against it again, and the CRM uses the same labels for the answers.
 
 The order follows the research behind it: three one-tap choices first, then the one answer that takes typing, then contact details last. Someone with a plain question skips the project questions and is not offered a call. Answers are kept in the browser tab until the enquiry is sent, and nothing is sent before then. Next keeps the last three pages a visitor opened, so after one or two other pages they come back to the form on the step they left. After more than that the page is mounted afresh, and the form opens on its first step with their answers restored. A sent enquiry is cleared when the visitor leaves the page, so they come back to an empty form.
+
+### Arbour CRM
+
+The Studio projects workflow has two boards. Sales starts at New enquiry, followed by Discovery call booked, Scoping, Quote sent and Follow-up. Convert an accepted project to a booking to track the agreement, deposit, kick-off, design, build, client review and handover.
+
+The website uses its own enquiry form. Under Settings > Custom fields > Pipeline items, add these fields to the chosen workflow. The server looks them up by label. Keep the spelling and capitalisation below.
+
+| Field type | Labels |
+| --- | --- |
+| Short text | `Service`, `Company`, `Preferred start`, `Decision role`, `Current tools` |
+| Long text | `Message` |
+
+The server reads `GET /v1/pipeline-fields` and sends one `POST /v1/pipeline-items` to `https://api.usearbour.com`. Each enquiry starts in the first sales stage with a new primary contact and no fixed dates. Arbour requires a surname, so a single name gets a dash in that field. The server picks Website in the standard Lead source field when available. Questions skip the project fields.
+
+Arbour treats identical submissions within 24 hours as retries. If a field is missing or the API fails, the visitor keeps their draft. The server logs the failure without the enquiry or API key. Run `npm test` to check the mapping with simulated responses.
 
 ### Brand
 
@@ -147,13 +161,13 @@ three.js is pinned at 0.182, the last release before `THREE.Clock` was deprecate
 
 ## Before it goes live
 
-- Set the Resend variables and the booking link on the host.
+- Set the Arbour variables on the host. Add the booking link if you want to offer calls.
 - Check the reply-time promise in `src/content/site.ts` against what the studio can keep.
 - Fill in the social links in `src/content/site.ts`. LinkedIn matters most for this kind of buyer.
 - Prove the studio owns the domain to Google Search Console and Bing Webmaster Tools, by DNS record or with the two verification variables. Submit `https://arbourworks.com.au/sitemap.xml` to both. In Search Console, leave Search generative AI on "Include".
 - Serve the site from `https://arbourworks.com.au` only, with `www` and `http` redirecting there. If a CDN such as Cloudflare sits in front, turn off its AI crawler blocking and its managed robots.txt, and let verified bots past any bot challenge, or it will undo `robots.ts`. Keep preview deployments out of search results.
 - List the office on Google Business Profile, named exactly "Arbour Works", primary category "Software company". 11 Wilson St is The Commons, a shared building. Google lists an office in one only if it has signage, takes customers in business hours and is staffed by the studio's own people. If that isn't so, list the studio as a service-area business with the address hidden. If the office has a suite or level number, add it to the address in `src/content/site.ts` so the site and the profile match. Then add the profile's Maps link to the studio's structured data in `src/lib/schema.ts`. List the same details, in the same form, on Bing Places and Apple Business Connect.
 - Have a lawyer check the privacy policy and the terms of use. Add a contact for privacy questions to both.
-- Name the website host and the email inbox provider in the privacy policy once they are chosen. It says "our website host" and "the provider of our email inbox" for now.
+- Name the email provider in the privacy policy once chosen.
 - The enquiry has a trap field for bots but no limit on how often it can be sent. Add a rate limit or a challenge on the host.
 - The six service examples are illustrations. Add real projects alongside them as they finish.

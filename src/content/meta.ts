@@ -21,7 +21,7 @@ export const META = {
   contact: {
     path: ROUTE.contact,
     title: "Contact the studio and start a project",
-    description: `Tell us which bit of the job is slowing the team down. Five short steps, then book a call or get a reply by email. The studio is at ${SITE.address.street}, ${SITE.address.locality}.`,
+    description: `Tell us which bit of the job is slowing the team down. We’ll reply by email within ${SITE.replyWithin}. The studio is at ${SITE.address.street}, ${SITE.address.locality}.`,
   },
   blog: {
     path: ROUTE.blog,
@@ -34,14 +34,14 @@ export const META = {
     title: "Privacy policy",
     description:
       "What the Arbour Works website collects when you send an enquiry, what we use it for, who handles it on the way to us, and how to see, correct or delete it.",
-    updated: "2026-12-21",
+    updated: "2026-12-22",
   },
   terms: {
     path: ROUTE.terms,
     title: "Terms of use",
     description:
       "The terms for using arbourworks.com.au: what you can do with the site’s content, how enquiries and bookings work, links to other sites and which law applies.",
-    updated: "2026-12-21",
+    updated: "2026-12-22",
   },
   notFound: {
     title: "Page not found",
