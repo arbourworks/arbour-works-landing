@@ -15,6 +15,8 @@ export const SITE = {
   /** What the studio is and who it works with, in the brand guide's words. */
   about:
     "We’re an independent design and software studio in Melbourne. We work with businesses and agencies, from the first sketch to launch.",
+  engineers:
+    "Need to launch quickly? We have engineers who’ve built products at Y Combinator startups. Our team also includes cyber security specialists who’ve held government security clearances and all-rounders who’ve worked at AWS, Google or Microsoft.",
   location: "Melbourne, AU",
   address: ADDRESS,
   /** The office address as it is written, a line at a time. */

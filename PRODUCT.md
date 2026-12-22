@@ -24,7 +24,9 @@ The page has worked when a visitor can say which part of their own business the 
 
 ## Positioning
 
-One studio does the design and the engineering. The work starts from how the client's team already quotes, books and bills, and is built around the tools they keep. All engineers are ex-YC startup engineers from Silicon Valley.
+One studio does the design and the engineering. The work starts from how the client's team already quotes, books and bills, and is built around the tools they keep.
+
+Every engineer has deep experience in their field. The studio matches engineers to the project. The team includes engineers who built products at Y Combinator startups, cyber security specialists who have held government security clearances and all-rounders who have worked at AWS, Google or Microsoft.
 
 ## Operating Context
 

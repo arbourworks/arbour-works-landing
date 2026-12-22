@@ -35,8 +35,19 @@ export default function About() {
         </div>
         <div className="col-span-full mt-6 md:col-span-6 md:col-start-7 md:mt-0">
           <p className="text-intro">
-            Every engineer at {SITE.name} built product at a Y Combinator startup in Silicon Valley before building
-            it here.
+            Every engineer at {SITE.name} has deep experience in their field. We match that experience to your project.
+          </p>
+          <p className="mt-6 max-w-[60ch] text-muted">
+            If you need to get a first version into customers’ hands quickly, we have engineers who’ve done that
+            at Y Combinator startups.
+          </p>
+          <p className="mt-6 max-w-[60ch] text-muted">
+            If you handle sensitive data, you can work with cyber security specialists who’ve held government
+            security clearances.
+          </p>
+          <p className="mt-6 max-w-[60ch] text-muted">
+            Need someone who can work across the whole product? We have all-rounders who’ve worked at AWS,
+            Google or Microsoft.
           </p>
           <p className="mt-6 max-w-[60ch] text-muted">
             One studio does the design and the engineering, so nothing is lost between the drawing and the build.

@@ -16,7 +16,7 @@ export const META = {
     path: ROUTE.about,
     title: "About the studio in South Yarra, Melbourne",
     description:
-      "Every engineer at Arbour Works built product at a Y Combinator startup. One studio does the design and the engineering, from the spreadsheet to handover.",
+      "Meet the Melbourne studio behind your project. Our team includes engineers from Y Combinator startups, cyber security specialists and software all-rounders.",
   },
   contact: {
     path: ROUTE.contact,

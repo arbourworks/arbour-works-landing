@@ -15,7 +15,7 @@ export function GET() {
   const text = [
     `# ${SITE.name}`,
     "",
-    `> ${SITE.descriptor} at ${SITE.addressLine}, Melbourne, Australia. One studio does the design and the engineering. Every engineer built product at a Y Combinator startup in Silicon Valley before building it here.`,
+    `> ${SITE.descriptor} at ${SITE.addressLine}, Melbourne, Australia. One studio does the design and the engineering. ${SITE.engineers}`,
     "",
     "We work with established businesses (construction, manufacturing, wholesale supply) and with founders, mostly in Australia. We connect the tools a business already uses, automate the paperwork between them, and build what’s missing. A person keeps the final say. No prices are published. A project starts with an enquiry.",
     "",

@@ -8,9 +8,9 @@ export function Studio() {
   return (
     <section className="page-grid mt-24 items-center md:mt-40">
       <div className="col-span-full md:col-span-6">
-        <h2 className="text-section">Built by engineers from Y Combinator startups</h2>
-        <p className="mt-6 text-intro">Every one of them built product in Silicon Valley before building it here.</p>
-        <p className="mt-6 max-w-[60ch] text-muted">{SITE.about}</p>
+        <h2 className="text-section">The right engineer for the job</h2>
+        <p className="mt-6 text-intro">Every engineer at {SITE.name} has deep experience in their field.</p>
+        <p className="mt-6 max-w-[60ch] text-muted">{SITE.engineers}</p>
         <Link href={ROUTE.about} className="link-arrow mt-8 inline-flex items-center gap-1 text-label underline">
           About the studio <Arrow />
         </Link>
